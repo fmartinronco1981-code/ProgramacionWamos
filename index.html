@@ -192,145 +192,153 @@
 
       <div id="rightColumn" class="hidden min-w-0">
         <!-- Panel de Administración -->
-        <section id="editPanel" class="hidden bg-white rounded-2xl border-2 border-purple-200 shadow-md p-3.5 sm:p-4 space-y-4">
-          <!-- Subir PDF/RTF/XLS JetSched, Restaurar y Añadir cambios por foto -->
-          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80">
-            <label class="block text-sm font-semibold text-slate-800 mb-1">1. Importar programación (PDF o RTF de JetSched)</label>
-            <p class="text-xs text-slate-500 mb-3">
-              Detecta libres/vacaciones (verde), salidas/llegadas MAD (naranja), reservas (morado) y estancias fuera con su ciudad (rojo).
-            </p>
-            <div class="flex flex-col items-start gap-2.5">
-              <input
-                id="pdfFileInput"
-                type="file"
-                accept="application/pdf,.rtf,text/rtf,text/plain,.txt,.xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                onchange="handlePdfUpload(event)"
-                class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-purple-600 file:text-white hover:file:bg-purple-700 cursor-pointer"
-              />
-              <button
-                type="button"
-                onclick="restoreCurrentMonth()"
-                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer"
-              >
-                Restaurar
-              </button>
-              <button
-                type="button"
-                id="btnAddChangesPhoto"
-                onclick="triggerPhotoChanges()"
-                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm cursor-pointer"
-              >
-                Añadir cambios
-              </button>
-              <input
-                id="photoChangesInput"
-                type="file"
-                accept="image/*"
-                onchange="handlePhotoChangesUpload(event)"
-                class="hidden"
-              />
+        <section id="editPanel" class="hidden bg-white rounded-2xl border-2 border-purple-200 shadow-md p-3.5 sm:p-4 space-y-3">
+          <!-- 1. Importar programación, Restaurar, Añadir cambios y Subir mes -->
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2.5">
+            <div>
+              <label class="block text-sm font-semibold text-slate-800">1. Importar programación (PDF o RTF de JetSched)</label>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Detecta libres/vacaciones (verde), salidas/llegadas MAD (naranja), reservas (morado) y estancias fuera con su ciudad (rojo).
+              </p>
             </div>
-            <p id="parseStatus" class="text-xs font-medium text-purple-700 mt-2.5"></p>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onclick="document.getElementById('pdfFileInput').click()"
+                  class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white hover:bg-purple-700 shadow-sm cursor-pointer"
+                >
+                  Seleccionar archivo
+                </button>
+                <button
+                  type="button"
+                  onclick="restoreCurrentMonth()"
+                  class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                >
+                  Restaurar
+                </button>
+                <button
+                  type="button"
+                  id="btnAddChangesPhoto"
+                  onclick="triggerPhotoChanges()"
+                  class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm cursor-pointer"
+                >
+                  Añadir cambios
+                </button>
+              </div>
+              <button
+                type="button"
+                id="btnUploadMonth"
+                onclick="saveAndSyncCurrentMonth()"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm cursor-pointer"
+              >
+                Subir mes
+              </button>
+            </div>
+
+            <input
+              id="pdfFileInput"
+              type="file"
+              accept="application/pdf,.rtf,text/rtf,text/plain,.txt,.xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              onchange="handlePdfUpload(event)"
+              class="hidden"
+            />
+            <input
+              id="photoChangesInput"
+              type="file"
+              accept="image/*"
+              onchange="handlePhotoChangesUpload(event)"
+              class="hidden"
+            />
+            <p id="parseStatus" class="text-xs font-medium text-purple-700"></p>
           </div>
 
-          <!-- Configuración Firebase Realtime Database y clave IA -->
-          <div class="bg-slate-50 rounded-xl p-4 border border-slate-200/80 space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <label class="block text-sm font-semibold text-slate-800">2. Conexión con Firebase Realtime Database</label>
-              <button
-                type="button"
-                onclick="toggleRulesHelp()"
-                class="text-xs font-semibold text-purple-700 hover:underline cursor-pointer"
-              >
-                Ver reglas sugeridas para Realtime DB
-              </button>
-            </div>
-            <div id="rulesHelpBox" class="hidden text-xs bg-white border border-purple-200 rounded-xl p-3 text-slate-700 space-y-1.5">
-              <p class="font-semibold text-slate-900">En Firebase Console → Realtime Database → Reglas:</p>
-              <pre class="bg-slate-900 text-emerald-300 p-2.5 rounded-lg overflow-x-auto text-[11px]">{
-  "rules": {
-    "turnosFamilia": {
-      ".read": true,
-      ".write": true
-    }
-  }
-}</pre>
-              <p class="text-[11px] text-slate-500">Así tu mujer puede leer en tiempo real y tú puedes modificar/sincronizar sin bloqueo de contraseña.</p>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <span class="block text-xs font-medium text-slate-600 mb-1">Database URL</span>
-                <input
-                  id="fbUrlInput"
-                  type="url"
-                  placeholder="https://tu-proyecto-default-rtdb.firebaseio.com"
-                  class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
-              </div>
-              <div>
-                <span class="block text-xs font-medium text-slate-600 mb-1">Ruta / Nodo en la BD</span>
-                <input
-                  id="fbPathInput"
-                  type="text"
-                  value="turnosFamilia"
-                  placeholder="turnosFamilia"
-                  class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
-                />
-              </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <span class="block text-xs font-medium text-slate-600 mb-1">Gemini API Key (para "Añadir cambios")</span>
-                <div class="flex gap-2">
+          <!-- 2. Conexión con Firebase Realtime Database (plegable por defecto, sin reglas sugeridas) -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200/80 overflow-hidden">
+            <button
+              type="button"
+              id="firebaseAccordionBtn"
+              onclick="toggleFirebaseSection()"
+              aria-expanded="false"
+              class="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left hover:bg-slate-100/80 transition cursor-pointer"
+            >
+              <span class="text-sm font-semibold text-slate-800">2. Conexión con Firebase Realtime Database</span>
+              <span id="firebaseAccordionIcon" class="text-xs font-semibold text-slate-500">▸ Mostrar</span>
+            </button>
+
+            <div id="firebaseAccordionBody" class="hidden px-3.5 pb-3.5 pt-2 border-t border-slate-200/70 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <span class="block text-xs font-medium text-slate-600 mb-1">Database URL</span>
                   <input
-                    id="geminiApiKeyInput"
-                    type="password"
-                    placeholder="AIza..."
-                    onchange="persistGeminiApiKeyFromInput()"
-                    class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    id="fbUrlInput"
+                    type="url"
+                    placeholder="https://tu-proyecto-default-rtdb.firebaseio.com"
+                    class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
                   />
-                  <button
-                    type="button"
-                    onclick="persistGeminiApiKeyFromInput(true)"
-                    class="shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 cursor-pointer"
-                  >
-                    Guardar
-                  </button>
+                </div>
+                <div>
+                  <span class="block text-xs font-medium text-slate-600 mb-1">Ruta / Nodo en la BD</span>
+                  <input
+                    id="fbPathInput"
+                    type="text"
+                    value="turnosFamilia"
+                    placeholder="turnosFamilia"
+                    class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  />
                 </div>
               </div>
-              <div>
-                <span class="block text-xs font-medium text-slate-600 mb-1">Modelo IA (auto-respaldo activo)</span>
-                <input
-                  id="geminiModelInput"
-                  type="text"
-                  value="gemini-2.5-flash-lite"
-                  placeholder="gemini-2.5-flash-lite"
-                  onchange="persistGeminiModelFromInput()"
-                  class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
-                />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <span class="block text-xs font-medium text-slate-600 mb-1">Gemini API Key (para "Añadir cambios")</span>
+                  <div class="flex gap-2">
+                    <input
+                      id="geminiApiKeyInput"
+                      type="password"
+                      placeholder="AIza..."
+                      onchange="persistGeminiApiKeyFromInput()"
+                      class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                    <button
+                      type="button"
+                      onclick="persistGeminiApiKeyFromInput(true)"
+                      class="shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 cursor-pointer"
+                    >
+                      Guardar
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <span class="block text-xs font-medium text-slate-600 mb-1">Modelo IA (auto-respaldo activo)</span>
+                  <input
+                    id="geminiModelInput"
+                    type="text"
+                    value="gemini-2.5-flash-lite"
+                    placeholder="gemini-2.5-flash-lite"
+                    onchange="persistGeminiModelFromInput()"
+                    class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
               </div>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onclick="saveFirebaseConfigAndSync()"
+                  class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer"
+                >
+                  Guardar y subir mes
+                </button>
+                <button
+                  type="button"
+                  onclick="pullFromFirebaseNow()"
+                  class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                >
+                  Descargar cambios de Firebase
+                </button>
+              </div>
+              <p id="fbStatus" class="text-xs text-slate-600"></p>
             </div>
-            <div class="flex flex-wrap items-center gap-2 pt-1">
-              <button
-                onclick="saveFirebaseConfigAndSync()"
-                class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer"
-              >
-                Guardar y subir mes a Firebase
-              </button>
-              <button
-                onclick="syncCurrentMonthToFirebase()"
-                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white hover:bg-purple-700 cursor-pointer"
-              >
-                Sincronizar mes actual ahora
-              </button>
-              <button
-                onclick="pullFromFirebaseNow()"
-                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer"
-              >
-                Descargar cambios de Firebase
-              </button>
-            </div>
-            <p id="fbStatus" class="text-xs text-slate-600"></p>
           </div>
         </section>
       </div>
@@ -889,8 +897,15 @@
       renderAll();
     }
 
-    function toggleRulesHelp() {
-      document.getElementById("rulesHelpBox").classList.toggle("hidden");
+    function toggleFirebaseSection() {
+      const body = document.getElementById("firebaseAccordionBody");
+      const btn = document.getElementById("firebaseAccordionBtn");
+      const icon = document.getElementById("firebaseAccordionIcon");
+      if (!body || !btn || !icon) return;
+      const isHidden = body.classList.contains("hidden");
+      body.classList.toggle("hidden", !isHidden);
+      btn.setAttribute("aria-expanded", String(isHidden));
+      icon.textContent = isHidden ? "▾ Ocultar" : "▸ Mostrar";
     }
 
     let dayEditSnapshot = null;
@@ -1773,7 +1788,7 @@
       if (location.protocol !== "https:" && location.protocol !== "http:") return;
       try {
         const swCode = [
-          'const CACHE_NAME = "turnos-familia-offline-v36";',
+          'const CACHE_NAME = "turnos-familia-offline-v37";',
           'const ASSETS = [',
           '  self.location.href,',
           '  "https://cdn.tailwindcss.com",',
@@ -2002,20 +2017,24 @@
       }
     }
 
-    function loadSavedFirebaseInputs() {
-      let saved = {};
+    function getSavedFirebaseConfig() {
       try {
-        saved = JSON.parse(localStorage.getItem(FB_CFG_KEY) || "{}");
-      } catch (_) {}
-      document.getElementById("fbUrlInput").value = saved.databaseURL || DEFAULT_FIREBASE_URL;
-      document.getElementById("fbPathInput").value = saved.path || DEFAULT_FIREBASE_PATH;
+        return JSON.parse(localStorage.getItem(FB_CFG_KEY) || "{}") || {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function loadSavedFirebaseInputs() {
+      const saved = getSavedFirebaseConfig();
+      const urlInp = document.getElementById("fbUrlInput");
+      const pathInp = document.getElementById("fbPathInput");
+      if (urlInp) urlInp.value = saved.databaseURL || DEFAULT_FIREBASE_URL;
+      if (pathInp) pathInp.value = saved.path || DEFAULT_FIREBASE_PATH;
     }
 
     function initFirebaseFromConfig() {
-      let saved = {};
-      try {
-        saved = JSON.parse(localStorage.getItem(FB_CFG_KEY) || "{}");
-      } catch (_) {}
+      const saved = getSavedFirebaseConfig();
       const url = (saved.databaseURL || DEFAULT_FIREBASE_URL).trim();
       const path = (saved.path || DEFAULT_FIREBASE_PATH).trim() || "turnosFamilia";
       if (!url || !window.firebase) return;
@@ -2044,7 +2063,7 @@
       const fbStatus = document.getElementById("fbStatus");
       if (!dbRef) initFirebaseFromConfig();
       if (!dbRef) {
-        fbStatus.textContent = "Primero pon y guarda tu Database URL.";
+        if (fbStatus) fbStatus.textContent = "Primero pon y guarda tu Database URL.";
         return;
       }
       try {
@@ -2054,41 +2073,101 @@
           rosterData = { ...rosterData, ...val };
           persistLocalRoster();
           renderAll();
-          fbStatus.textContent = "Datos actualizados desde Firebase.";
-        } else {
+          if (fbStatus) fbStatus.textContent = "Datos actualizados desde Firebase.";
+        } else if (fbStatus) {
           fbStatus.textContent = "Firebase está conectado pero aún no hay datos guardados en esa ruta.";
         }
       } catch (err) {
-        fbStatus.textContent = "Error al leer Firebase: " + err.message;
+        if (fbStatus) fbStatus.textContent = "Error al leer Firebase: " + err.message;
       }
     }
 
     function saveFirebaseConfigAndSync() {
-      const databaseURL = document.getElementById("fbUrlInput").value.trim();
-      const path = document.getElementById("fbPathInput").value.trim() || "turnosFamilia";
+      const urlInp = document.getElementById("fbUrlInput");
+      const pathInp = document.getElementById("fbPathInput");
+      const fbStatus = document.getElementById("fbStatus");
+      const saved = getSavedFirebaseConfig();
+
+      const databaseURL = (urlInp ? urlInp.value : saved.databaseURL || DEFAULT_FIREBASE_URL).trim();
+      const path = (pathInp ? pathInp.value : saved.path || DEFAULT_FIREBASE_PATH).trim() || "turnosFamilia";
       localStorage.setItem(FB_CFG_KEY, JSON.stringify({ databaseURL, path }));
 
       if (!databaseURL) {
-        document.getElementById("fbStatus").textContent = "Pon la URL de tu Realtime Database.";
-        return;
+        if (fbStatus) fbStatus.textContent = "Pon la URL de tu Realtime Database.";
+        return false;
       }
       initFirebaseFromConfig();
-      syncCurrentMonthToFirebase();
+      return syncCurrentMonthToFirebase();
     }
 
     async function syncCurrentMonthToFirebase() {
       const fbStatus = document.getElementById("fbStatus");
-      if (!dbRef) initFirebaseFromConfig();
+      const saved = getSavedFirebaseConfig();
+      if (!dbRef && (saved.databaseURL || DEFAULT_FIREBASE_URL)) {
+        initFirebaseFromConfig();
+      }
       if (!dbRef) {
-        fbStatus.textContent = "Primero guarda una Database URL válida.";
-        return;
+        if (fbStatus) fbStatus.textContent = "Primero guarda una Database URL válida.";
+        return false;
       }
       const mKey = getMonthKey(currentYear, currentMonthIndex);
       try {
         await dbRef.child(mKey).set(ensureMonthMap(mKey));
-        fbStatus.textContent = `Mes ${mKey} sincronizado en Firebase.`;
+        if (fbStatus) fbStatus.textContent = `Mes ${mKey} sincronizado en Firebase.`;
+        return true;
       } catch (err) {
-        fbStatus.textContent = "No se pudo subir a Firebase: " + err.message;
+        if (fbStatus) fbStatus.textContent = "No se pudo subir a Firebase: " + err.message;
+        return false;
+      }
+    }
+
+    async function saveAndSyncCurrentMonth() {
+      const statusEl = document.getElementById("parseStatus");
+      const btn = document.getElementById("btnUploadMonth");
+      const mKey = getMonthKey(currentYear, currentMonthIndex);
+      persistLocalRoster();
+
+      const saved = getSavedFirebaseConfig();
+      const urlInp = document.getElementById("fbUrlInput");
+      const pathInp = document.getElementById("fbPathInput");
+      const inputUrl = urlInp ? urlInp.value.trim() : "";
+      const inputPath = pathInp ? pathInp.value.trim() : "";
+
+      if (inputUrl) {
+        localStorage.setItem(
+          FB_CFG_KEY,
+          JSON.stringify({ databaseURL: inputUrl, path: inputPath || saved.path || DEFAULT_FIREBASE_PATH })
+        );
+        initFirebaseFromConfig();
+      } else if (!dbRef && (saved.databaseURL || DEFAULT_FIREBASE_URL)) {
+        initFirebaseFromConfig();
+      }
+
+      if (!dbRef) {
+        if (statusEl) {
+          statusEl.textContent = `Mes ${mKey} guardado en el dispositivo. Configura la Database URL en el apartado 2 para subirlo a Firebase.`;
+        }
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Subiendo...";
+      }
+      try {
+        await dbRef.child(mKey).set(ensureMonthMap(mKey));
+        if (statusEl) {
+          statusEl.textContent = `✅ Mes ${mKey} subido y sincronizado con Firebase.`;
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = `Error al subir el mes ${mKey}: ${err.message}`;
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Subir mes";
+        }
       }
     }
 
