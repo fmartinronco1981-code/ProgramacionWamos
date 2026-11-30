@@ -278,23 +278,36 @@
                 />
               </div>
             </div>
-            <div>
-              <span class="block text-xs font-medium text-slate-600 mb-1">Gemini API Key (para "Añadir cambios" con foto)</span>
-              <div class="flex gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <span class="block text-xs font-medium text-slate-600 mb-1">Gemini API Key (para "Añadir cambios")</span>
+                <div class="flex gap-2">
+                  <input
+                    id="geminiApiKeyInput"
+                    type="password"
+                    placeholder="AIza..."
+                    onchange="persistGeminiApiKeyFromInput()"
+                    class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                  <button
+                    type="button"
+                    onclick="persistGeminiApiKeyFromInput(true)"
+                    class="shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 cursor-pointer"
+                  >
+                    Guardar
+                  </button>
+                </div>
+              </div>
+              <div>
+                <span class="block text-xs font-medium text-slate-600 mb-1">Modelo IA (auto-respaldo activo)</span>
                 <input
-                  id="geminiApiKeyInput"
-                  type="password"
-                  placeholder="AIza..."
-                  onchange="persistGeminiApiKeyFromInput()"
+                  id="geminiModelInput"
+                  type="text"
+                  value="gemini-2.5-flash-lite"
+                  placeholder="gemini-2.5-flash-lite"
+                  onchange="persistGeminiModelFromInput()"
                   class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
-                <button
-                  type="button"
-                  onclick="persistGeminiApiKeyFromInput(true)"
-                  class="shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 cursor-pointer"
-                >
-                  Guardar
-                </button>
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-2 pt-1">
@@ -387,6 +400,14 @@
     const DEFAULT_FIREBASE_URL = "";
     const DEFAULT_FIREBASE_PATH = "turnosFamilia";
     const GEMINI_KEY_STORAGE = "turnos_familia_gemini_key_v1";
+    const GEMINI_MODEL_STORAGE = "turnos_familia_gemini_model_v1";
+    const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite";
+    const FALLBACK_GEMINI_MODELS = [
+      "gemini-2.5-flash-lite",
+      "gemini-3.5-flash-lite",
+      "gemini-3.8-flash",
+      "gemini-2.0-flash"
+    ];
 
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -954,9 +975,28 @@
       }
     }
 
+    function getStoredGeminiModel() {
+      try {
+        const m = (localStorage.getItem(GEMINI_MODEL_STORAGE) || "").trim();
+        return m && m !== "gemini-2.5-flash" ? m : DEFAULT_GEMINI_MODEL;
+      } catch (_) {
+        return DEFAULT_GEMINI_MODEL;
+      }
+    }
+
     function loadSavedGeminiKeyInput() {
       const inp = document.getElementById("geminiApiKeyInput");
       if (inp) inp.value = getStoredGeminiKey();
+      const modInp = document.getElementById("geminiModelInput");
+      if (modInp) modInp.value = getStoredGeminiModel();
+    }
+
+    function persistGeminiModelFromInput() {
+      const modInp = document.getElementById("geminiModelInput");
+      if (!modInp) return;
+      const val = modInp.value.trim() || DEFAULT_GEMINI_MODEL;
+      modInp.value = val;
+      localStorage.setItem(GEMINI_MODEL_STORAGE, val);
     }
 
     function persistGeminiApiKeyFromInput(showFeedback = false) {
@@ -964,6 +1004,7 @@
       if (!inp) return;
       const val = inp.value.trim();
       localStorage.setItem(GEMINI_KEY_STORAGE, val);
+      persistGeminiModelFromInput();
       if (showFeedback) {
         const statusEl = document.getElementById("parseStatus");
         if (statusEl) {
@@ -1046,6 +1087,51 @@
       });
     }
 
+    async function callGeminiVisionWithFallback(apiKey, prompt, base64, mimeType) {
+      const preferred = getStoredGeminiModel();
+      const candidates = [preferred, ...FALLBACK_GEMINI_MODELS.filter((m) => m !== preferred)];
+      let lastError = null;
+
+      for (const modelName of candidates) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [
+                  { text: prompt },
+                  { inline_data: { mime_type: mimeType, data: base64 } },
+                ],
+              },
+            ],
+            generationConfig: {
+              temperature: 0.1,
+              responseMimeType: "application/json",
+            },
+          }),
+        });
+
+        if (resp.ok) {
+          if (modelName !== preferred) {
+            localStorage.setItem(GEMINI_MODEL_STORAGE, modelName);
+            const modInp = document.getElementById("geminiModelInput");
+            if (modInp) modInp.value = modelName;
+          }
+          return await resp.json();
+        }
+
+        const errText = await resp.text();
+        lastError = new Error(`Error API (${resp.status}) con ${modelName}: ${errText.slice(0, 160)}`);
+        if (resp.status !== 404) {
+          throw lastError;
+        }
+      }
+
+      throw lastError || new Error("No hay ningún modelo de Gemini disponible para esta clave.");
+    }
+
     async function handlePhotoChangesUpload(event) {
       const file = event.target.files?.[0];
       if (!file) return;
@@ -1095,34 +1181,10 @@
           '  * "away": día fuera de Madrid en destino/hotel (tag: nombre de ciudad como "Abu Dabi", "Roma", "Bogotá", "Chile", "México", "Reunión", "São Paulo").',
           "- Si en la captura se cancela o borra un vuelo/actividad en un día sin poner otra actividad, márcalo como status 'home', tag 'Libre', headline 'En casa libre'.",
           "- Incluye el código ICAO correcto en 'icao' (LEMD, OMAA, LIRF, SKBO, SBGR, SCEL, MMMX, FMEE, etc.)."
-        ].join("\n");
+        ].join("
+");
 
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
-        const resp = await fetch(endpoint, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            contents: [
-              {
-                parts: [
-                  { text: prompt },
-                  { inline_data: { mime_type: mimeType, data: base64 } },
-                ],
-              },
-            ],
-            generationConfig: {
-              temperature: 0.1,
-              responseMimeType: "application/json",
-            },
-          }),
-        });
-
-        if (!resp.ok) {
-          const errText = await resp.text();
-          throw new Error(`Error API (${resp.status}): ${errText.slice(0, 140)}`);
-        }
-
-        const data = await resp.json();
+        const data = await callGeminiVisionWithFallback(apiKey, prompt, base64, mimeType);
         const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
         const cleanedJson = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
         const parsed = JSON.parse(cleanedJson);
@@ -1195,11 +1257,11 @@
     // Parser dedicado a exportaciones de Jet Scheduler
     function detectCityFromText(text) {
       const normalized = String(text || "").replace(/\s+/g, " ");
-      const iataMatch = normalized.match(/\b(SKBO|SBGR|OMAA|LIRF|MMMX|SCEL|FMEE|KJFK|KMIA|MPTO|SEQM|SPJC|MDSD|MMUN|LEMD)\b/);
+      const iataMatch = normalized.match(/ (SKBO|SBGR|OMAA|LIRF|MMMX|SCEL|FMEE|KJFK|KMIA|MPTO|SEQM|SPJC|MDSD|MMUN|LEMD) /);
       if (iataMatch && AIRPORT_NAMES[iataMatch[1]]) {
         return AIRPORT_NAMES[iataMatch[1]];
       }
-      if (/\bOMA\b/i.test(normalized)) return "Abu Dabi";
+      if (/ OMA /i.test(normalized)) return "Abu Dabi";
       if (/BOGOTA/i.test(normalized)) return "Bogotá";
       if (/SAO PAULO|GUARULHOS/i.test(normalized)) return "São Paulo";
       if (/ABU DHABI|ABU DABI/i.test(normalized)) return "Abu Dabi";
@@ -1212,15 +1274,25 @@
 
     function decodeRtfToPlainText(rtfRaw) {
       let s = String(rtfRaw || "");
-      if (!/\{\\rtf/i.test(s)) {
-        return s.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+      if (!/\{\rtf/i.test(s)) {
+        return s.replace(/
+/g, "
+").replace(/
+/g, "
+");
       }
-      s = s.replace(/\\par\b/gi, "\n").replace(/\\line\b/gi, "\n");
-      s = s.replace(/\\'([0-9a-fA-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
-      s = s.replace(/\{\\(fonttbl|colortbl|stylesheet|info|pict|object)[\s\S]*?\}/gi, " ");
-      s = s.replace(/\\[a-zA-Z]+-?\d* ?/g, " ");
+      s = s.replace(/\par /gi, "
+").replace(/\line /gi, "
+");
+      s = s.replace(/\'([0-9a-fA-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+      s = s.replace(/\{\(fonttbl|colortbl|stylesheet|info|pict|object)[\s\S]*?\}/gi, " ");
+      s = s.replace(/\[a-zA-Z]+-?\d* ?/g, " ");
       s = s.replace(/[{}]/g, " ");
-      return s.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+      return s.replace(/
+/g, "
+").replace(/
+/g, "
+");
     }
 
     function extractStructuredPdfText(pdf) {
@@ -1255,21 +1327,24 @@
               last.parts.push(it.str);
             }
           }
-          pagesText.push(lines.map((l) => l.parts.join(" ")).join(" \n "));
+          pagesText.push(lines.map((l) => l.parts.join(" ")).join(" 
+ "));
         }
-        return pagesText.join(" \n ");
+        return pagesText.join(" 
+ ");
       })();
     }
 
     function parseJetSchedulerRows(plainText, targetMonth, targetTwoDigitYear, daysInMonth) {
       const rawLines = String(plainText || "")
-        .split(/\n+/)
+        .split(/
++/)
         .map((l) => l.replace(/^\s*\|+/, (m) => m.trim()).trim())
         .filter((l) => l.length > 0 && !/^\d+\/\d+$/.test(l) && !/^\*\s*Timings in LT/i.test(l) && !/^Monthly total/i.test(l));
 
       const rows = [];
       let currentRow = "";
-      const hasDateRegex = /\b\d{2}\/\d{2}\/\d{2}\b/;
+      const hasDateRegex = / \d{2}\/\d{2}\/\d{2} /;
 
       for (const line of rawLines) {
         if (hasDateRegex.test(line)) {
@@ -1301,7 +1376,7 @@
         const endYr = lastDt[3];
         const endTime = lastDt[4] || "23:59";
 
-        const cityMatches = [...r.matchAll(/\b(SKBO|SBGR|LEMD|OMAA|LIRF|MMMX|SCEL|FMEE|KJFK|KMIA|MPTO|SEQM|SPJC|MDSD|MMUN)\b/g)].map((m) => m[1]);
+        const cityMatches = [...r.matchAll(/ (SKBO|SBGR|LEMD|OMAA|LIRF|MMMX|SCEL|FMEE|KJFK|KMIA|MPTO|SEQM|SPJC|MDSD|MMUN) /g)].map((m) => m[1]);
         const origCode = cityMatches[0] || "";
         const destCode = cityMatches[cityMatches.length - 1] || origCode;
 
@@ -1366,7 +1441,8 @@
           }
         }
       }
-      return lines.join("\n");
+      return lines.join("
+");
     }
 
     async function handlePdfUpload(event) {
@@ -1449,9 +1525,9 @@
           const r = e.raw;
           const isVacation = /VACACIONES/i.test(r);
           const isDayOff = /DAY\s*OFF/i.test(r);
-          const isHotel = /\bHOTEL\b/i.test(r);
-          const isImaginaria = /\bIMAGINARIA\b/i.test(r);
-          const isReserve = /\b(RESERVA|SBY|STANDBY)\b/i.test(r);
+          const isHotel = / HOTEL /i.test(r);
+          const isImaginaria = / IMAGINARIA /i.test(r);
+          const isReserve = / (RESERVA|SBY|STANDBY) /i.test(r);
 
           const startInMonth = e.startMon === targetMonth && e.startYr === targetTwoDigitYear;
           const endInMonth = e.endMon === targetMonth && e.endYr === targetTwoDigitYear;
@@ -1538,7 +1614,7 @@
           const destCity = AIRPORT_NAMES[e.destCode] || detectCityFromText(e.destCode) || e.destCode;
           const origIcao = AIRPORT_ICAO[e.origCode] || e.origCode || "---";
           const destIcao = AIRPORT_ICAO[e.destCode] || e.destCode || "---";
-          const flightMatch = r.match(/\b([A-Z]{2,3}\d{2,4})\b/);
+          const flightMatch = r.match(/ ([A-Z]{2,3}\d{2,4}) /);
           const flightCode = flightMatch ? flightMatch[1] : "";
           const flightLabel = formatFlightDisplayName(flightCode);
 
@@ -1621,9 +1697,11 @@
     }
 
     function extractHotelDetails(rawText, hotelCity) {
-      const text = String(rawText || "").replace(/\r\n/g, "\n");
+      const text = String(rawText || "").replace(/
+/g, "
+");
       const pick = (label) => {
-        const re = new RegExp("(?:^|[|\\n\"\\s])" + label + ":\\s*([^\\n|]+)", "i");
+        const re = new RegExp("(?:^|[|\n"\s])" + label + ":\s*([^\n|]+)", "i");
         const m = text.match(re);
         return m ? m[1].replace(/"/g, "").trim() : "";
       };
@@ -1712,7 +1790,7 @@
       if (location.protocol !== "https:" && location.protocol !== "http:") return;
       try {
         const swCode = [
-          'const CACHE_NAME = "turnos-familia-offline-v34";',
+          'const CACHE_NAME = "turnos-familia-offline-v35";',
           'const ASSETS = [',
           '  self.location.href,',
           '  "https://cdn.tailwindcss.com",',
@@ -1751,7 +1829,8 @@
           '    })',
           '  );',
           '});'
-        ].join("\n");
+        ].join("
+");
         const blob = new Blob([swCode], { type: "application/javascript" });
         const swUrl = URL.createObjectURL(blob);
         navigator.serviceWorker.register(swUrl).catch(() => {});
