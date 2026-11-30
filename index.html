@@ -536,7 +536,7 @@
             tag: "Bogotá",
             madTimeHint: "05:55+1",
             headline: "Fuera · Bogotá (despegue 05:55 hora Madrid)",
-            notes: "En Bogotá; despegas a las 23:55 LT (05:55 del día 2 en Madrid) hacia São Paulo.",
+            notes: "",
           };
         } else if (d === 2) {
           days[key] = {
@@ -545,7 +545,7 @@
             tag: "São Paulo",
             madTimeHint: "23:55",
             headline: "Fuera · São Paulo (despegue 23:55 hora Madrid)",
-            notes: "Escala en São Paulo y despegue hacia Madrid a las 19:55 LT (23:55 en Madrid).",
+            notes: "",
           };
         } else if (d === 3) {
           days[key] = {
@@ -554,7 +554,7 @@
             tag: "Llega 11:30",
             madTimeHint: "11:30",
             headline: "Llegas a Madrid a las 11:30 (fin a las 11:40)",
-            notes: "Aterrizaje en Madrid a las 11:30 hora Madrid. Desde mediodía ya estás en casa.",
+            notes: "",
           };
         } else if (d === 4 || d === 5) {
           days[key] = {
@@ -562,7 +562,7 @@
             icao: "LEMD",
             tag: "Libre",
             headline: "En casa libre",
-            notes: "Día libre en Madrid, sin turnos ni reservas.",
+            notes: "",
           };
         } else if (d >= 6 && d <= 19) {
           days[key] = {
@@ -570,7 +570,7 @@
             icao: "LEMD",
             tag: "Vacaciones",
             headline: "En casa · Vacaciones",
-            notes: "Vacaciones en Madrid (del 6 al 19 de diciembre).",
+            notes: "",
           };
         } else if (d === 20) {
           days[key] = {
@@ -579,57 +579,32 @@
             tag: "Sale 21:10",
             madTimeHint: "21:10",
             headline: "Sales de Madrid a las 21:10 hacia Abu Dabi",
-            notes: "Firma en Madrid a las 19:40 y despegue a las 21:10 hora Madrid.",
+            notes: "",
           };
         } else if (d === 21 || d === 24 || d === 25 || d === 28) {
-          let notes = "Estancia en Abu Dabi (+3h respecto a Madrid).";
           let madTimeHint = "";
-          if (d === 21) {
-            notes = "Aterrizas en Abu Dabi a las 07:20 LT (04:20 hora Madrid) y descanso en hotel.";
-            madTimeHint = "04:20";
-          }
-          if (d === 24) {
-            notes = "Regresas desde Roma y aterrizas en Abu Dabi a las 07:05 LT (04:05 hora Madrid).";
-            madTimeHint = "04:05";
-          }
-          if (d === 28) {
-            notes = "Regresas desde Roma y aterrizas en Abu Dabi a las 07:05 LT (04:05 hora Madrid).";
-            madTimeHint = "04:05";
-          }
+          if (d === 21) madTimeHint = "04:20";
+          if (d === 24) madTimeHint = "04:05";
+          if (d === 28) madTimeHint = "04:05";
           days[key] = {
             status: "away",
             icao: "OMAA",
             tag: "Abu Dabi",
             madTimeHint,
             headline: "Fuera de Madrid · Abu Dabi",
-            notes,
+            notes: "",
           };
         } else if (d === 22 || d === 23 || d === 26 || d === 27) {
-          let notes = "Estancia en Roma (misma hora que Madrid).";
           let madTimeHint = "";
-          if (d === 22) {
-            notes = "Vuelo de Abu Dabi (14:15 LT / 11:15 Madrid) a Roma (llegada 17:40 hora Madrid). Noche en Roma.";
-            madTimeHint = "11:15";
-          }
-          if (d === 23) {
-            notes = "Día en Roma; sales hacia Abu Dabi a las 22:00 hora Madrid.";
-            madTimeHint = "22:00";
-          }
-          if (d === 26) {
-            notes = "Vuelo de Abu Dabi (14:15 LT / 11:15 Madrid) a Roma (llegada 17:40 hora Madrid). Noche en Roma.";
-            madTimeHint = "11:15";
-          }
-          if (d === 27) {
-            notes = "Día en Roma; sales hacia Abu Dabi a las 22:00 hora Madrid.";
-            madTimeHint = "22:00";
-          }
+          if (d === 22 || d === 26) madTimeHint = "11:15";
+          if (d === 23 || d === 27) madTimeHint = "22:00";
           days[key] = {
             status: "away",
             icao: "LIRF",
             tag: "Roma",
             madTimeHint,
             headline: "Fuera de Madrid · Roma",
-            notes,
+            notes: "",
           };
         } else if (d === 29) {
           days[key] = {
@@ -638,7 +613,7 @@
             tag: "Vuelve 19:05",
             madTimeHint: "19:05",
             headline: "Vuelves a Madrid a las 19:05 (fin a las 19:30)",
-            notes: "Sales de Abu Dabi a las 14:05 LT (11:05 hora Madrid) y aterrizas en Madrid a las 19:05 hora Madrid.",
+            notes: "",
           };
         } else {
           days[key] = {
@@ -646,11 +621,12 @@
             icao: "LEMD",
             tag: "Libre",
             headline: "En casa libre",
-            notes: "Día libre en Madrid para cerrar el año.",
+            notes: "",
           };
         }
       }
       return { "2026-12": days };
+    }
     }
 
     const STORAGE_KEY = "turnos_familia_roster_v4";
@@ -2004,7 +1980,7 @@
                 tag: `Sale ${e.startTime}`,
                 madTimeHint: startMad,
                 headline: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${origIcao} → ${destIcao} · Llega ${endMadNote}`,
-                notes: `${origCity} (${origIcao}) a ${destCity} (${destIcao}) · Sale ${startMadNote} · Llega ${endMadNote}${e.checkinTime ? ` · Firma ${e.checkinTime} MAD` : ""}.`,
+                notes: "",
               });
             } else {
               const cellTag = destCity && destCity !== origCity ? `${origCity} → ${destCity}` : origCity;
@@ -2014,7 +1990,7 @@
                 tag: cellTag,
                 madTimeHint: startMad,
                 headline: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${origIcao} → ${destIcao} · Sale ${startMadNote}`,
-                notes: `${origCity} (${origIcao}) a ${destCity} (${destIcao}) · Sale ${startMadNote} · Llega ${endMadNote}${e.checkinTime ? ` · Firma ${e.checkinTime} LT` : ""}.`,
+                notes: "",
               });
             }
           }
@@ -2027,7 +2003,7 @@
                 tag: `Llega ${e.endTime}`,
                 madTimeHint: endMad,
                 headline: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${origIcao} → ${destIcao} · Llega ${endMadNote}`,
-                notes: `Llegada a ${destCity} (${destIcao}) a las ${endMadNote} desde ${origCity} (${origIcao}) · Sale ${startMadNote}.`,
+                notes: "",
               });
             } else if (e.endDay !== e.startDay || !startInMonth) {
               setDayIfHigherPriority(e.endDay, 35, {
@@ -2036,7 +2012,7 @@
                 tag: destCity,
                 madTimeHint: endMad,
                 headline: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${origIcao} → ${destIcao} · Llega ${endMadNote}`,
-                notes: `Llegada a ${destCity} (${destIcao}) a las ${endMadNote} desde ${origCity} (${origIcao}) · Sale ${startMadNote}.`,
+                notes: "",
               });
             }
           }
@@ -2072,7 +2048,7 @@
     function extractHotelDetails(rawText, hotelCity) {
       const text = String(rawText || "").replace(/\r\n/g, "\n");
       const pick = (label) => {
-        const re = new RegExp("(?:^|[|\\n\"\\s])" + label + ":\\s*([^\\n|]+)", "i");
+        const re = new RegExp("(?:^|[|\n\"\s])" + label + ":\\s*([^\n|]+)", "i");
         const m = text.match(re);
         return m ? m[1].replace(/"/g, "").trim() : "";
       };
@@ -2080,6 +2056,7 @@
       const name = pick("NAME") || `Hotel en ${hotelCity}`;
       const address = pick("ADDRESS");
       const phone = pick("PHONE");
+      const accommodation = pick("ACCOMMODATION TYPE");
       const breakfast = pick("BREAKFAST");
       const laundry = pick("LAUNDRY SERVICE");
       const laundryPcs = pick("LAUNDRY SERVICE NBR OF PCS");
@@ -2096,20 +2073,21 @@
       }
 
       const compactParts = [name];
-      if (phone) compactParts.push(`Tel: ${phone}`);
-      if (address) compactParts.push(`Dir: ${address}`);
-      if (breakfast) compactParts.push(`Desayuno: ${breakfast}`);
+      if (address) compactParts.push(`ADDRESS: ${address}`);
+      if (phone) compactParts.push(`PHONE: ${phone}`);
+      if (accommodation) compactParts.push(`ACCOMMODATION TYPE: ${accommodation}`);
+      if (breakfast) compactParts.push(`BREAKFAST: ${breakfast}`);
 
       const laundryText = laundry
-        ? `Lavanderia: ${laundry}${laundryPcs && laundryPcs !== "0" ? ` (${laundryPcs} pzs/dia)` : ""}`
+        ? `LAUNDRY SERVICE: ${laundry}${laundryPcs && laundryPcs !== "0" ? ` (${laundryPcs} pzs/dia)` : ""}`
         : "";
       if (laundryText) compactParts.push(laundryText);
 
       const transferText = [transfer, transferDetails].filter(Boolean).join(" · ");
-      if (transferText) compactParts.push(`Transfer: ${transferText}`);
+      if (transferText) compactParts.push(`TRANSFER: ${transferText}`);
 
       if (remarks) {
-        compactParts.push(`Notas: ${remarks}`);
+        compactParts.push(`REMARKS: ${remarks}`);
       }
 
       return {
@@ -2118,7 +2096,6 @@
         shortSummary: `${name}${transfer ? ` · Transfer: ${transfer}` : ""}${laundry ? ` · Lavanderia: ${laundry}` : ""}`,
       };
     }
-
     // === MODO OFFLINE EN ARCHIVO UNICO ===
     const OFFLINE_META_KEY = "turnos_familia_offline_meta_v1";
 
