@@ -116,8 +116,8 @@
     <!-- Cabecera flotante discreta arriba a la izquierda + Guardar / Mover -->
     <div class="fixed top-3 left-3 z-40 max-w-[82vw] flex flex-wrap items-center gap-2">
       <div class="px-3 py-1.5 rounded-xl bg-white/90 backdrop-blur-xs border border-sky-200 shadow-sm pointer-events-none">
-        <p id="globeSubtitle" class="text-xs sm:text-sm font-bold text-slate-900 truncate">Lucía en España · Papá</p>
-        <p id="globeDadText" class="text-[11px] font-semibold text-indigo-800 truncate">Papá · España</p>
+        <p id="globeSubtitle" class="text-xs sm:text-sm font-bold text-slate-900 truncate">Lucía en Madrid · Papá</p>
+        <p id="globeDadText" class="text-[11px] font-semibold text-indigo-800 truncate">Papá · Madrid</p>
       </div>
 
       <button
@@ -157,7 +157,7 @@
           No se encontró la imagen del mapamundi en la carpeta de la web. Asegúrate de que esté junto a <strong>index.html</strong>.
         </div>
 
-        <!-- Capa SVG para el arco entre España y el punto del ID de Papá -->
+        <!-- Capa SVG para el arco entre Madrid y el punto del ID de Papá -->
         <svg id="worldMapFlightArcSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 w-full h-full z-10">
           <path
             id="worldMapFlightArcPath"
@@ -541,7 +541,7 @@
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">País, estado o ciudad (ID de referencia)</label>
           <div class="relative flex items-center">
-            <input id="editTagInput" type="text" placeholder="Ej: España · Italia · Emiratos Árabes · Nueva York · Brasil" class="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <input id="editTagInput" type="text" placeholder="Ej: Madrid · Roma · Abu Dabi · Nueva York · Brasil" class="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-300 text-sm" />
             <button type="button" onclick="clearField('editTagInput')" class="absolute right-2 w-6 h-6 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-600 hover:text-white text-xs font-bold flex items-center justify-center transition cursor-pointer" title="Borrar">✕</button>
           </div>
         </div>
@@ -678,19 +678,19 @@
       { num: 66, id: "EGY", country: "Egipto", city: "El Cairo", tz: "Africa/Cairo", x: 53.6, y: 37.7, aliases: ["EG", "EGIPTO", "EGYPT", "HECA", "CAI", "EL CAIRO", "CAIRO"] },
       { num: 67, id: "EGY_CAI", country: "Egipto", city: "El Cairo", tz: "Africa/Cairo", x: 53.7, y: 37.2, aliases: ["EL CAIRO", "CAIRO"] },
 
-      { num: 68, id: "ZAF", country: "Sudáfrica", city: "Pretoria / Ciudad del Cabo", tz: "Africa/Johannesburg", x: 52.6, y: 65.3, aliases: ["ZA", "SUDAFRICA", "SUDÁFRICA", "SOUTH AFRICA", "FAOR", "JNB", "JOHANNESBURGO", "JOHANNESBURG", "PRETORIA"] },
+      { num: 68, id: "ZAF", country: "Sudáfrica", city: "Pretoria", tz: "Africa/Johannesburg", x: 52.6, y: 65.3, aliases: ["ZA", "SUDAFRICA", "SUDÁFRICA", "SOUTH AFRICA", "FAOR", "JNB", "JOHANNESBURGO", "JOHANNESBURG", "PRETORIA"] },
       { num: 69, id: "ZAF_CPT", country: "Sudáfrica", city: "Ciudad del Cabo", tz: "Africa/Johannesburg", x: 52.0, y: 66.8, aliases: ["CIUDAD DEL CABO", "CAPE TOWN"] },
 
       { num: 70, id: "PER", country: "Perú", city: "Lima", tz: "America/Lima", x: 25.6, y: 56.6, aliases: ["PE", "PERU", "PERÚ", "SPJC", "LIM", "LIMA", "CUZ", "CUSCO"] },
       { num: 71, id: "CHL", country: "Chile", city: "Santiago", tz: "America/Santiago", x: 27.6, y: 68.2, aliases: ["CL", "CHILE", "SCEL", "SCL", "SANTIAGO", "SANTIAGO DE CHILE"] },
       { num: 72, id: "MAR", country: "Marruecos", city: "Rabat", tz: "Africa/Casablanca", x: 45.4, y: 35.3, aliases: ["MA", "MARRUECOS", "MOROCCO", "GMMN", "CMN", "CASABLANCA", "RABAT", "MARRAKECH"] },
       { num: 73, id: "DZA", country: "Argelia", city: "Argel", tz: "Africa/Algiers", x: 47.4, y: 36.0, aliases: ["DZ", "ARGELIA", "ALGERIA", "DAAG", "ALG", "ARGEL"] },
-      { num: 74, id: "NGA", country: "Nigeria", city: "Abuya / Lagos", tz: "Africa/Lagos", x: 49.8, y: 44.9, aliases: ["NG", "NIGERIA", "DNMM", "LOS", "LAGOS", "ABUYA", "ABUJA"] },
+      { num: 74, id: "NGA", country: "Nigeria", city: "Abuya", tz: "Africa/Lagos", x: 49.8, y: 44.9, aliases: ["NG", "NIGERIA", "DNMM", "LOS", "LAGOS", "ABUYA", "ABUJA"] },
       { num: 75, id: "KEN", country: "Kenia", city: "Nairobi", tz: "Africa/Nairobi", x: 56.2, y: 49.7, aliases: ["KE", "KENIA", "KENYA", "HKJK", "NBO", "NAIROBI"] },
-      { num: 76, id: "TUR", country: "Turquía", city: "Ankara / Estambul", tz: "Europe/Istanbul", x: 54.0, y: 31.6, aliases: ["TR", "TURQUIA", "TURKEY", "LTFM", "IST", "ESTAMBUL", "ISTANBUL", "ANKARA"] },
-      { num: 77, id: "IDN", country: "Indonesia", city: "Yakarta / Bali", tz: "Asia/Jakarta", x: 76.8, y: 54.2, aliases: ["ID", "INDONESIA", "WIII", "CGK", "YAKARTA", "JAKARTA", "BALI", "DPS"] },
+      { num: 76, id: "TUR", country: "Turquía", city: "Ankara", tz: "Europe/Istanbul", x: 54.0, y: 31.6, aliases: ["TR", "TURQUIA", "TURKEY", "LTFM", "IST", "ESTAMBUL", "ISTANBUL", "ANKARA"] },
+      { num: 77, id: "IDN", country: "Indonesia", city: "Yakarta", tz: "Asia/Jakarta", x: 76.8, y: 54.2, aliases: ["ID", "INDONESIA", "WIII", "CGK", "YAKARTA", "JAKARTA", "BALI", "DPS"] },
       { num: 78, id: "THA", country: "Tailandia", city: "Bangkok", tz: "Asia/Bangkok", x: 73.8, y: 45.7, aliases: ["TH", "TAILANDIA", "THAILAND", "VTBS", "BKK", "BANGKOK"] },
-      { num: 79, id: "VNM", country: "Vietnam", city: "Hanói / Ho Chi Minh", tz: "Asia/Ho_Chi_Minh", x: 75.4, y: 45.3, aliases: ["VN", "VIETNAM", "HANOI", "SAIGON", "HO CHI MINH"] },
+      { num: 79, id: "VNM", country: "Vietnam", city: "Hanói", tz: "Asia/Ho_Chi_Minh", x: 75.4, y: 45.3, aliases: ["VN", "VIETNAM", "HANOI", "SAIGON", "HO CHI MINH"] },
 
       { num: 80, id: "ARE", country: "Emiratos Árabes Unidos", city: "Abu Dabi", tz: "Asia/Dubai", x: 60.2, y: 40.2, aliases: ["AE", "EMIRATOS ARABES UNIDOS", "EMIRATOS ÁRABES UNIDOS", "EMIRATOS ARABES", "EMIRATOS ÁRABES", "EAU", "UAE", "OMAA", "AUH", "ABU DABI", "ABU DHABI", "OMDB", "DXB", "DUBAI", "DUBÁI"] },
       { num: 81, id: "QAT", country: "Catar", city: "Doha", tz: "Asia/Qatar", x: 59.3, y: 39.9, aliases: ["QA", "CATAR", "QATAR", "OTHH", "DOH", "DOHA"] },
@@ -732,7 +732,7 @@
       { num: 117, id: "PAN", country: "Panamá", city: "Ciudad de Panamá", tz: "America/Panama", x: 24.8, y: 48.8, aliases: ["PA", "PANAMA", "PANAMÁ", "MPTO", "PTY"] },
       { num: 118, id: "VEN", country: "Venezuela", city: "Caracas", tz: "America/Caracas", x: 28.2, y: 49.4, aliases: ["VE", "VENEZUELA", "SVMI", "CCS", "CARACAS"] },
       { num: 119, id: "ECU", country: "Ecuador", city: "Quito", tz: "America/Guayaquil", x: 25.1, y: 52.6, aliases: ["EC", "ECUADOR", "SEQM", "UIO", "QUITO", "GYE", "GUAYAQUIL"] },
-      { num: 120, id: "BOL", country: "Bolivia", city: "Sucre / La Paz", tz: "America/La_Paz", x: 28.6, y: 60.1, aliases: ["BO", "BOLIVIA", "LA PAZ", "SUCRE", "SANTA CRUZ"] },
+      { num: 120, id: "BOL", country: "Bolivia", city: "Sucre", tz: "America/La_Paz", x: 28.6, y: 60.1, aliases: ["BO", "BOLIVIA", "LA PAZ", "SUCRE", "SANTA CRUZ"] },
       { num: 121, id: "PRY", country: "Paraguay", city: "Asunción", tz: "America/Asuncion", x: 30.4, y: 63.4, aliases: ["PY", "PARAGUAY", "ASUNCION", "ASUNCIÓN"] },
       { num: 122, id: "URY", country: "Uruguay", city: "Montevideo", tz: "America/Montevideo", x: 31.4, y: 68.1, aliases: ["UY", "URUGUAY", "SUMU", "MVD", "MONTEVIDEO"] },
       { num: 123, id: "KOR", country: "Corea del Sur", city: "Seúl", tz: "Asia/Seoul", x: 79.2, y: 35.7, aliases: ["KR", "COREA DEL SUR", "SOUTH KOREA", "RKSI", "ICN", "SEUL", "SEÚL", "SEOUL"] },
@@ -740,7 +740,7 @@
       { num: 125, id: "PHL", country: "Filipinas", city: "Manila", tz: "Asia/Manila", x: 78.6, y: 46.8, aliases: ["PH", "FILIPINAS", "PHILIPPINES", "RPLL", "MNL", "MANILA"] },
       { num: 126, id: "MYS", country: "Malasia", city: "Kuala Lumpur", tz: "Asia/Kuala_Lumpur", x: 74.4, y: 50.1, aliases: ["MY", "MALASIA", "MALAYSIA", "WMKK", "KUL", "KUALA LUMPUR"] },
       { num: 127, id: "SGP", country: "Singapur", city: "Singapur", tz: "Asia/Singapore", x: 74.8, y: 51.7, aliases: ["SG", "SINGAPUR", "SINGAPORE", "WSSS", "SIN"] },
-      { num: 128, id: "NZL", country: "Nueva Zelanda", city: "Wellington / Auckland", tz: "Pacific/Auckland", x: 87.6, y: 75.3, aliases: ["NZ", "NUEVA ZELANDA", "NEW ZEALAND", "NZAA", "AKL", "AUCKLAND", "WELLINGTON"] }
+      { num: 128, id: "NZL", country: "Nueva Zelanda", city: "Wellington", tz: "Pacific/Auckland", x: 87.6, y: 75.3, aliases: ["NZ", "NUEVA ZELANDA", "NEW ZEALAND", "NZAA", "AKL", "AUCKLAND", "WELLINGTON"] }
     ];
 
     const ID_REGISTRY = {};
@@ -769,7 +769,9 @@
       ID_REGISTRY[entry.id] = entry;
       NUM_TO_ID[String(entry.num)] = entry.id;
 
-      AIRPORT_NAMES[entry.id] = entry.country;
+      // Priorizamos siempre la ciudad cuando exista; si no hay ciudad, usamos el país.
+      const displayPlace = entry.city || entry.country;
+      AIRPORT_NAMES[entry.id] = displayPlace;
       AIRPORT_TZ[entry.id] = entry.tz || "Europe/Madrid";
       AIRPORT_COORDS[entry.id] = {
         num: entry.num,
@@ -778,6 +780,7 @@
         y: entry.y,
         country: entry.country,
         city: entry.city,
+        displayPlace,
       };
 
       const normId = normalizeLookupKey(entry.id);
@@ -785,8 +788,8 @@
       const normCity = normalizeLookupKey(entry.city);
 
       ALIAS_TO_ID[normId] = entry.id;
-      if (normCountry && !ALIAS_TO_ID[normCountry]) ALIAS_TO_ID[normCountry] = entry.id;
       if (normCity && !ALIAS_TO_ID[normCity]) ALIAS_TO_ID[normCity] = entry.id;
+      if (normCountry && !ALIAS_TO_ID[normCountry]) ALIAS_TO_ID[normCountry] = entry.id;
 
       if (entry.country) CITY_TO_ICAO[normCountry.toLowerCase()] = entry.id;
       if (entry.city) CITY_TO_ICAO[normCity.toLowerCase()] = entry.id;
@@ -797,7 +800,7 @@
           if (!ALIAS_TO_ID[normAlias]) ALIAS_TO_ID[normAlias] = entry.id;
           CITY_TO_ICAO[normAlias.toLowerCase()] = entry.id;
           if (/^[A-Z]{4}$/.test(normAlias) && !AIRPORT_NAMES[normAlias]) {
-            AIRPORT_NAMES[normAlias] = entry.country;
+            AIRPORT_NAMES[normAlias] = displayPlace;
             AIRPORT_TZ[normAlias] = entry.tz || "Europe/Madrid";
             AIRPORT_COORDS[normAlias] = {
               num: entry.num,
@@ -806,6 +809,7 @@
               y: entry.y,
               country: entry.country,
               city: entry.city,
+              displayPlace,
             };
           }
         }
@@ -834,7 +838,11 @@
       const raw = String(codeOrText || "").trim();
       if (!raw) return "";
       const resolved = resolveIcaoToken(raw);
-      if (resolved && AIRPORT_NAMES[resolved]) return AIRPORT_NAMES[resolved];
+      if (resolved) {
+        const ref = ID_REGISTRY[resolved];
+        if (ref) return ref.city || ref.country || resolved;
+        if (AIRPORT_NAMES[resolved]) return AIRPORT_NAMES[resolved];
+      }
       return resolved || raw;
     }
 
@@ -876,18 +884,18 @@
           days[key] = {
             status: "away",
             icao: "COL",
-            tag: "Colombia",
+            tag: "Bogotá",
             madTimeHint: "05:55+1",
-            headline: "Fuera · Colombia (despegue 05:55 hora Madrid)",
+            headline: "Fuera · Bogotá (despegue 05:55 hora Madrid)",
             notes: "En Bogotá, Colombia; despegas a las 23:55 LT (05:55 del día 2 en Madrid) hacia Brasil.",
           };
         } else if (d === 2) {
           days[key] = {
             status: "away",
             icao: "BRA",
-            tag: "Brasil",
+            tag: "Brasilia",
             madTimeHint: "23:55",
-            headline: "Fuera · Brasil (despegue 23:55 hora Madrid)",
+            headline: "Fuera · Brasilia (despegue 23:55 hora Madrid)",
             notes: "Escala en São Paulo, Brasil y despegue hacia Madrid a las 19:55 LT (23:55 en Madrid).",
           };
         } else if (d === 3) {
@@ -896,7 +904,7 @@
             icao: "ESP",
             tag: "Llega 11:30",
             madTimeHint: "11:30",
-            headline: "Llegas a España a las 11:30 (fin a las 11:40)",
+            headline: "Llegas a Madrid a las 11:30 (fin a las 11:40)",
             notes: "Aterrizaje en Madrid, España a las 11:30 hora Madrid. Desde mediodía ya estás en casa.",
           };
         } else if (d === 4 || d === 5) {
@@ -905,7 +913,7 @@
             icao: "ESP",
             tag: "Libre",
             headline: "En casa libre",
-            notes: "Día libre en España, sin turnos ni reservas.",
+            notes: "Día libre en Madrid, sin turnos ni reservas.",
           };
         } else if (d >= 6 && d <= 19) {
           days[key] = {
@@ -913,7 +921,7 @@
             icao: "ESP",
             tag: "Vacaciones",
             headline: "En casa · Vacaciones",
-            notes: "Vacaciones en España (del 6 al 19 de diciembre).",
+            notes: "Vacaciones en Madrid (del 6 al 19 de diciembre).",
           };
         } else if (d === 20) {
           days[key] = {
@@ -921,18 +929,18 @@
             icao: "ARE",
             tag: "Sale 21:10",
             madTimeHint: "21:10",
-            headline: "Sales de España a las 21:10 hacia Emiratos Árabes",
+            headline: "Sales de Madrid a las 21:10 hacia Abu Dabi",
             notes: "Firma en Madrid a las 19:40 y despegue a las 21:10 hora Madrid hacia Abu Dabi.",
           };
         } else if (d === 21 || d === 24 || d === 25 || d === 28) {
-          let notes = "Estancia en Emiratos Árabes Unidos (+3h respecto a Madrid).";
+          let notes = "Estancia en Abu Dabi (+3h respecto a Madrid).";
           let madTimeHint = "";
           if (d === 21) {
-            notes = "Aterrizas en Abu Dabi (Emiratos Árabes) a las 07:20 LT (04:20 hora Madrid) y descanso en hotel.";
+            notes = "Aterrizas en Abu Dabi a las 07:20 LT (04:20 hora Madrid) y descanso en hotel.";
             madTimeHint = "04:20";
           }
           if (d === 24) {
-            notes = "Regresas desde Italia y aterrizas en Abu Dabi a las 07:05 LT (04:05 hora Madrid).";
+            notes = "Regresas desde Roma y aterrizas en Abu Dabi a las 07:05 LT (04:05 hora Madrid).";
             madTimeHint = "04:05";
           }
           if (d === 25) {
@@ -940,42 +948,42 @@
             madTimeHint = "";
           }
           if (d === 28) {
-            notes = "Regresas desde Italia y aterrizas en Abu Dabi a las 07:05 LT (04:05 hora Madrid).";
+            notes = "Regresas desde Roma y aterrizas en Abu Dabi a las 07:05 LT (04:05 hora Madrid).";
             madTimeHint = "04:05";
           }
           days[key] = {
             status: "away",
             icao: "ARE",
-            tag: "Emiratos Árabes",
+            tag: "Abu Dabi",
             madTimeHint,
-            headline: "Fuera de España · Emiratos Árabes",
+            headline: "Fuera de Madrid · Abu Dabi",
             notes,
           };
         } else if (d === 22 || d === 23 || d === 26 || d === 27) {
-          let notes = "Estancia en Italia (misma hora que Madrid).";
+          let notes = "Estancia en Roma (misma hora que Madrid).";
           let madTimeHint = "";
           if (d === 22) {
-            notes = "Vuelo de Emiratos Árabes (14:15 LT / 11:15 Madrid) a Roma, Italia (llegada 17:40 hora Madrid). Noche en Italia.";
+            notes = "Vuelo de Abu Dabi (14:15 LT / 11:15 Madrid) a Roma (llegada 17:40 hora Madrid). Noche en Roma.";
             madTimeHint = "11:15";
           }
           if (d === 23) {
-            notes = "Día en Roma, Italia; sales hacia Emiratos Árabes a las 22:00 hora Madrid.";
+            notes = "Día en Roma; sales hacia Abu Dabi a las 22:00 hora Madrid.";
             madTimeHint = "22:00";
           }
           if (d === 26) {
-            notes = "Vuelo de Emiratos Árabes (14:15 LT / 11:15 Madrid) a Roma, Italia (llegada 17:40 hora Madrid). Noche en Italia.";
+            notes = "Vuelo de Abu Dabi (14:15 LT / 11:15 Madrid) a Roma (llegada 17:40 hora Madrid). Noche en Roma.";
             madTimeHint = "11:15";
           }
           if (d === 27) {
-            notes = "Día en Roma, Italia; sales hacia Emiratos Árabes a las 22:00 hora Madrid.";
+            notes = "Día en Roma; sales hacia Abu Dabi a las 22:00 hora Madrid.";
             madTimeHint = "22:00";
           }
           days[key] = {
             status: "away",
             icao: "ITA",
-            tag: "Italia",
+            tag: "Roma",
             madTimeHint,
-            headline: "Fuera de España · Italia",
+            headline: "Fuera de Madrid · Roma",
             notes,
           };
         } else if (d === 29) {
@@ -984,8 +992,8 @@
             icao: "ESP",
             tag: "Vuelve 19:05",
             madTimeHint: "19:05",
-            headline: "Vuelves a España a las 19:05 (fin a las 19:30)",
-            notes: "Sales de Emiratos Árabes a las 14:05 LT (11:05 hora Madrid) y aterrizas en Madrid a las 19:05 hora Madrid.",
+            headline: "Vuelves a Madrid a las 19:05 (fin a las 19:30)",
+            notes: "Sales de Abu Dabi a las 14:05 LT (11:05 hora Madrid) y aterrizas en Madrid a las 19:05 hora Madrid.",
           };
         } else {
           days[key] = {
@@ -993,7 +1001,7 @@
             icao: "ESP",
             tag: "Libre",
             headline: "En casa libre",
-            notes: "Día libre en España para cerrar el año.",
+            notes: "Día libre en Madrid para cerrar el año.",
           };
         }
       }
@@ -1112,7 +1120,7 @@
     let customSticksPos = loadCustomSticksPos();
     let draftLuciaPos = null;
     let draftDadPos = null;
-    let draggingStick = null; // "lucia" | "dad" | null
+    let draggingStick = null;
 
     function loadCustomSticksPos() {
       try {
@@ -1314,6 +1322,7 @@
           id: pin.id,
           country: pin.country,
           city: pin.city,
+          placeName: pin.city || pin.country,
           x: pin.x,
           y: pin.y,
           isHome: pin.id === "ESP",
@@ -1329,6 +1338,7 @@
               id: entry.id,
               country: entry.country,
               city: entry.city,
+              placeName: entry.city || entry.country,
               x: entry.x,
               y: entry.y,
               isHome: entry.id === "ESP",
@@ -1342,6 +1352,7 @@
         id: SPAIN_REF.id,
         country: SPAIN_REF.country,
         city: SPAIN_REF.city,
+        placeName: SPAIN_REF.city || SPAIN_REF.country,
         x: SPAIN_REF.x,
         y: SPAIN_REF.y,
         isHome: true,
@@ -1365,6 +1376,7 @@
       const luciaLabel = document.getElementById("pinLuciaLabel");
       const dadPin = document.getElementById("pinDad");
       const dadLabel = document.getElementById("pinDadLabel");
+      const homeCity = SPAIN_REF.city || "Madrid";
 
       if (luciaPin) {
         luciaPin.style.left = `${luciaPos.x}%`;
@@ -1372,16 +1384,14 @@
       }
 
       if (dad.isHome) {
-        if (subEl) subEl.textContent = "Lucía y Papá en España";
-        if (dadTextEl) dadTextEl.textContent = "Papá · España";
-        if (luciaLabel) luciaLabel.textContent = "Lucía y Papá";
+        if (subEl) subEl.textContent = `Lucía y Papá en ${homeCity}`;
+        if (dadTextEl) dadTextEl.textContent = `Papá · ${homeCity}`;
+        if (luciaLabel) luciaLabel.textContent = `Lucía y Papá`;
         if (dadPin) dadPin.classList.add("hidden");
       } else {
-        const dadPlaceLabel = dad.id !== "ESP" && dad.city && dad.country !== dad.city
-          ? `${dad.country} · ${dad.city}`
-          : dad.country;
+        const dadPlaceLabel = dad.city || dad.country;
 
-        if (subEl) subEl.textContent = `Lucía en España · Papá en ${dadPlaceLabel}`;
+        if (subEl) subEl.textContent = `Lucía en ${homeCity} · Papá en ${dadPlaceLabel}`;
         if (dadTextEl) dadTextEl.textContent = `Papá · ${dadPlaceLabel}`;
         if (luciaLabel) luciaLabel.textContent = "Lucía";
         if (dadLabel) dadLabel.textContent = `Papá · ${dadPlaceLabel}`;
@@ -1832,7 +1842,7 @@
       document.getElementById("editStatusSelect").value = "home";
       document.getElementById("editTagInput").value = "Libre";
       document.getElementById("editHeadlineInput").value = "En casa libre";
-      document.getElementById("editNotesInput").value = "Día libre en España.";
+      document.getElementById("editNotesInput").value = "Día libre en Madrid.";
       saveDayEdit();
     }
 
@@ -2082,11 +2092,11 @@
           "- Devuelve únicamente un JSON válido (sin markdown ni texto extra) con esta estructura exacta:",
           '{"changes":[{"date":"YYYY-MM-DD","status":"home|transit|reserve|imaginaria|away","icao":"ESP","tag":"texto corto <= 14 chars","headline":"titular claro en español","notes":"detalle con horas LT y hora Madrid"}]}',
           "- status:",
-          '  * "home": día libre, DAY OFF o vacaciones en España (tag: "Libre" o "Vacaciones").',
-          '  * "transit": día que sale de España o llega/vuelve a España (tag: ej. "Sale 21:10" o "Llega 11:30").',
+          '  * "home": día libre, DAY OFF o vacaciones en Madrid (tag: "Libre" o "Vacaciones").',
+          '  * "transit": día que sale de Madrid o llega/vuelve a Madrid (tag: ej. "Sale 21:10" o "Llega 11:30").',
           '  * "reserve": día de reserva / SBY (tag: "Reservas").',
           '  * "imaginaria": día de imaginaria (tag: "Imaginaria").',
-          '  * "away": día fuera de España en destino/hotel (tag: nombre de país o ciudad como "Emiratos Árabes", "Italia", "Nueva York", "Colombia", "Brasil", "Chile", "México").',
+          '  * "away": día fuera de Madrid en destino/hotel (tag: nombre de ciudad como "Bogotá", "Abu Dabi", "Roma", "Nueva York", "Brasilia", "Santiago").',
           "- Incluye el ID de referencia en 'icao' (ej. ESP, ITA, ARE, USA_NY_NYC, BRA, COL)."
         ].join("\n");
 
@@ -2166,10 +2176,14 @@
       const normalized = normalizeLookupKey(text).replace(/\s+/g, " ");
       const codes = extractAllAirportCodesFromText(normalized);
       for (const c of codes) {
+        const ref = ID_REGISTRY[c];
+        if (ref) return ref.city || ref.country;
         if (AIRPORT_NAMES[c]) return AIRPORT_NAMES[c];
       }
       for (const [aliasNorm, idCode] of Object.entries(ALIAS_TO_ID)) {
         if (aliasNorm.length >= 3 && new RegExp(`\\b${aliasNorm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(normalized)) {
+          const ref = ID_REGISTRY[idCode];
+          if (ref) return ref.city || ref.country;
           if (AIRPORT_NAMES[idCode]) return AIRPORT_NAMES[idCode];
         }
       }
@@ -2431,7 +2445,7 @@
                 icao: "ESP",
                 tag: "Vacaciones",
                 headline: "En casa · Vacaciones",
-                notes: "Periodo de vacaciones en España.",
+                notes: "Periodo de vacaciones en Madrid.",
               });
             }
             continue;
@@ -2444,7 +2458,7 @@
                 icao: "ESP",
                 tag: "Libre",
                 headline: "En casa libre",
-                notes: "Día libre en España.",
+                notes: "Día libre en Madrid.",
               });
             }
             continue;
@@ -2477,9 +2491,9 @@
           }
 
           if (isHotel) {
-            const hotelCountry = getAirportDisplayName(e.origCode) || detectCityFromText(r) || "Fuera";
-            const hInfo = extractHotelDetails(r, hotelCountry);
-            const stayKey = `${hotelCountry}|${hInfo.name}`;
+            const hotelCity = getAirportDisplayName(e.origCode) || detectCityFromText(r) || "Fuera";
+            const hInfo = extractHotelDetails(r, hotelCity);
+            const stayKey = `${hotelCity}|${hInfo.name}`;
             const prevDayItem = sDay > 1 ? newMonth[`${mKey}-${String(sDay - 1).padStart(2, "0")}`] : null;
             const isContinuationOfSameStay =
               prevDayItem &&
@@ -2490,11 +2504,11 @@
               const isFirstDayOfStay = d === sDay && !isContinuationOfSameStay;
               setDayIfHigherPriority(d, 30, {
                 status: "away",
-                icao: resolveIcaoToken(e.origCode) || CITY_TO_ICAO[String(hotelCountry).toLowerCase()] || "ESP",
-                tag: hotelCountry,
+                icao: resolveIcaoToken(e.origCode) || CITY_TO_ICAO[String(hotelCity).toLowerCase()] || "ESP",
+                tag: hotelCity,
                 headline: isFirstDayOfStay
-                  ? `${hInfo.name} · ${hotelCountry}`
-                  : `Fuera en ${hotelCountry} · ${hInfo.name}`,
+                  ? `${hInfo.name} · ${hotelCity}`
+                  : `Fuera en ${hotelCity} · ${hInfo.name}`,
                 notes: hInfo.fullSummary,
                 extraInfo: hInfo.fullSummary,
                 _hotelStayKey: stayKey,
@@ -2503,8 +2517,8 @@
             continue;
           }
 
-          const origCountry = getAirportDisplayName(e.origCode) || e.origCode;
-          const destCountry = getAirportDisplayName(e.destCode) || e.destCode;
+          const origCity = getAirportDisplayName(e.origCode) || e.origCode;
+          const destCity = getAirportDisplayName(e.destCode) || e.destCode;
           const origCode = resolveIcaoToken(e.origCode) || e.origCode || "---";
           const destCode = resolveIcaoToken(e.destCode) || e.destCode || "---";
           const flightMatch = r.match(/\b([A-Z]{2,3}\d{2,4})\b/);
@@ -2527,18 +2541,18 @@
                 icao: destCode || "ESP",
                 tag: `Sale ${e.startTime}`,
                 madTimeHint: startMad,
-                headline: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${origCountry} → ${destCountry} · Llega ${endMadNote}`,
-                notes: `${origCountry} a ${destCountry} · Sale ${startMadNote} · Llega ${endMadNote}${e.checkinTime ? ` · Firma ${e.checkinTime} MAD` : ""}.`,
+                headline: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${origCity} → ${destCity} · Llega ${endMadNote}`,
+                notes: `${origCity} a ${destCity} · Sale ${startMadNote} · Llega ${endMadNote}${e.checkinTime ? ` · Firma ${e.checkinTime} MAD` : ""}.`,
               });
             } else {
-              const cellTag = destCountry && destCountry !== origCountry ? `${origCountry} → ${destCountry}` : origCountry;
+              const cellTag = destCity && destCity !== origCity ? `${origCity} → ${destCity}` : origCity;
               setDayIfHigherPriority(e.startDay, 40, {
                 status: "away",
                 icao: origCode || destCode || "ESP",
                 tag: cellTag,
                 madTimeHint: startMad,
-                headline: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${origCountry} → ${destCountry} · Sale ${startMadNote}`,
-                notes: `${origCountry} a ${destCountry} · Sale ${startMadNote} · Llega ${endMadNote}${e.checkinTime ? ` · Firma ${e.checkinTime} LT` : ""}.`,
+                headline: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${origCity} → ${destCity} · Sale ${startMadNote}`,
+                notes: `${origCity} a ${destCity} · Sale ${startMadNote} · Llega ${endMadNote}${e.checkinTime ? ` · Firma ${e.checkinTime} LT` : ""}.`,
               });
             }
           }
@@ -2550,17 +2564,17 @@
                 icao: "ESP",
                 tag: `Llega ${e.endTime}`,
                 madTimeHint: endMad,
-                headline: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${origCountry} → ${destCountry} · Llega ${endMadNote}`,
-                notes: `Llegada a ${destCountry} a las ${endMadNote} desde ${origCountry} · Sale ${startMadNote}.`,
+                headline: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${origCity} → ${destCity} · Llega ${endMadNote}`,
+                notes: `Llegada a ${destCity} a las ${endMadNote} desde ${origCity} · Sale ${startMadNote}.`,
               });
             } else if (e.endDay !== e.startDay || !startInMonth) {
               setDayIfHigherPriority(e.endDay, 35, {
                 status: "away",
                 icao: destCode || "ESP",
-                tag: destCountry,
+                tag: destCity,
                 madTimeHint: endMad,
-                headline: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${origCountry} → ${destCountry} · Llega ${endMadNote}`,
-                notes: `Llegada a ${destCountry} a las ${endMadNote} desde ${origCountry} · Sale ${startMadNote}.`,
+                headline: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${origCity} → ${destCity} · Llega ${endMadNote}`,
+                notes: `Llegada a ${destCity} a las ${endMadNote} desde ${origCity} · Sale ${startMadNote}.`,
               });
             }
           }
@@ -2690,7 +2704,7 @@
       if (location.protocol !== "https:" && location.protocol !== "http:") return;
       try {
         const swCode = [
-          'const CACHE_NAME = "turnos-familia-offline-v50";',
+          'const CACHE_NAME = "turnos-familia-offline-v51";',
           'const ASSETS = [',
           '  self.location.href,',
           '  "1000004333.jpg",',
@@ -2878,7 +2892,7 @@
 
       const icao = resolveIcaoFromItem(item);
       const destTz = getAirportTz(icao);
-      const cityLabel = AIRPORT_NAMES[icao] || (icao === "ESP" ? "España" : item.tag || icao);
+      const cityLabel = getAirportDisplayName(icao) || (icao === "ESP" ? "Madrid" : item.tag || icao);
       const refDate = getReferenceDateForDay(selectedDateKey);
       const diffLabel = formatDiffFromMadrid(destTz, refDate);
 
