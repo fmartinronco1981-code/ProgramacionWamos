@@ -113,10 +113,32 @@
       ✕
     </button>
 
-    <!-- Cabecera flotante discreta arriba a la izquierda -->
-    <div class="fixed top-3 left-3 z-40 max-w-[78vw] px-3 py-1.5 rounded-xl bg-white/90 backdrop-blur-xs border border-sky-200 shadow-sm pointer-events-none">
-      <p id="globeSubtitle" class="text-xs sm:text-sm font-bold text-slate-900 truncate">Lucía en España · Papá</p>
-      <p id="globeDadText" class="text-[11px] font-semibold text-indigo-800 truncate">Papá · España</p>
+    <!-- Cabecera flotante discreta arriba a la izquierda + Guardar / Mover -->
+    <div class="fixed top-3 left-3 z-40 max-w-[82vw] flex flex-wrap items-center gap-2">
+      <div class="px-3 py-1.5 rounded-xl bg-white/90 backdrop-blur-xs border border-sky-200 shadow-sm pointer-events-none">
+        <p id="globeSubtitle" class="text-xs sm:text-sm font-bold text-slate-900 truncate">Lucía en España · Papá</p>
+        <p id="globeDadText" class="text-[11px] font-semibold text-indigo-800 truncate">Papá · España</p>
+      </div>
+
+      <button
+        id="btnToggleMoveSticks"
+        type="button"
+        onclick="toggleMoveSticksMode()"
+        class="px-3 py-1.5 rounded-xl text-xs font-bold bg-white/95 text-slate-900 border border-slate-300 hover:bg-slate-100 shadow-sm cursor-pointer"
+      >
+        ✋ Mover palitos
+      </button>
+
+      <button
+        id="btnSaveSticksPos"
+        type="button"
+        onclick="saveSticksPositions()"
+        class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm cursor-pointer"
+      >
+        💾 Guardar
+      </button>
+
+      <span id="sticksSaveStatus" class="text-[11px] font-bold text-slate-900 bg-white/90 px-2.5 py-1 rounded-xl border border-sky-200 shadow-xs hidden"></span>
     </div>
 
     <!-- Escenario del mapamundi a pantalla completa con marco sincronizado al rectángulo real de la imagen -->
@@ -149,32 +171,32 @@
           />
         </svg>
 
-        <!-- Marcador de Lucía: carita + nombre + mástil hasta el ID de destino (sin chincheta) -->
+        <!-- Palito 1: Cara + nombre de Lucía (arrastrable, sin chincheta) -->
         <div
           id="pinLucia"
           style="left: 45.6%; top: 33.4%;"
-          class="pointer-events-none absolute -translate-x-1/2 -translate-y-full z-20 flex flex-col items-center"
+          class="absolute -translate-x-1/2 -translate-y-full z-20 flex flex-col items-center touch-none cursor-grab active:cursor-grabbing"
         >
-          <div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50/95 border border-rose-500 text-rose-950 text-[10px] sm:text-xs font-extrabold shadow-sm whitespace-nowrap">
+          <div class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50/95 border-2 border-rose-500 text-rose-950 text-[10px] sm:text-xs font-extrabold shadow-sm whitespace-nowrap">
             <span>👧</span>
             <span id="pinLuciaLabel">Lucía</span>
           </div>
-          <div class="w-0.5 h-5 sm:h-6 bg-rose-600"></div>
-          <div class="w-2 h-2 rounded-full bg-rose-600 ring-2 ring-white -mt-0.5"></div>
+          <div class="w-1 h-5 sm:h-6 bg-rose-600"></div>
+          <div class="w-2.5 h-2.5 rounded-full bg-rose-600 ring-2 ring-white -mt-0.5"></div>
         </div>
 
-        <!-- Marcador de Papá: carita + nombre + mástil hasta el ID de destino (sin chincheta) -->
+        <!-- Palito 2: Cara + nombre de Papá (arrastrable, sin chincheta) -->
         <div
           id="pinDad"
           style="left: 33.4%; top: 57.8%;"
-          class="hidden pointer-events-none absolute -translate-x-1/2 -translate-y-full z-30 flex flex-col items-center transition-all duration-300"
+          class="hidden absolute -translate-x-1/2 -translate-y-full z-30 flex flex-col items-center touch-none cursor-grab active:cursor-grabbing"
         >
-          <div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50/95 border border-indigo-600 text-indigo-950 text-[10px] sm:text-xs font-extrabold shadow-sm whitespace-nowrap">
+          <div class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50/95 border-2 border-indigo-600 text-indigo-950 text-[10px] sm:text-xs font-extrabold shadow-sm whitespace-nowrap">
             <span>🧔‍♂️</span>
             <span id="pinDadLabel">Papá</span>
           </div>
-          <div class="w-0.5 h-5 sm:h-6 bg-indigo-700"></div>
-          <div class="w-2 h-2 rounded-full bg-indigo-700 ring-2 ring-white -mt-0.5"></div>
+          <div class="w-1 h-5 sm:h-6 bg-indigo-700"></div>
+          <div class="w-2.5 h-2.5 rounded-full bg-indigo-700 ring-2 ring-white -mt-0.5"></div>
         </div>
       </div>
     </div>
@@ -554,6 +576,7 @@
     const DEFAULT_FIREBASE_PATH = "turnosFamilia";
     const GEMINI_KEY_STORAGE = "turnos_familia_gemini_key_v1";
     const GEMINI_MODEL_STORAGE = "turnos_familia_gemini_model_v1";
+    const STICKS_POS_STORAGE = "turnos_familia_sticks_pos_v1";
     const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite";
     const FALLBACK_GEMINI_MODELS = [
       "gemini-2.5-flash-lite",
@@ -571,7 +594,6 @@
     // TABLA INTERNA DE REFERENCIA POR ID (#, ID, PAÍS/ESTADO/CIUDAD, X%, Y%)
     // =========================================================================
     const MAP_REFERENCE_ENTRIES = [
-      // Países grandes (con capital y ciudades / estados, incluyendo Nueva York)
       { num: 1, id: "ESP", country: "España", city: "Madrid", tz: "Europe/Madrid", x: 45.6, y: 33.4, aliases: ["ES", "ESPANA", "ESPAÑA", "SPAIN", "LEMD", "MAD", "LEBL", "BCN", "BARCELONA", "LEPA", "PMI", "PALMA", "LEAL", "ALC", "ALICANTE", "LEMG", "AGP", "MALAGA", "MÁLAGA", "LEZL", "SVQ", "SEVILLA", "LEVC", "VLC", "VALENCIA", "LEBB", "BIO", "BILBAO", "GCTS", "TFS", "TENERIFE", "GCLP", "LPA", "GRAN CANARIA"] },
       { num: 2, id: "ESP_MAD", country: "España", city: "Madrid", tz: "Europe/Madrid", x: 45.8, y: 32.5, aliases: ["MADRID"] },
       { num: 3, id: "ESP_BCN", country: "España", city: "Barcelona", tz: "Europe/Madrid", x: 46.8, y: 31.9, aliases: ["BARCELONA", "CATALUNA", "CATALUÑA"] },
@@ -670,7 +692,6 @@
       { num: 78, id: "THA", country: "Tailandia", city: "Bangkok", tz: "Asia/Bangkok", x: 73.8, y: 45.7, aliases: ["TH", "TAILANDIA", "THAILAND", "VTBS", "BKK", "BANGKOK"] },
       { num: 79, id: "VNM", country: "Vietnam", city: "Hanói / Ho Chi Minh", tz: "Asia/Ho_Chi_Minh", x: 75.4, y: 45.3, aliases: ["VN", "VIETNAM", "HANOI", "SAIGON", "HO CHI MINH"] },
 
-      // Países pequeños (solo país y capital)
       { num: 80, id: "ARE", country: "Emiratos Árabes Unidos", city: "Abu Dabi", tz: "Asia/Dubai", x: 60.2, y: 40.2, aliases: ["AE", "EMIRATOS ARABES UNIDOS", "EMIRATOS ÁRABES UNIDOS", "EMIRATOS ARABES", "EMIRATOS ÁRABES", "EAU", "UAE", "OMAA", "AUH", "ABU DABI", "ABU DHABI", "OMDB", "DXB", "DUBAI", "DUBÁI"] },
       { num: 81, id: "QAT", country: "Catar", city: "Doha", tz: "Asia/Qatar", x: 59.3, y: 39.9, aliases: ["QA", "CATAR", "QATAR", "OTHH", "DOH", "DOHA"] },
       { num: 82, id: "OMN", country: "Omán", city: "Mascate", tz: "Asia/Muscat", x: 61.2, y: 41.6, aliases: ["OM", "OMAN", "OMÁN", "OOMS", "MCT", "MASCATE"] },
@@ -1075,7 +1096,7 @@
     }
 
     // =========================================================================
-    // MAPAMUNDI 2D ANCLADO A LOS IDs DE LA TABLA INTERNA (MÁSTIL SIN CHINCHETA)
+    // MAPAMUNDI 2D CON LOS 2 PALITOS (LUCÍA Y PAPÁ) ARRASTRABLES + GUARDAR
     // =========================================================================
     const USER_MAP_CANDIDATES = [
       "1000004333.jpg",
@@ -1085,6 +1106,150 @@
       "mapamundi.jpg"
     ];
     let userMapCandidateIdx = 0;
+
+    let moveSticksEnabled = false;
+    let activeDadId = "ESP";
+    let customSticksPos = loadCustomSticksPos();
+    let draftLuciaPos = null;
+    let draftDadPos = null;
+    let draggingStick = null; // "lucia" | "dad" | null
+
+    function loadCustomSticksPos() {
+      try {
+        const raw = localStorage.getItem(STICKS_POS_STORAGE);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === "object") {
+            return {
+              lucia: parsed.lucia || null,
+              dadById: parsed.dadById || {},
+            };
+          }
+        }
+      } catch (_) {}
+      return { lucia: null, dadById: {} };
+    }
+
+    function persistCustomSticksPos() {
+      try {
+        localStorage.setItem(STICKS_POS_STORAGE, JSON.stringify(customSticksPos));
+      } catch (_) {}
+    }
+
+    function showSticksStatus(msg) {
+      const el = document.getElementById("sticksSaveStatus");
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(showSticksStatus._t);
+      showSticksStatus._t = setTimeout(() => {
+        el.classList.add("hidden");
+      }, 2200);
+    }
+
+    function toggleMoveSticksMode() {
+      moveSticksEnabled = !moveSticksEnabled;
+      const btn = document.getElementById("btnToggleMoveSticks");
+      if (btn) {
+        btn.className = moveSticksEnabled
+          ? "px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 border border-amber-600 shadow-sm cursor-pointer"
+          : "px-3 py-1.5 rounded-xl text-xs font-bold bg-white/95 text-slate-900 border border-slate-300 hover:bg-slate-100 shadow-sm cursor-pointer";
+      }
+      showSticksStatus(moveSticksEnabled ? "Arrastra Lucía y Papá y pulsa Guardar" : "Modo arrastre desactivado");
+    }
+
+    function saveSticksPositions() {
+      const luciaEl = document.getElementById("pinLucia");
+      const dadEl = document.getElementById("pinDad");
+
+      if (luciaEl) {
+        const lx = parseFloat(luciaEl.style.left);
+        const ly = parseFloat(luciaEl.style.top);
+        if (isFinite(lx) && isFinite(ly)) {
+          customSticksPos.lucia = { x: Number(lx.toFixed(2)), y: Number(ly.toFixed(2)) };
+          draftLuciaPos = { ...customSticksPos.lucia };
+        }
+      }
+
+      if (dadEl && !dadEl.classList.contains("hidden")) {
+        const dx = parseFloat(dadEl.style.left);
+        const dy = parseFloat(dadEl.style.top);
+        if (isFinite(dx) && isFinite(dy)) {
+          const targetId = activeDadId || "ESP";
+          customSticksPos.dadById[targetId] = { x: Number(dx.toFixed(2)), y: Number(dy.toFixed(2)) };
+          draftDadPos = { ...customSticksPos.dadById[targetId] };
+        }
+      }
+
+      persistCustomSticksPos();
+      moveSticksEnabled = false;
+      const btn = document.getElementById("btnToggleMoveSticks");
+      if (btn) {
+        btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-white/95 text-slate-900 border border-slate-300 hover:bg-slate-100 shadow-sm cursor-pointer";
+      }
+      showSticksStatus("✅ Guardado");
+    }
+
+    function bindStickDragEvents(el, which) {
+      if (!el) return;
+      el.addEventListener("pointerdown", (ev) => {
+        if (!moveSticksEnabled) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        draggingStick = which;
+        try { el.setPointerCapture(ev.pointerId); } catch (_) {}
+      });
+
+      el.addEventListener("pointermove", (ev) => {
+        if (!moveSticksEnabled || draggingStick !== which) return;
+        const box = document.getElementById("worldMapCanvasBox");
+        if (!box) return;
+        const rect = box.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+
+        const pctX = Math.max(0, Math.min(100, ((ev.clientX - rect.left) / rect.width) * 100));
+        const pctY = Math.max(0, Math.min(100, ((ev.clientY - rect.top) / rect.height) * 100));
+        const nx = Number(pctX.toFixed(2));
+        const ny = Number(pctY.toFixed(2));
+
+        el.style.left = `${nx}%`;
+        el.style.top = `${ny}%`;
+        if (which === "lucia") {
+          draftLuciaPos = { x: nx, y: ny };
+        } else {
+          draftDadPos = { x: nx, y: ny };
+        }
+        refreshFlightArcFromCurrentPins();
+      });
+
+      const stopDrag = () => {
+        if (draggingStick === which) {
+          draggingStick = null;
+        }
+      };
+      el.addEventListener("pointerup", stopDrag);
+      el.addEventListener("pointercancel", stopDrag);
+    }
+
+    function refreshFlightArcFromCurrentPins() {
+      const luciaEl = document.getElementById("pinLucia");
+      const dadEl = document.getElementById("pinDad");
+      const arcPath = document.getElementById("worldMapFlightArcPath");
+      if (!luciaEl || !dadEl || !arcPath) return;
+      if (dadEl.classList.contains("hidden")) {
+        arcPath.classList.add("hidden");
+        return;
+      }
+      const x1 = parseFloat(luciaEl.style.left) * 10;
+      const y1 = parseFloat(luciaEl.style.top) * 10;
+      const x2 = parseFloat(dadEl.style.left) * 10;
+      const y2 = parseFloat(dadEl.style.top) * 10;
+      if (![x1, y1, x2, y2].every(Number.isFinite)) return;
+      const cx = (x1 + x2) / 2;
+      const cy = Math.min(y1, y2) - Math.max(55, Math.abs(x2 - x1) * 0.2);
+      arcPath.setAttribute("d", `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+      arcPath.classList.remove("hidden");
+    }
 
     function fitWorldMapBoxToImageAspect() {
       const stage = document.getElementById("worldMapStage");
@@ -1138,29 +1303,6 @@
       if (banner) banner.classList.remove("hidden");
     }
 
-    function getMapEntryByIdOrCode(code) {
-      const resolved = resolveIcaoToken(code);
-      if (resolved && AIRPORT_COORDS[resolved]) {
-        const pin = AIRPORT_COORDS[resolved];
-        return {
-          num: pin.num,
-          id: pin.id,
-          country: pin.country,
-          city: pin.city,
-          x: pin.x,
-          y: pin.y,
-        };
-      }
-      return {
-        num: SPAIN_REF.num,
-        id: SPAIN_REF.id,
-        country: SPAIN_REF.country,
-        city: SPAIN_REF.city,
-        x: SPAIN_REF.x,
-        y: SPAIN_REF.y,
-      };
-    }
-
     function getDadMapLocation() {
       const monthKey = getMonthKey(currentYear, currentMonthIndex);
       const item = ensureMonthMap(monthKey)[selectedDateKey];
@@ -1208,8 +1350,14 @@
 
     function updateUserMapPins() {
       fitWorldMapBoxToImageAspect();
-      const spainPos = SPAIN_REF;
       const dad = getDadMapLocation();
+      activeDadId = dad.id || "ESP";
+
+      const savedLucia = customSticksPos.lucia || { x: SPAIN_REF.x, y: SPAIN_REF.y };
+      const luciaPos = draftLuciaPos || savedLucia;
+
+      const savedDad = customSticksPos.dadById?.[activeDadId] || { x: dad.x, y: dad.y };
+      const dadPos = draftDadPos || savedDad;
 
       const subEl = document.getElementById("globeSubtitle");
       const dadTextEl = document.getElementById("globeDadText");
@@ -1217,11 +1365,10 @@
       const luciaLabel = document.getElementById("pinLuciaLabel");
       const dadPin = document.getElementById("pinDad");
       const dadLabel = document.getElementById("pinDadLabel");
-      const arcPath = document.getElementById("worldMapFlightArcPath");
 
       if (luciaPin) {
-        luciaPin.style.left = `${spainPos.x}%`;
-        luciaPin.style.top = `${spainPos.y}%`;
+        luciaPin.style.left = `${luciaPos.x}%`;
+        luciaPin.style.top = `${luciaPos.y}%`;
       }
 
       if (dad.isHome) {
@@ -1229,7 +1376,6 @@
         if (dadTextEl) dadTextEl.textContent = "Papá · España";
         if (luciaLabel) luciaLabel.textContent = "Lucía y Papá";
         if (dadPin) dadPin.classList.add("hidden");
-        if (arcPath) arcPath.classList.add("hidden");
       } else {
         const dadPlaceLabel = dad.id !== "ESP" && dad.city && dad.country !== dad.city
           ? `${dad.country} · ${dad.city}`
@@ -1241,26 +1387,19 @@
         if (dadLabel) dadLabel.textContent = `Papá · ${dadPlaceLabel}`;
 
         if (dadPin) {
-          dadPin.style.left = `${dad.x}%`;
-          dadPin.style.top = `${dad.y}%`;
+          dadPin.style.left = `${dadPos.x}%`;
+          dadPin.style.top = `${dadPos.y}%`;
           dadPin.classList.remove("hidden");
         }
-
-        if (arcPath) {
-          const x1 = spainPos.x * 10;
-          const y1 = spainPos.y * 10;
-          const x2 = dad.x * 10;
-          const y2 = dad.y * 10;
-          const cx = (x1 + x2) / 2;
-          const cy = Math.min(y1, y2) - Math.max(55, Math.abs(x2 - x1) * 0.2);
-          arcPath.setAttribute("d", `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
-          arcPath.classList.remove("hidden");
-        }
       }
+
+      refreshFlightArcFromCurrentPins();
     }
 
     function openGlobeModal() {
       dismissKeyboard();
+      draftLuciaPos = null;
+      draftDadPos = null;
       document.getElementById("globeModal").classList.remove("hidden");
       requestAnimationFrame(() => {
         fitWorldMapBoxToImageAspect();
@@ -1270,6 +1409,12 @@
 
     function closeGlobeModal() {
       dismissKeyboard();
+      moveSticksEnabled = false;
+      draggingStick = null;
+      const btn = document.getElementById("btnToggleMoveSticks");
+      if (btn) {
+        btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-white/95 text-slate-900 border border-slate-300 hover:bg-slate-100 shadow-sm cursor-pointer";
+      }
       document.getElementById("globeModal").classList.add("hidden");
     }
 
@@ -1376,6 +1521,7 @@
       renderDayDetail(monthMap);
       document.getElementById("editDayBtn").classList.toggle("hidden", !isUnlocked);
       if (!document.getElementById("globeModal")?.classList.contains("hidden")) {
+        draftDadPos = null;
         updateUserMapPins();
       }
     }
@@ -1602,7 +1748,7 @@
       const extraModal = document.getElementById("extraInfoModal");
       const globeModal = document.getElementById("globeModal");
       if (globeModal && !globeModal.classList.contains("hidden")) {
-        globeModal.classList.add("hidden");
+        closeGlobeModal();
         try { history.pushState({ appKeep: true }, ""); } catch (_) {}
         return;
       }
@@ -1642,7 +1788,7 @@
       document.getElementById("editDayModal").classList.add("hidden");
       document.getElementById("geminiKeyModal").classList.add("hidden");
       document.getElementById("extraInfoModal").classList.add("hidden");
-      document.getElementById("globeModal").classList.add("hidden");
+      closeGlobeModal();
       syncWorkspaceLayout();
       renderAll();
     }
@@ -2544,7 +2690,7 @@
       if (location.protocol !== "https:" && location.protocol !== "http:") return;
       try {
         const swCode = [
-          'const CACHE_NAME = "turnos-familia-offline-v49";',
+          'const CACHE_NAME = "turnos-familia-offline-v50";',
           'const ASSETS = [',
           '  self.location.href,',
           '  "1000004333.jpg",',
@@ -2897,6 +3043,9 @@
         }
       }
     }
+
+    bindStickDragEvents(document.getElementById("pinLucia"), "lucia");
+    bindStickDragEvents(document.getElementById("pinDad"), "dad");
 
     markOfflineReady();
     registerEmbeddedServiceWorker();
