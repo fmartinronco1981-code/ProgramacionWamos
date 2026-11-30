@@ -34,9 +34,6 @@
     .day-cell:active {
       transform: scale(0.97);
     }
-    #kidsGlobeCanvas {
-      touch-action: none;
-    }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
@@ -104,41 +101,32 @@
     </div>
   </div>
 
-  <!-- Modal Globo 3D infantil (Lucía en Madrid/España y Papá con chincheta) -->
+  <!-- Modal Mapamundi 2D escolar (Lucía en España + Papá con chincheta) -->
   <div id="globeModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-2xl w-full p-4 sm:p-5 shadow-2xl space-y-3 border border-sky-100">
+    <div class="bg-white rounded-2xl max-w-3xl w-full p-4 sm:p-5 shadow-2xl space-y-3 border border-sky-200">
       <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
         <div>
-          <h4 class="font-bold text-slate-900 text-sm sm:text-base">🌍 Globo de Lucía y Papá</h4>
-          <p id="globeSubtitle" class="text-xs text-slate-500 mt-0.5">Arrastra el globo para moverlo · Lucía en España · Papá con chincheta</p>
+          <h4 class="font-bold text-slate-900 text-sm sm:text-base">🗺️ Mapamundi de Lucía y Papá</h4>
+          <p id="globeSubtitle" class="text-xs text-slate-500 mt-0.5">Lucía en España · Papá con chincheta</p>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            onclick="focusGlobeBetweenPoints()"
-            class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-sky-50 text-sky-800 border border-sky-200 hover:bg-sky-100 cursor-pointer"
-          >
-            Centrar ambos
-          </button>
-          <button
-            type="button"
-            onclick="closeGlobeModal()"
-            class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1 cursor-pointer"
-          >
-            ✕
-          </button>
-        </div>
+        <button
+          type="button"
+          onclick="closeGlobeModal()"
+          class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1 cursor-pointer"
+        >
+          ✕
+        </button>
       </div>
 
-      <div class="relative rounded-2xl overflow-hidden border border-sky-200 bg-gradient-to-b from-sky-100 via-sky-50 to-indigo-100/70 flex items-center justify-center py-2">
-        <canvas id="kidsGlobeCanvas" width="560" height="420" class="w-full max-w-[520px] h-auto cursor-grab active:cursor-grabbing"></canvas>
+      <div class="relative rounded-2xl overflow-hidden border-2 border-sky-300 bg-[#9bd6f7] shadow-inner">
+        <canvas id="flatWorldMapCanvas" width="900" height="470" class="w-full h-auto block"></canvas>
       </div>
 
       <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex flex-wrap items-center gap-2">
           <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-900 border border-rose-200 font-semibold">
-            <span>👧</span>
-            <span>Lucía · Madrid, España</span>
+            <span>📌👧</span>
+            <span>Lucía · España</span>
           </span>
           <span id="globeDadBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-900 border border-indigo-200 font-semibold">
             <span>📌🧔‍♂️</span>
@@ -165,8 +153,8 @@
         <button
           type="button"
           onclick="openGlobeModal()"
-          title="Ver globo de Lucía y Papá"
-          aria-label="Abrir globo del mundo"
+          title="Ver mapamundi de Lucía y Papá"
+          aria-label="Abrir mapamundi"
           class="w-6 h-6 rounded-full border border-sky-200 bg-sky-50 hover:bg-sky-100 text-xs flex items-center justify-center shadow-xs cursor-pointer shrink-0"
         >
           🌐
@@ -223,8 +211,8 @@
               <button
                 type="button"
                 onclick="openGlobeModal()"
-                title="Ver globo de Lucía y Papá"
-                aria-label="Abrir globo del mundo"
+                title="Ver mapamundi de Lucía y Papá"
+                aria-label="Abrir mapamundi"
                 class="w-5 h-5 rounded-full border border-sky-200 bg-sky-50 hover:bg-sky-100 text-[10px] flex items-center justify-center cursor-pointer shrink-0"
               >
                 🌐
@@ -923,104 +911,67 @@
     }
 
     // =========================================================================
-    // GLOBO 3D INFANTIL DE MAPAMUNDI ESCOLAR (LUCÍA EN ESPAÑA + PAPÁ CHINCHETA)
+    // MAPAMUNDI ESCOLAR 2D COLORIDO (LUCÍA EN ESPAÑA + PAPÁ CON CHINCHETA)
     // =========================================================================
-    const SCHOOL_ATLAS_REGIONS = [
+    const KIDS_WORLD_COUNTRIES = [
       // Norteamérica
-      {
-        name: "Norteamérica",
-        fill: "#86efac",
-        stroke: "#15803d",
-        coords: [
-          [71, -162], [70, -135], [64, -100], [60, -78], [52, -56],
-          [44, -66], [35, -76], [25, -81], [20, -87], [15, -84],
-          [16, -96], [23, -106], [32, -116], [46, -124], [58, -137], [65, -166]
-        ]
-      },
-      // Groenlandia
-      {
-        name: "Groenlandia",
-        fill: "#bbf7d0",
-        stroke: "#16a34a",
-        coords: [
-          [77, -68], [82, -42], [76, -20], [66, -36], [61, -46], [68, -54]
-        ]
-      },
-      // Sudamérica
-      {
-        name: "Sudamérica",
-        fill: "#fde047",
-        stroke: "#ca8a04",
-        coords: [
-          [11, -72], [9, -60], [2, -50], [-6, -35], [-16, -39],
-          [-23, -43], [-34, -53], [-46, -65], [-54, -68], [-45, -74],
-          [-30, -71], [-18, -71], [-5, -81], [4, -77]
-        ]
-      },
+      { name: "ALASKA", fill: "#f59e0b", stroke: "#78350f", coords: [[-169, 60], [-168, 66], [-162, 71], [-141, 70], [-141, 60], [-152, 59], [-161, 55]] },
+      { name: "CANADA", fill: "#facc15", stroke: "#854d0e", coords: [[-141, 60], [-141, 70], [-115, 75], [-80, 74], [-64, 61], [-55, 52], [-66, 44], [-83, 46], [-95, 49], [-124, 49], [-135, 58]] },
+      { name: "EE. UU.", fill: "#2563eb", stroke: "#1e3a8a", coords: [[-124, 49], [-95, 49], [-83, 46], [-75, 41], [-67, 45], [-76, 35], [-81, 25], [-84, 30], [-97, 26], [-106, 31], [-117, 32], [-124, 38]] },
+      { name: "MEXICO", fill: "#22c55e", stroke: "#14532d", coords: [[-117, 32], [-106, 31], [-97, 26], [-97, 18], [-90, 21], [-87, 21], [-92, 15], [-105, 19], [-110, 24]] },
+      { name: "GROENLANDIA", fill: "#e2e8f0", stroke: "#475569", coords: [[-70, 77], [-42, 83], [-18, 76], [-35, 65], [-46, 60], [-55, 68]] },
+
+      // Centroamérica y Sudamérica
+      { name: "CENTROAMERICA", fill: "#fb923c", stroke: "#7c2d12", coords: [[-92, 15], [-87, 21], [-83, 10], [-77, 8], [-84, 9], [-89, 13]] },
+      { name: "COLOMBIA", fill: "#facc15", stroke: "#854d0e", coords: [[-77, 8], [-71, 12], [-67, 6], [-70, 1], [-75, -1], [-79, 2]] },
+      { name: "VENEZUELA", fill: "#ec4899", stroke: "#831843", coords: [[-71, 12], [-60, 10], [-60, 4], [-67, 1], [-67, 6]] },
+      { name: "PERU", fill: "#f97316", stroke: "#7c2d12", coords: [[-79, 2], [-75, -1], [-70, -10], [-71, -18], [-81, -5]] },
+      { name: "BRASIL", fill: "#16a34a", stroke: "#14532d", coords: [[-70, 1], [-60, 4], [-50, 2], [-35, -6], [-39, -15], [-48, -24], [-54, -25], [-58, -17], [-70, -10]] },
+      { name: "BOLIVIA", fill: "#a855f7", stroke: "#581c87", coords: [[-70, -10], [-58, -17], [-62, -22], [-68, -22], [-70, -18]] },
+      { name: "CHILE", fill: "#38bdf8", stroke: "#0c4a6e", coords: [[-71, -18], [-68, -22], [-70, -33], [-74, -45], [-68, -55], [-75, -52], [-72, -30]] },
+      { name: "ARGENTINA", fill: "#60a5fa", stroke: "#1e3a8a", coords: [[-68, -22], [-62, -22], [-54, -25], [-57, -35], [-65, -45], [-68, -55], [-74, -45], [-70, -33]] },
+
       // Europa
-      {
-        name: "Europa",
-        fill: "#fdba74",
-        stroke: "#c2410c",
-        coords: [
-          [36, -9], [43, -9], [48, -4], [51, 2], [54, 8],
-          [58, 10], [64, 14], [70, 25], [66, 38], [56, 38],
-          [47, 36], [42, 28], [37, 22], [41, 16], [45, 13],
-          [43, 6], [37, -2]
-        ]
-      },
-      // Reino Unido e Irlanda
-      {
-        name: "Reino Unido",
-        fill: "#fed7aa",
-        stroke: "#c2410c",
-        coords: [
-          [50, -5], [55, -6], [58, -5], [57, -2], [52, 1]
-        ]
-      },
+      { name: "ESPAÑA", fill: "#ef4444", stroke: "#7f1d1d", coords: [[-9.3, 43.7], [-1.8, 43.4], [3.2, 42.3], [0.5, 39.0], [-5.6, 36.0], [-9.3, 38.7]] },
+      { name: "FRANCIA", fill: "#3b82f6", stroke: "#1e3a8a", coords: [[-4.7, 48.5], [2.5, 51.0], [7.6, 48.9], [7.2, 43.7], [3.2, 42.3], [-1.8, 43.4]] },
+      { name: "REINO UNIDO", fill: "#a855f7", stroke: "#581c87", coords: [[-5.7, 50.1], [-1.5, 51.0], [-2.0, 57.6], [-5.5, 58.5], [-6.2, 54.5]] },
+      { name: "ALEMANIA", fill: "#eab308", stroke: "#713f12", coords: [[6.0, 51.4], [9.5, 54.8], [14.5, 53.8], [13.0, 47.4], [7.6, 47.6], [6.0, 49.5]] },
+      { name: "ITALIA", fill: "#22c55e", stroke: "#14532d", coords: [[7.5, 45.8], [13.5, 45.7], [18.2, 40.2], [15.6, 38.0], [11.0, 42.3], [8.0, 44.1]] },
+      { name: "ESCANDINAVIA", fill: "#14b8a6", stroke: "#134e4a", coords: [[5.0, 59.0], [11.0, 58.0], [14.0, 65.0], [28.0, 71.0], [20.0, 60.0], [10.0, 62.0]] },
+      { name: "EUROPA ESTE", fill: "#f97316", stroke: "#7c2d12", coords: [[14.5, 53.8], [32.0, 56.0], [36.0, 46.0], [27.0, 41.0], [19.0, 41.5], [13.5, 45.7]] },
+
       // África
-      {
-        name: "África",
-        fill: "#fca5a5",
-        stroke: "#b91c1c",
-        coords: [
-          [36, -6], [37, 10], [31, 32], [15, 42], [11, 51],
-          [-2, 41], [-15, 40], [-26, 33], [-34, 20], [-25, 15],
-          [-6, 12], [4, 7], [6, -4], [15, -17], [24, -15]
-        ]
-      },
-      // Asia
-      {
-        name: "Asia",
-        fill: "#c4b5fd",
-        stroke: "#6d28d9",
-        coords: [
-          [41, 27], [46, 38], [56, 40], [68, 55], [72, 85],
-          [71, 135], [62, 162], [53, 141], [40, 129], [35, 120],
-          [22, 114], [12, 109], [2, 103], [14, 98], [22, 89],
-          [8, 77], [22, 69], [25, 56], [30, 48], [38, 36]
-        ]
-      },
-      // Oceanía / Australia
-      {
-        name: "Australia",
-        fill: "#67e8f9",
-        stroke: "#0e7490",
-        coords: [
-          [-14, 130], [-12, 136], [-18, 146], [-28, 153], [-38, 147],
-          [-35, 136], [-32, 115], [-21, 114]
-        ]
-      }
+      { name: "NORTE AFRICA", fill: "#facc15", stroke: "#854d0e", coords: [[-13.0, 28.0], [11.0, 37.0], [25.0, 32.0], [32.0, 31.0], [32.0, 20.0], [12.0, 15.0], [-17.0, 15.0]] },
+      { name: "AFRICA OESTE", fill: "#fb923c", stroke: "#7c2d12", coords: [[-17.0, 15.0], [12.0, 15.0], [14.0, 4.0], [5.0, 4.0], [-8.0, 5.0]] },
+      { name: "AFRICA CENTRAL", fill: "#4ade80", stroke: "#14532d", coords: [[9.0, 4.0], [30.0, 4.0], [30.0, -12.0], [12.0, -15.0], [9.0, -4.0]] },
+      { name: "AFRICA ESTE", fill: "#f472b6", stroke: "#831843", coords: [[32.0, 20.0], [51.0, 12.0], [40.0, -11.0], [30.0, -12.0], [30.0, 4.0]] },
+      { name: "SUR AFRICA", fill: "#60a5fa", stroke: "#1e3a8a", coords: [[12.0, -15.0], [30.0, -12.0], [33.0, -26.0], [18.0, -34.5], [15.0, -26.0]] },
+
+      // Asia y Oriente Medio
+      { name: "RUSIA", fill: "#ef4444", stroke: "#7f1d1d", coords: [[32.0, 56.0], [60.0, 69.0], [105.0, 74.0], [168.0, 66.0], [160.0, 56.0], [135.0, 45.0], [115.0, 50.0], [75.0, 52.0], [48.0, 46.0], [36.0, 46.0]] },
+      { name: "ARABIA / ABU DABI", fill: "#fbbf24", stroke: "#78350f", coords: [[35.0, 31.0], [48.0, 30.0], [59.5, 22.5], [54.4, 24.4], [43.0, 13.0], [36.0, 21.0]] },
+      { name: "INDIA", fill: "#fb923c", stroke: "#7c2d12", coords: [[68.0, 24.0], [80.0, 30.0], [90.0, 26.0], [88.0, 21.0], [77.0, 8.0], [72.0, 19.0]] },
+      { name: "CHINA", fill: "#f43f5e", stroke: "#881337", coords: [[75.0, 40.0], [105.0, 50.0], [134.0, 45.0], [122.0, 31.0], [109.0, 20.0], [98.0, 22.0], [88.0, 27.0], [78.0, 35.0]] },
+      { name: "SUDESTE ASIA", fill: "#2dd4bf", stroke: "#115e59", coords: [[98.0, 22.0], [109.0, 20.0], [104.0, 2.0], [98.0, 8.0]] },
+
+      // Oceanía
+      { name: "AUSTRALIA", fill: "#22d3ee", stroke: "#164e63", coords: [[114.0, -21.0], [130.0, -12.0], [143.0, -11.0], [153.0, -28.0], [147.0, -38.0], [136.0, -35.0], [115.0, -33.0]] },
+      { name: "ANTARTIDA", fill: "#f1f5f9", stroke: "#475569", coords: [[-180, -73], [-90, -75], [0, -72], [90, -73], [180, -74], [180, -90], [-180, -90]] }
     ];
 
-    let globeYaw = 0.25;
-    let globePitch = 0.35;
-    let globeDragging = false;
-    let globeLastX = 0;
-    let globeLastY = 0;
-    let globeEventsBound = false;
+    function projectLonLatTo2DMap(lonDeg, latDeg, w, h) {
+      const padX = 20;
+      const padY = 24;
+      const innerW = w - padX * 2;
+      const innerH = h - padY * 2;
+      const clampedLon = Math.max(-180, Math.min(180, lonDeg));
+      const clampedLat = Math.max(-82, Math.min(82, latDeg));
+      const x = padX + ((clampedLon + 180) / 360) * innerW;
+      const y = padY + ((82 - clampedLat) / 164) * innerH;
+      return { x, y };
+    }
 
-    function getDadGlobeLocation() {
+    function getDadMapLocation() {
       const monthKey = getMonthKey(currentYear, currentMonthIndex);
       const item = ensureMonthMap(monthKey)[selectedDateKey];
       const icao = resolveIcaoFromItem(item);
@@ -1050,127 +1001,71 @@
       return { name: "Madrid", lat: 40.4168, lon: -3.7038, isHome: true };
     }
 
-    function latLonToGlobePoint(latDeg, lonDeg, yaw, pitch, radius) {
-      const lat = (latDeg * Math.PI) / 180;
-      const lon = (lonDeg * Math.PI) / 180;
-      const cosLat = Math.cos(lat);
-      let x = radius * cosLat * Math.sin(lon);
-      let y = -radius * Math.sin(lat);
-      let z = radius * cosLat * Math.cos(lon);
-
-      const cosY = Math.cos(yaw);
-      const sinY = Math.sin(yaw);
-      const x1 = x * cosY + z * sinY;
-      const z1 = -x * sinY + z * cosY;
-
-      const cosP = Math.cos(pitch);
-      const sinP = Math.sin(pitch);
-      const y2 = y * cosP - z1 * sinP;
-      const z2 = y * sinP + z1 * cosP;
-
-      return { x: x1, y: y2, z: z2, visible: z2 >= -radius * 0.08 };
-    }
-
-    function focusGlobeBetweenPoints() {
-      const spain = { lat: 40.4168, lon: -3.7038 };
-      const dad = getDadGlobeLocation();
-      const midLon = (spain.lon + dad.lon) / 2;
-      const midLat = (spain.lat + dad.lat) / 2;
-      globeYaw = (-midLon * Math.PI) / 180;
-      globePitch = (midLat * Math.PI) / 180;
-      renderKidsGlobe();
-    }
-
-    function drawGlobePinMarker(ctx, cx, cy, pt, labelText, kind) {
-      const px = cx + pt.x;
-      const py = cy + pt.y;
-      const alpha = pt.z >= 0 ? 1 : 0.45;
-
+    function drawSchoolPin(ctx, x, y, labelText, kind, w) {
       ctx.save();
-      ctx.globalAlpha = alpha;
 
-      // Sombra en la esfera
+      // Sombra en el mapa
       ctx.beginPath();
-      ctx.arc(px, py, 5, 0, Math.PI * 2);
-      ctx.fillStyle = kind === "lucia" ? "#e11d48" : "#4f46e5";
+      ctx.ellipse(x, y + 2, 7, 3.2, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(15, 23, 42, 0.28)";
       ctx.fill();
-      ctx.lineWidth = 2;
+
+      // Aguja de la chincheta
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x, y - 19);
+      ctx.lineWidth = 3;
+      ctx.strokeStyle = "#0f172a";
+      ctx.stroke();
+
+      // Cabeza de la chincheta
+      ctx.beginPath();
+      ctx.arc(x, y - 24, 11, 0, Math.PI * 2);
+      ctx.fillStyle = kind === "lucia" ? "#f43f5e" : "#4f46e5";
+      ctx.fill();
+      ctx.lineWidth = 2.5;
       ctx.strokeStyle = "#ffffff";
       ctx.stroke();
 
-      if (kind === "dad") {
-        // Chincheta roja/morada clavada hacia arriba
-        ctx.beginPath();
-        ctx.moveTo(px, py);
-        ctx.lineTo(px, py - 18);
-        ctx.strokeStyle = "#1e293b";
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-
-        ctx.beginPath();
-        ctx.arc(px, py - 22, 8.5, 0, Math.PI * 2);
-        ctx.fillStyle = "#ef4444";
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = "#ffffff";
-        ctx.stroke();
-
-        ctx.font = "12px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("🧔‍♂️", px, py - 22);
-      } else {
-        // Marcador de Lucía en España
-        ctx.beginPath();
-        ctx.arc(px, py - 14, 8, 0, Math.PI * 2);
-        ctx.fillStyle = "#f43f5e";
-        ctx.fill();
-        ctx.lineWidth = 2;
-        ctx.strokeStyle = "#ffffff";
-        ctx.stroke();
-
-        ctx.font = "11px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("👧", px, py - 14);
-      }
-
-      // Etiqueta tipo cartel escolar
-      ctx.font = "bold 11px Inter, system-ui, sans-serif";
-      const textW = ctx.measureText(labelText).width;
-      const boxW = textW + 14;
-      const boxH = 20;
-      const badgeY = kind === "dad" ? py - 46 : py - 38;
-      const boxX = Math.max(8, Math.min(ctx.canvas.width - boxW - 8, px - boxW / 2));
-
-      ctx.beginPath();
-      ctx.roundRect(boxX, badgeY, boxW, boxH, 8);
-      ctx.fillStyle = kind === "lucia" ? "#fff1f2" : "#eef2ff";
-      ctx.fill();
-      ctx.lineWidth = 1.5;
-      ctx.strokeStyle = kind === "lucia" ? "#fb7185" : "#818cf8";
-      ctx.stroke();
-
-      ctx.fillStyle = kind === "lucia" ? "#9f1239" : "#3730a3";
+      ctx.font = "13px sans-serif";
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
-      ctx.fillText(labelText, boxX + boxW / 2, badgeY + boxH / 2 + 0.5);
+      ctx.fillText(kind === "lucia" ? "👧" : "🧔‍♂️", x, y - 24);
+
+      // Etiqueta clara tipo atlas escolar
+      ctx.font = "bold 13px Inter, system-ui, sans-serif";
+      const textW = ctx.measureText(labelText).width;
+      const boxW = textW + 18;
+      const boxH = 24;
+      const preferBelow = y - 56 < 12;
+      const boxY = preferBelow ? y + 10 : y - 62;
+      const boxX = Math.max(8, Math.min(w - boxW - 8, x - boxW / 2));
+
+      ctx.beginPath();
+      ctx.roundRect(boxX, boxY, boxW, boxH, 9);
+      ctx.fillStyle = kind === "lucia" ? "#fff1f2" : "#eef2ff";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = kind === "lucia" ? "#e11d48" : "#4338ca";
+      ctx.stroke();
+
+      ctx.fillStyle = kind === "lucia" ? "#881337" : "#312e81";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(labelText, boxX + boxW / 2, boxY + boxH / 2 + 0.5);
 
       ctx.restore();
     }
 
-    function renderKidsGlobe() {
-      const canvas = document.getElementById("kidsGlobeCanvas");
+    function renderFlatWorldMap() {
+      const canvas = document.getElementById("flatWorldMapCanvas");
       if (!canvas) return;
       const ctx = canvas.getContext("2d");
       const w = canvas.width;
       const h = canvas.height;
-      const cx = w / 2;
-      const cy = h / 2 + 4;
-      const radius = Math.min(w * 0.36, h * 0.41);
 
       const spain = { name: "España", lat: 40.4168, lon: -3.7038 };
-      const dad = getDadGlobeLocation();
+      const dad = getDadMapLocation();
 
       const subEl = document.getElementById("globeSubtitle");
       const dadTextEl = document.getElementById("globeDadText");
@@ -1185,198 +1080,100 @@
 
       ctx.clearRect(0, 0, w, h);
 
-      // Halo exterior de globo infantil
-      const aura = ctx.createRadialGradient(cx, cy, radius * 0.92, cx, cy, radius * 1.14);
-      aura.addColorStop(0, "rgba(56, 189, 248, 0.28)");
-      aura.addColorStop(1, "rgba(56, 189, 248, 0)");
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius * 1.14, 0, Math.PI * 2);
-      ctx.fillStyle = aura;
-      ctx.fill();
+      // Océano de mapamundi infantil
+      const bgGrad = ctx.createLinearGradient(0, 0, 0, h);
+      bgGrad.addColorStop(0, "#bae6fd");
+      bgGrad.addColorStop(0.5, "#7dd3fc");
+      bgGrad.addColorStop(1, "#38bdf8");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, w, h);
 
-      // Océano de globo escolar
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      const oceanGrad = ctx.createRadialGradient(
-        cx - radius * 0.32,
-        cy - radius * 0.32,
-        radius * 0.1,
-        cx,
-        cy,
-        radius
-      );
-      oceanGrad.addColorStop(0, "#bae6fd");
-      oceanGrad.addColorStop(0.65, "#38bdf8");
-      oceanGrad.addColorStop(1, "#0284c7");
-      ctx.fillStyle = oceanGrad;
-      ctx.fill();
-      ctx.clip();
-
-      // Paralelos y meridianos escolares
-      ctx.strokeStyle = "rgba(255, 255, 255, 0.36)";
+      // Cuadrícula de paralelos y meridianos suaves
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.35)";
       ctx.lineWidth = 1;
+      for (let lon = -150; lon <= 150; lon += 30) {
+        const p1 = projectLonLatTo2DMap(lon, 82, w, h);
+        const p2 = projectLonLatTo2DMap(lon, -82, w, h);
+        ctx.beginPath();
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
+        ctx.stroke();
+      }
       for (let lat = -60; lat <= 60; lat += 30) {
+        const p1 = projectLonLatTo2DMap(-180, lat, w, h);
+        const p2 = projectLonLatTo2DMap(180, lat, w, h);
         ctx.beginPath();
-        let started = false;
-        for (let lon = -180; lon <= 180; lon += 8) {
-          const p = latLonToGlobePoint(lat, lon, globeYaw, globePitch, radius);
-          if (p.z >= 0) {
-            if (!started) {
-              ctx.moveTo(cx + p.x, cy + p.y);
-              started = true;
-            } else {
-              ctx.lineTo(cx + p.x, cy + p.y);
-            }
-          } else {
-            started = false;
-          }
-        }
-        ctx.stroke();
-      }
-      for (let lon = -150; lon <= 180; lon += 30) {
-        ctx.beginPath();
-        let started = false;
-        for (let lat = -80; lat <= 80; lat += 6) {
-          const p = latLonToGlobePoint(lat, lon, globeYaw, globePitch, radius);
-          if (p.z >= 0) {
-            if (!started) {
-              ctx.moveTo(cx + p.x, cy + p.y);
-              started = true;
-            } else {
-              ctx.lineTo(cx + p.x, cy + p.y);
-            }
-          } else {
-            started = false;
-          }
-        }
+        ctx.moveTo(p1.x, p1.y);
+        ctx.lineTo(p2.x, p2.y);
         ctx.stroke();
       }
 
-      // Continentes y países de colores con bordes marcados
-      for (const reg of SCHOOL_ATLAS_REGIONS) {
-        const projected = reg.coords.map(([lat, lon]) =>
-          latLonToGlobePoint(lat, lon, globeYaw, globePitch, radius)
-        );
-        const frontCount = projected.filter((p) => p.z > -radius * 0.15).length;
-        if (frontCount < 2) continue;
-
+      // Países de colores vivos con bordes marcados
+      for (const country of KIDS_WORLD_COUNTRIES) {
+        if (!Array.isArray(country.coords) || country.coords.length < 3) continue;
         ctx.beginPath();
-        projected.forEach((p, idx) => {
-          const sx = cx + p.x;
-          const sy = cy + p.y;
-          if (idx === 0) ctx.moveTo(sx, sy);
-          else ctx.lineTo(sx, sy);
+        country.coords.forEach(([lon, lat], idx) => {
+          const pt = projectLonLatTo2DMap(lon, lat, w, h);
+          if (idx === 0) ctx.moveTo(pt.x, pt.y);
+          else ctx.lineTo(pt.x, pt.y);
         });
         ctx.closePath();
-        ctx.fillStyle = reg.fill;
+        ctx.fillStyle = country.fill;
         ctx.fill();
         ctx.lineWidth = 1.6;
-        ctx.strokeStyle = reg.stroke;
+        ctx.strokeStyle = country.stroke;
         ctx.stroke();
       }
 
-      // Arco punteado entre España y la posición de Papá si están en sitios distintos
-      const spainPt = latLonToGlobePoint(spain.lat, spain.lon, globeYaw, globePitch, radius);
-      const dadPt = latLonToGlobePoint(dad.lat, dad.lon, globeYaw, globePitch, radius);
-
-      if (!dad.isHome && spainPt.z > -radius * 0.25 && dadPt.z > -radius * 0.25) {
-        ctx.beginPath();
-        const steps = 28;
-        for (let i = 0; i <= steps; i++) {
-          const t = i / steps;
-          const lat = spain.lat + (dad.lat - spain.lat) * t;
-          const lon = spain.lon + (dad.lon - spain.lon) * t;
-          const lift = 1 + Math.sin(t * Math.PI) * 0.14;
-          const p = latLonToGlobePoint(lat, lon, globeYaw, globePitch, radius * lift);
-          const sx = cx + p.x;
-          const sy = cy + p.y;
-          if (i === 0) ctx.moveTo(sx, sy);
-          else ctx.lineTo(sx, sy);
-        }
-        ctx.setLineDash([5, 5]);
-        ctx.strokeStyle = "#1e1b4b";
-        ctx.lineWidth = 2.2;
-        ctx.stroke();
-        ctx.setLineDash([]);
-      }
-
+      // Etiquetas de océanos tipo mapamundi escolar
+      ctx.save();
+      ctx.font = "bold 12px Inter, system-ui, sans-serif";
+      ctx.fillStyle = "rgba(12, 74, 110, 0.65)";
+      ctx.textAlign = "center";
+      const atl = projectLonLatTo2DMap(-38, 18, w, h);
+      ctx.fillText("OCÉANO ATLÁNTICO", atl.x, atl.y);
+      const pacW = projectLonLatTo2DMap(-152, -8, w, h);
+      ctx.fillText("OCÉANO PACÍFICO", pacW.x, pacW.y);
+      const pacE = projectLonLatTo2DMap(152, -8, w, h);
+      ctx.fillText("OCÉANO PACÍFICO", pacE.x, pacE.y);
+      const ind = projectLonLatTo2DMap(78, -22, w, h);
+      ctx.fillText("OCÉANO ÍNDICO", ind.x, ind.y);
       ctx.restore();
 
-      // Borde exterior de la esfera
-      ctx.beginPath();
-      ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-      ctx.lineWidth = 2.5;
-      ctx.strokeStyle = "#0369a1";
-      ctx.stroke();
+      const spainPt = projectLonLatTo2DMap(spain.lon, spain.lat, w, h);
+      const dadPt = projectLonLatTo2DMap(dad.lon, dad.lat, w, h);
 
-      // Marcadores de Lucía (España) y Papá (chincheta)
-      const markers = [];
-      if (spainPt.z > -radius * 0.12) {
-        markers.push({
-          pt: spainPt,
-          label: dad.isHome ? `Lucía y Papá · España` : `Lucía · España`,
-          kind: "lucia",
-        });
+      // Trayecto punteado entre España y Papá cuando están en lugares distintos
+      if (!dad.isHome) {
+        const ctrlX = (spainPt.x + dadPt.x) / 2;
+        const ctrlY = Math.min(spainPt.y, dadPt.y) - 48;
+        ctx.save();
+        ctx.beginPath();
+        ctx.moveTo(spainPt.x, spainPt.y);
+        ctx.quadraticCurveTo(ctrlX, ctrlY, dadPt.x, dadPt.y);
+        ctx.setLineDash([6, 6]);
+        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "#1e1b4b";
+        ctx.stroke();
+        ctx.restore();
       }
-      if (!dad.isHome && dadPt.z > -radius * 0.12) {
-        markers.push({
-          pt: dadPt,
-          label: `📌 Papá · ${dad.name}`,
-          kind: "dad",
-        });
+
+      // Chinchetas de Lucía (España) y Papá
+      if (dad.isHome) {
+        drawSchoolPin(ctx, spainPt.x, spainPt.y, "Lucía y Papá · España", "lucia", w);
+      } else {
+        drawSchoolPin(ctx, spainPt.x, spainPt.y, "Lucía · España", "lucia", w);
+        drawSchoolPin(ctx, dadPt.x, dadPt.y, `Papá · ${dad.name}`, "dad", w);
       }
-      markers.sort((a, b) => a.pt.z - b.pt.z);
-      for (const m of markers) {
-        drawGlobePinMarker(ctx, cx, cy, m.pt, m.label, m.kind);
-      }
-    }
-
-    function bindGlobeInteractions() {
-      if (globeEventsBound) return;
-      const canvas = document.getElementById("kidsGlobeCanvas");
-      if (!canvas) return;
-      globeEventsBound = true;
-
-      const onDown = (clientX, clientY) => {
-        globeDragging = true;
-        globeLastX = clientX;
-        globeLastY = clientY;
-      };
-
-      const onMove = (clientX, clientY) => {
-        if (!globeDragging) return;
-        const dx = clientX - globeLastX;
-        const dy = clientY - globeLastY;
-        globeLastX = clientX;
-        globeLastY = clientY;
-        globeYaw += dx * 0.011;
-        globePitch = Math.max(-1.15, Math.min(1.15, globePitch + dy * 0.011));
-        renderKidsGlobe();
-      };
-
-      const onUp = () => {
-        globeDragging = false;
-      };
-
-      canvas.addEventListener("pointerdown", (e) => {
-        canvas.setPointerCapture(e.pointerId);
-        onDown(e.clientX, e.clientY);
-      });
-      canvas.addEventListener("pointermove", (e) => onMove(e.clientX, e.clientY));
-      canvas.addEventListener("pointerup", onUp);
-      canvas.addEventListener("pointercancel", onUp);
     }
 
     function openGlobeModal() {
       dismissKeyboard();
-      bindGlobeInteractions();
-      focusGlobeBetweenPoints();
+      renderFlatWorldMap();
       document.getElementById("globeModal").classList.remove("hidden");
     }
 
     function closeGlobeModal() {
-      globeDragging = false;
       dismissKeyboard();
       document.getElementById("globeModal").classList.add("hidden");
     }
@@ -1484,7 +1281,7 @@
       renderDayDetail(monthMap);
       document.getElementById("editDayBtn").classList.toggle("hidden", !isUnlocked);
       if (!document.getElementById("globeModal")?.classList.contains("hidden")) {
-        renderKidsGlobe();
+        renderFlatWorldMap();
       }
     }
 
@@ -2635,7 +2432,7 @@
       if (location.protocol !== "https:" && location.protocol !== "http:") return;
       try {
         const swCode = [
-          'const CACHE_NAME = "turnos-familia-offline-v41";',
+          'const CACHE_NAME = "turnos-familia-offline-v42";',
           'const ASSETS = [',
           '  self.location.href,',
           '  "https://cdn.tailwindcss.com",',
