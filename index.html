@@ -84,19 +84,38 @@
     </div>
   </div>
 
-  <div id="app" class="max-w-3xl lg:max-w-6xl mx-auto px-2.5 sm:px-6 py-2 pb-10">
+  <!-- Modal de información extra del día -->
+  <div id="extraInfoModal" class="hidden fixed inset-0 z-50 bg-slate-900/55 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-xl space-y-3 max-h-[85vh] flex flex-col">
+      <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
+        <div>
+          <h4 id="extraInfoTitle" class="font-bold text-slate-900 text-sm sm:text-base">Información detallada</h4>
+          <p id="extraInfoSubtitle" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <button type="button" onclick="closeExtraInfoModal()" class="text-slate-400 hover:text-slate-700 text-lg leading-none cursor-pointer">✕</button>
+      </div>
+      <div id="extraInfoBody" class="text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line overflow-y-auto pr-1 flex-1"></div>
+      <div class="flex justify-end pt-2 border-t border-slate-100">
+        <button type="button" onclick="closeExtraInfoModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 cursor-pointer">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="app" class="max-w-3xl lg:max-w-6xl mx-auto px-2.5 sm:px-6 py-2 pb-8">
     <span id="syncBadge" class="sr-only">Modo local · Listo para Firebase</span>
-    <!-- Cabecera compacta sin título a la izquierda -->
-    <header class="flex items-center justify-end gap-2 mb-2">
+
+    <!-- Cabecera superior visible solo cuando está desbloqueado -->
+    <header id="unlockedHeader" class="hidden items-center justify-end gap-2 mb-2">
       <div class="flex items-center gap-1.5 shrink-0">
-        <span id="headerLocalClock" class="shrink-0 px-2 py-1 rounded-lg text-[10px] font-bold border border-slate-200 bg-slate-100 text-slate-800 tabular-nums">🕐 --:--</span>
-        <span id="offlineStatusBadge" class="shrink-0 px-2 py-1 rounded-lg text-[10px] font-medium border border-emerald-200 bg-emerald-50 text-emerald-800">📶 Guardado en movil</span>
+        <span id="unlockedLocalClock" class="shrink-0 px-2 py-1 rounded-lg text-[10px] font-bold border border-slate-200 bg-slate-100 text-slate-800 tabular-nums">🕐 --:--</span>
+        <span id="unlockedOfflineBadge" class="shrink-0 px-2 py-1 rounded-lg text-[10px] font-medium border border-emerald-200 bg-emerald-50 text-emerald-800">📶 Guardado en movil</span>
         <button
-          id="btnLockToggle"
+          id="btnLockToggleUnlocked"
+          type="button"
           onclick="handleLockClick()"
-          class="shrink-0 px-2 py-1 rounded-lg text-[11px] font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+          class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-purple-200 bg-purple-600 text-white hover:bg-purple-700 transition cursor-pointer"
         >
-          🔒 Desbloquear
+          🔓 Bloquear
         </button>
       </div>
     </header>
@@ -104,28 +123,46 @@
     <!-- Espacio de trabajo -->
     <div id="workspaceGrid" class="grid grid-cols-1 gap-2">
       <div id="leftColumn" class="min-w-0">
-        <!-- Selector de mes y leyenda compacta -->
+        <!-- Selector de mes, controles integrados en modo bloqueado y leyenda compacta -->
         <section class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-2 sm:p-3 mb-2">
           <div class="flex items-center justify-between gap-2 mb-1.5">
             <button
               id="prevMonthBtn"
+              type="button"
               onclick="changeMonth(-1)"
-              class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 text-sm cursor-pointer"
+              class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 text-sm shrink-0 cursor-pointer"
               aria-label="Mes anterior"
             >
               ‹
             </button>
-            <div class="text-center leading-none">
-              <h2 id="monthTitle" class="text-sm sm:text-base font-bold text-slate-900 capitalize">Diciembre 2026</h2>
-              <p id="monthStats" class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5"></p>
+
+            <div class="text-center leading-none min-w-0 flex-1">
+              <h2 id="monthTitle" class="text-sm sm:text-base font-bold text-slate-900 capitalize truncate">Diciembre 2026</h2>
+              <p id="monthStats" class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 truncate"></p>
             </div>
+
             <button
               id="nextMonthBtn"
+              type="button"
               onclick="changeMonth(1)"
-              class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 text-sm cursor-pointer"
+              class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 text-sm shrink-0 cursor-pointer"
               aria-label="Mes siguiente"
             >
               ›
+            </button>
+          </div>
+
+          <!-- Fila integrada dentro del bloque del mes cuando la app está bloqueada -->
+          <div id="lockedMonthMetaBar" class="flex flex-wrap items-center justify-center sm:justify-between gap-1.5 pt-1.5 pb-2 mb-1.5 border-t border-slate-100">
+            <span id="headerLocalClock" class="px-2 py-0.5 rounded-lg text-[10px] font-bold border border-slate-200 bg-slate-100 text-slate-800 tabular-nums">🕐 --:--</span>
+            <span id="offlineStatusBadge" class="px-2 py-0.5 rounded-lg text-[10px] font-medium border border-emerald-200 bg-emerald-50 text-emerald-800">📶 Guardado en movil</span>
+            <button
+              id="btnLockToggle"
+              type="button"
+              onclick="handleLockClick()"
+              class="px-2 py-0.5 rounded-lg text-[10px] font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+            >
+              🔒 Desbloquear
             </button>
           </div>
 
@@ -168,24 +205,36 @@
         </section>
 
         <!-- Detalle del día seleccionado -->
-        <section id="dayDetailCard" class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-2.5 sm:p-3 mb-2">
+        <section id="dayDetailCard" class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-2.5 sm:p-3">
           <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
               <div class="flex flex-wrap items-center gap-1.5 mb-1">
                 <span id="detailBadge" class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold"></span>
                 <h3 id="detailDateTitle" class="text-xs sm:text-sm font-bold text-slate-900 capitalize"></h3>
               </div>
               <p id="detailHeadline" class="text-xs sm:text-sm font-semibold text-slate-800"></p>
               <p id="detailMadridBar" class="text-[11px] font-semibold text-indigo-700 bg-indigo-50/90 border border-indigo-200/80 rounded-lg px-2 py-0.5 mt-1 inline-block tabular-nums"></p>
-              <p id="detailNotes" class="text-[11px] sm:text-xs text-slate-600 mt-1 leading-snug"></p>
+              <p id="detailNotes" class="text-[11px] sm:text-xs text-slate-600 mt-1 leading-snug line-clamp-2"></p>
             </div>
-            <button
-              id="editDayBtn"
-              onclick="openDayEditor()"
-              class="hidden shrink-0 px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer"
-            >
-              ✏️ Editar
-            </button>
+
+            <div class="flex flex-col sm:flex-row items-end sm:items-center gap-1.5 shrink-0">
+              <button
+                id="extraInfoBtn"
+                type="button"
+                onclick="openExtraInfoModal()"
+                class="hidden px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm cursor-pointer"
+              >
+                ℹ️ Info
+              </button>
+              <button
+                id="editDayBtn"
+                type="button"
+                onclick="openDayEditor()"
+                class="hidden px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer"
+              >
+                ✏️ Editar
+              </button>
+            </div>
           </div>
         </section>
       </div>
@@ -196,9 +245,9 @@
           <!-- 1. Importar programación, Restaurar, Añadir cambios y Subir mes -->
           <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2.5">
             <div>
-              <label class="block text-sm font-semibold text-slate-800">1. Importar programación (PDF o RTF de JetSched)</label>
+              <label class="block text-sm font-semibold text-slate-800">1. Importar programación (PDF, RTF o XLS/XLSX de JetSched)</label>
               <p class="text-xs text-slate-500 mt-0.5">
-                Detecta libres/vacaciones (verde), salidas/llegadas MAD (naranja), reservas (morado) y estancias fuera con su ciudad (rojo).
+                Detecta libres/vacaciones (verde), salidas/llegadas MAD (naranja), reservas (morado), imaginarias (azul) y estancias fuera con su ciudad (rojo).
               </p>
             </div>
 
@@ -254,7 +303,7 @@
             <p id="parseStatus" class="text-xs font-medium text-purple-700"></p>
           </div>
 
-          <!-- 2. Conexión con Firebase Realtime Database (plegable por defecto, sin reglas sugeridas) -->
+          <!-- 2. Conexión con Firebase Realtime Database -->
           <div class="bg-slate-50 rounded-xl border border-slate-200/80 overflow-hidden">
             <button
               type="button"
@@ -349,7 +398,7 @@
       <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
         <div class="flex items-center justify-between">
           <h4 id="modalDayTitle" class="font-bold text-slate-900">Editar día</h4>
-          <button onclick="closeDayEditor()" class="text-slate-400 hover:text-slate-700 text-lg cursor-pointer">✕</button>
+          <button type="button" onclick="closeDayEditor()" class="text-slate-400 hover:text-slate-700 text-lg cursor-pointer">✕</button>
         </div>
 
         <button
@@ -396,8 +445,8 @@
         </div>
 
         <div class="flex justify-end gap-2 pt-2">
-          <button onclick="closeDayEditor()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">Cancelar</button>
-          <button onclick="saveDayEdit()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white hover:bg-purple-700 cursor-pointer">Guardar día</button>
+          <button type="button" onclick="closeDayEditor()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">Cancelar</button>
+          <button type="button" onclick="saveDayEdit()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white hover:bg-purple-700 cursor-pointer">Guardar día</button>
         </div>
       </div>
     </div>
@@ -422,45 +471,141 @@
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    const AIRPORT_ICAO = {
-      LEMD: "LEMD",
-      SKBO: "SKBO",
-      SBGR: "SBGR",
-      OMAA: "OMAA",
-      LIRF: "LIRF",
-      MMMX: "MMMX",
-      SCEL: "SCEL",
-      FMEE: "FMEE",
-      KJFK: "KJFK",
-      KMIA: "KMIA",
-      MPTO: "MPTO",
-      SEQM: "SEQM",
-      SPJC: "SPJC",
-      MDSD: "MDSD",
-      MMUN: "MMUN",
+    // =========================================================================
+    // DICCIONARIO CENTRALIZADO DE AEROPUERTOS OACI + SOPORTE GENÉRICO OACI
+    // =========================================================================
+    const AIRPORTS = {
+      LEMD: { name: "Madrid", tz: "Europe/Madrid", aliases: ["MAD", "MADRID", "BARAJAS"] },
+      LEBL: { name: "Barcelona", tz: "Europe/Madrid", aliases: ["BCN", "BARCELONA", "EL PRAT"] },
+      LEPA: { name: "Palma", tz: "Europe/Madrid", aliases: ["PMI", "PALMA", "MALLORCA"] },
+      LEAL: { name: "Alicante", tz: "Europe/Madrid", aliases: ["ALC", "ALICANTE"] },
+      LEMG: { name: "Málaga", tz: "Europe/Madrid", aliases: ["AGP", "MALAGA", "MÁLAGA"] },
+      LEZL: { name: "Sevilla", tz: "Europe/Madrid", aliases: ["SVQ", "SEVILLA"] },
+      LEVC: { name: "Valencia", tz: "Europe/Madrid", aliases: ["VLC", "VALENCIA"] },
+      LEBB: { name: "Bilbao", tz: "Europe/Madrid", aliases: ["BIO", "BILBAO"] },
+      GCTS: { name: "Tenerife Sur", tz: "Atlantic/Canary", aliases: ["TFS", "TENERIFE"] },
+      GCLP: { name: "Gran Canaria", tz: "Atlantic/Canary", aliases: ["LPA", "LAS PALMAS", "GRAN CANARIA"] },
+      LPPT: { name: "Lisboa", tz: "Europe/Lisbon", aliases: ["LIS", "LISBOA", "LISBON"] },
+      LPPR: { name: "Oporto", tz: "Europe/Lisbon", aliases: ["OPO", "OPORTO", "PORTO"] },
+      LFPG: { name: "París CDG", tz: "Europe/Paris", aliases: ["CDG", "PARIS", "PARÍS", "CHARLES DE GAULLE"] },
+      LFPO: { name: "París Orly", tz: "Europe/Paris", aliases: ["ORY", "ORLY"] },
+      EGLL: { name: "Londres Heathrow", tz: "Europe/London", aliases: ["LHR", "LONDRES", "LONDON", "HEATHROW"] },
+      EGKK: { name: "Londres Gatwick", tz: "Europe/London", aliases: ["LGW", "GATWICK"] },
+      EHAM: { name: "Ámsterdam", tz: "Europe/Amsterdam", aliases: ["AMS", "AMSTERDAM", "ÁMSTERDAM"] },
+      EDDF: { name: "Fráncfort", tz: "Europe/Berlin", aliases: ["FRA", "FRANKFURT", "FRÁNCFORT"] },
+      EDDM: { name: "Múnich", tz: "Europe/Berlin", aliases: ["MUC", "MUNICH", "MÚNICH"] },
+      LSZH: { name: "Zúrich", tz: "Europe/Zurich", aliases: ["ZRH", "ZURICH", "ZÚRICH"] },
+      LIRF: { name: "Roma", tz: "Europe/Rome", aliases: ["FCO", "ROMA", "ROME", "FIUMICINO"] },
+      LIMC: { name: "Milán", tz: "Europe/Rome", aliases: ["MXP", "MILAN", "MILÁN", "MALPENSA"] },
+      OMAA: { name: "Abu Dabi", tz: "Asia/Dubai", aliases: ["AUH", "OMA", "ABU DABI", "ABU DHABI"] },
+      OMDB: { name: "Dubái", tz: "Asia/Dubai", aliases: ["DXB", "DUBAI", "DUBÁI"] },
+      OTHH: { name: "Doha", tz: "Asia/Qatar", aliases: ["DOH", "DOHA"] },
+      SKBO: { name: "Bogotá", tz: "America/Bogota", aliases: ["BOG", "BOGOTA", "BOGOTÁ"] },
+      SKRG: { name: "Medellín", tz: "America/Bogota", aliases: ["MDE", "MEDELLIN", "MEDELLÍN"] },
+      SKCL: { name: "Cali", tz: "America/Bogota", aliases: ["CLO", "CALI"] },
+      SBGR: { name: "São Paulo", tz: "America/Sao_Paulo", aliases: ["GRU", "SAO PAULO", "SÃO PAULO", "GUARULHOS"] },
+      SBGL: { name: "Río de Janeiro", tz: "America/Sao_Paulo", aliases: ["GIG", "RIO DE JANEIRO", "RIO"] },
+      MMMX: { name: "México", tz: "America/Mexico_City", aliases: ["MEX", "MEXICO", "MÉXICO", "CIUDAD DE MEXICO"] },
+      MMUN: { name: "Cancún", tz: "America/Cancun", aliases: ["CUN", "CANCUN", "CANCÚN"] },
+      SCEL: { name: "Chile", tz: "America/Santiago", aliases: ["SCL", "CHILE", "SANTIAGO"] },
+      FMEE: { name: "Reunión", tz: "Indian/Reunion", aliases: ["RUN", "REUNION", "REUNIÓN"] },
+      KJFK: { name: "Nueva York", tz: "America/New_York", aliases: ["JFK", "NEW YORK", "NUEVA YORK"] },
+      KMIA: { name: "Miami", tz: "America/New_York", aliases: ["MIA", "MIAMI"] },
+      KLAX: { name: "Los Ángeles", tz: "America/Los_Angeles", aliases: ["LAX", "LOS ANGELES", "LOS ÁNGELES"] },
+      MPTO: { name: "Panamá", tz: "America/Panama", aliases: ["PTY", "PANAMA", "PANAMÁ"] },
+      SEQM: { name: "Quito", tz: "America/Guayaquil", aliases: ["UIO", "QUITO"] },
+      SPJC: { name: "Lima", tz: "America/Lima", aliases: ["LIM", "LIMA"] },
+      MDSD: { name: "Santo Domingo", tz: "America/Santo_Domingo", aliases: ["SDQ", "SANTO DOMINGO"] },
     };
+
+    const NON_AIRPORT_4_LETTER_CODES = new Set([
+      "HOTEL", "INFO", "ROMA", "LIMA", "CALI", "MALL", "FREE", "TIME", "DAYS", "DATE",
+      "NAME", "TEXT", "NOTE", "AREA", "ZONE", "CITY", "TRIP", "DUTY", "REST", "CREW",
+      "FLIGHT", "LAST", "NEXT", "FROM", "OPEN", "PASS", "SEAT", "MEAL", "WIFI", "PIEZ"
+    ]);
+
+    function normalizeLookupKey(str) {
+      return String(str || "")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toUpperCase()
+        .trim();
+    }
+
+    const AIRPORT_ICAO = {};
+    const AIRPORT_NAMES = {};
+    const AIRPORT_TZ = {};
+    const CITY_TO_ICAO = {};
+    const ALIAS_TO_ICAO = {};
+
+    for (const [icao, info] of Object.entries(AIRPORTS)) {
+      const code = icao.toUpperCase();
+      AIRPORT_ICAO[code] = code;
+      AIRPORT_NAMES[code] = info.name;
+      AIRPORT_TZ[code] = info.tz || "Europe/Madrid";
+
+      const normName = normalizeLookupKey(info.name);
+      if (normName) {
+        CITY_TO_ICAO[info.name.toLowerCase()] = code;
+        CITY_TO_ICAO[normName.toLowerCase()] = code;
+        ALIAS_TO_ICAO[normName] = code;
+      }
+      ALIAS_TO_ICAO[code] = code;
+
+      for (const alias of info.aliases || []) {
+        const normAlias = normalizeLookupKey(alias);
+        if (normAlias) {
+          ALIAS_TO_ICAO[normAlias] = code;
+          CITY_TO_ICAO[String(alias).toLowerCase()] = code;
+          CITY_TO_ICAO[normAlias.toLowerCase()] = code;
+        }
+      }
+    }
+
+    function isValidIcaoCode(token) {
+      const t = String(token || "").toUpperCase().trim();
+      if (!/^[A-Z]{4}$/.test(t)) return false;
+      if (NON_AIRPORT_4_LETTER_CODES.has(t)) return false;
+      return true;
+    }
+
+    function resolveIcaoToken(token) {
+      const norm = normalizeLookupKey(token);
+      if (!norm) return "";
+      if (ALIAS_TO_ICAO[norm]) return ALIAS_TO_ICAO[norm];
+      if (isValidIcaoCode(norm)) return norm;
+      return "";
+    }
+
+    function getAirportDisplayName(codeOrText) {
+      const raw = String(codeOrText || "").trim();
+      if (!raw) return "";
+      const resolved = resolveIcaoToken(raw);
+      if (resolved && AIRPORT_NAMES[resolved]) return AIRPORT_NAMES[resolved];
+      return resolved || raw;
+    }
+
+    function getAirportTz(code) {
+      const resolved = resolveIcaoToken(code);
+      if (resolved && AIRPORT_TZ[resolved]) return AIRPORT_TZ[resolved];
+      return "Europe/Madrid";
+    }
+
+    function extractAllAirportCodesFromText(text) {
+      const matches = [...String(text || "").toUpperCase().matchAll(/\b[A-Z]{4}\b/g)];
+      const found = [];
+      for (const m of matches) {
+        const tok = m[0];
+        if (isValidIcaoCode(tok)) {
+          found.push(resolveIcaoToken(tok) || tok);
+        }
+      }
+      return found;
+    }
 
     function formatFlightDisplayName(code) {
       return String(code || "").trim().toUpperCase();
     }
-
-    const AIRPORT_NAMES = {
-      LEMD: "Madrid",
-      SKBO: "Bogotá",
-      SBGR: "São Paulo",
-      OMAA: "Abu Dabi",
-      LIRF: "Roma",
-      MMMX: "México",
-      SCEL: "Chile",
-      FMEE: "Reunión",
-      KJFK: "Nueva York",
-      KMIA: "Miami",
-      MPTO: "Panamá",
-      SEQM: "Quito",
-      SPJC: "Lima",
-      MDSD: "Santo Domingo",
-      MMUN: "Cancún",
-    };
 
     function buildDecember2026() {
       const days = {};
@@ -528,6 +673,10 @@
           if (d === 24) {
             notes = "Regresas desde Roma y aterrizas en Abu Dabi a las 07:05 LT (04:05 hora Madrid).";
             madTimeHint = "04:05";
+          }
+          if (d === 25) {
+            notes = "Hotel: Grand Hyatt Abu Dhabi | Tel: +971 2 510 1234 | Dir: West Corniche Road, Abu Dabi | Desayuno: Incluido 06:30-10:30 | Lavanderia: Incluida (3 pzs/dia) | Transfer: Recogida hotel 2h30 antes del despegue | Notas: Briefing en lobby 45 min antes del transfer.";
+            madTimeHint = "";
           }
           if (d === 28) {
             notes = "Regresas desde Roma y aterrizas en Abu Dabi a las 07:05 LT (04:05 hora Madrid).";
@@ -643,6 +792,46 @@
       return rosterData[monthKey];
     }
 
+    function hasExtraDetail(item) {
+      if (!item) return false;
+      const notes = String(item.notes || "").trim();
+      const extraText = String(item.extraInfo || "").trim();
+      if (extraText.length > 0) return true;
+      return notes.includes("|") || notes.length >= 115;
+    }
+
+    function openExtraInfoModal() {
+      const monthKey = getMonthKey(currentYear, currentMonthIndex);
+      const item = ensureMonthMap(monthKey)[selectedDateKey];
+      if (!item) return;
+
+      const [y, m, d] = selectedDateKey.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      const dateStr = dt.toLocaleDateString("es-ES", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric",
+      });
+
+      const rawDetail = String(item.extraInfo || item.notes || "").trim();
+      const formattedDetail = rawDetail
+        .split(/\s*\|\s*/)
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .join("\n• ");
+
+      document.getElementById("extraInfoTitle").textContent = item.headline || item.tag || "Información del día";
+      document.getElementById("extraInfoSubtitle").textContent = `${dateStr}${item.tag ? ` · ${item.tag}` : ""}`;
+      document.getElementById("extraInfoBody").textContent = formattedDetail ? `• ${formattedDetail}` : "Sin información adicional.";
+      document.getElementById("extraInfoModal").classList.remove("hidden");
+    }
+
+    function closeExtraInfoModal() {
+      dismissKeyboard();
+      document.getElementById("extraInfoModal").classList.add("hidden");
+    }
+
     function renderAll() {
       const monthKey = getMonthKey(currentYear, currentMonthIndex);
       const monthMap = ensureMonthMap(monthKey);
@@ -709,7 +898,7 @@
             : "Fuera";
 
         const cellIcao = resolveIcaoFromItem(item);
-        const cellTz = AIRPORT_TZ[cellIcao] || "Europe/Madrid";
+        const cellTz = getAirportTz(cellIcao);
         const refDate = getReferenceDateForDay(dk);
         const rawDiff = cellTz === "Europe/Madrid" ? "MAD" : formatDiffFromMadrid(cellTz, refDate).replace(" vs MAD", "").replace(/h$/i, "");
 
@@ -765,6 +954,12 @@
       });
       document.getElementById("detailHeadline").textContent = item.headline;
       document.getElementById("detailNotes").textContent = item.notes || "";
+
+      const extraBtn = document.getElementById("extraInfoBtn");
+      if (extraBtn) {
+        extraBtn.classList.toggle("hidden", !hasExtraDetail(item));
+      }
+
       updateMadridClocks();
     }
 
@@ -776,11 +971,25 @@
       renderAll();
     }
 
+    function syncLockBarVisibility() {
+      const unlockedHeader = document.getElementById("unlockedHeader");
+      const lockedMonthMetaBar = document.getElementById("lockedMonthMetaBar");
+      if (unlockedHeader) {
+        unlockedHeader.classList.toggle("hidden", !isUnlocked);
+        unlockedHeader.classList.toggle("flex", isUnlocked);
+      }
+      if (lockedMonthMetaBar) {
+        lockedMonthMetaBar.classList.toggle("hidden", isUnlocked);
+      }
+    }
+
     function syncWorkspaceLayout() {
       const grid = document.getElementById("workspaceGrid");
       const rightCol = document.getElementById("rightColumn");
       const editPanel = document.getElementById("editPanel");
       const isLandscape = window.matchMedia("(orientation: landscape) and (min-width: 640px)").matches || window.innerWidth >= 1024;
+
+      syncLockBarVisibility();
 
       if (isUnlocked) {
         rightCol.classList.remove("hidden");
@@ -832,9 +1041,6 @@
       if (pin === ADMIN_PIN) {
         isUnlocked = true;
         try { history.pushState({ appUnlocked: true }, ""); } catch (_) {}
-        document.getElementById("btnLockToggle").textContent = "🔓 Bloquear";
-        document.getElementById("btnLockToggle").className =
-          "shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-purple-200 bg-purple-600 text-white hover:bg-purple-700 transition cursor-pointer";
         loadSavedFirebaseInputs();
         loadSavedGeminiKeyInput();
         syncWorkspaceLayout();
@@ -857,6 +1063,12 @@
       const editModal = document.getElementById("editDayModal");
       const pinModal = document.getElementById("pinModal");
       const geminiModal = document.getElementById("geminiKeyModal");
+      const extraModal = document.getElementById("extraInfoModal");
+      if (extraModal && !extraModal.classList.contains("hidden")) {
+        extraModal.classList.add("hidden");
+        try { history.pushState({ appKeep: true }, ""); } catch (_) {}
+        return;
+      }
       if (geminiModal && !geminiModal.classList.contains("hidden")) {
         geminiModal.classList.add("hidden");
         try { history.pushState({ appKeep: true }, ""); } catch (_) {}
@@ -874,9 +1086,6 @@
       }
       if (isUnlocked) {
         isUnlocked = false;
-        document.getElementById("btnLockToggle").textContent = "🔒 Desbloquear";
-        document.getElementById("btnLockToggle").className =
-          "shrink-0 px-2 py-1 rounded-lg text-[11px] font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 transition cursor-pointer";
         syncWorkspaceLayout();
         renderAll();
         try { history.pushState({ appKeep: true }, ""); } catch (_) {}
@@ -890,9 +1099,7 @@
       isUnlocked = false;
       document.getElementById("editDayModal").classList.add("hidden");
       document.getElementById("geminiKeyModal").classList.add("hidden");
-      document.getElementById("btnLockToggle").textContent = "🔒 Desbloquear";
-      document.getElementById("btnLockToggle").className =
-        "shrink-0 px-2 py-1 rounded-lg text-[11px] font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 transition cursor-pointer";
+      document.getElementById("extraInfoModal").classList.add("hidden");
       syncWorkspaceLayout();
       renderAll();
     }
@@ -908,8 +1115,6 @@
       icon.textContent = isHidden ? "▾ Ocultar" : "▸ Mostrar";
     }
 
-    let dayEditSnapshot = null;
-
     function clearField(id) {
       const el = document.getElementById(id);
       if (el) {
@@ -921,17 +1126,11 @@
       dismissKeyboard();
       const monthKey = getMonthKey(currentYear, currentMonthIndex);
       const item = ensureMonthMap(monthKey)[selectedDateKey];
-      dayEditSnapshot = {
-        status: item.status,
-        tag: item.tag || "",
-        headline: item.headline || "",
-        notes: item.notes || "",
-      };
       document.getElementById("modalDayTitle").textContent = `Editar ${selectedDateKey}`;
       document.getElementById("editStatusSelect").value = item.status;
       document.getElementById("editTagInput").value = item.tag || "";
       document.getElementById("editHeadlineInput").value = item.headline;
-      document.getElementById("editNotesInput").value = item.notes;
+      document.getElementById("editNotesInput").value = item.extraInfo || item.notes || "";
       document.getElementById("editDayModal").classList.remove("hidden");
     }
 
@@ -951,11 +1150,13 @@
     function saveDayEdit() {
       const monthKey = getMonthKey(currentYear, currentMonthIndex);
       const monthMap = ensureMonthMap(monthKey);
+      const notesVal = document.getElementById("editNotesInput").value.trim();
       monthMap[selectedDateKey] = {
         status: document.getElementById("editStatusSelect").value,
         tag: document.getElementById("editTagInput").value.trim(),
         headline: document.getElementById("editHeadlineInput").value.trim() || "Actualizado",
-        notes: document.getElementById("editNotesInput").value.trim(),
+        notes: notesVal,
+        extraInfo: notesVal.includes("|") || notesVal.length >= 115 ? notesVal : "",
       };
       persistLocalRoster();
       closeDayEditor();
@@ -963,7 +1164,6 @@
       if (dbRef) syncCurrentMonthToFirebase();
     }
 
-    // Restaurar mes actual vacío (con confirmación exacta)
     function restoreCurrentMonth() {
       const confirmed = window.confirm("¿Estás seguro de que deseas restaurar el mes? Se te borrarán todos los datos.");
       if (!confirmed) return;
@@ -1040,6 +1240,7 @@
       const val = (inp ? inp.value : "").trim();
       if (!val) return;
       localStorage.setItem(GEMINI_KEY_STORAGE, val);
+      persistGeminiModelFromInput();
       loadSavedGeminiKeyInput();
       closeGeminiKeyModal();
       const fileInp = document.getElementById("photoChangesInput");
@@ -1195,7 +1396,7 @@
           '  * "imaginaria": día de imaginaria (tag: "Imaginaria").',
           '  * "away": día fuera de Madrid en destino/hotel (tag: nombre de ciudad como "Abu Dabi", "Roma", "Bogotá", "Chile", "México", "Reunión", "São Paulo").',
           "- Si en la captura se cancela o borra un vuelo/actividad en un día sin poner otra actividad, márcalo como status 'home', tag 'Libre', headline 'En casa libre'.",
-          "- Incluye el código ICAO correcto en 'icao' (LEMD, OMAA, LIRF, SKBO, SBGR, SCEL, MMMX, FMEE, etc.)."
+          "- Incluye el código ICAO correcto en 'icao'."
         ].join("\n");
 
         const data = await callGeminiVisionWithFallback(apiKey, prompt, base64, mimeType);
@@ -1219,13 +1420,15 @@
           const mKey = dk.slice(0, 7);
           const mMap = ensureMonthMap(mKey);
           const status = validStatuses.has(ch.status) ? ch.status : "home";
+          const notesStr = String(ch.notes || "").trim();
 
           mMap[dk] = {
             status,
-            icao: String(ch.icao || (status === "home" ? "LEMD" : "")).toUpperCase() || "LEMD",
+            icao: resolveIcaoToken(ch.icao) || (status === "home" ? "LEMD" : ""),
             tag: String(ch.tag || "").trim() || (status === "home" ? "Libre" : "Cambio"),
             headline: String(ch.headline || "").trim() || "Actualizado desde captura",
-            notes: String(ch.notes || "").trim(),
+            notes: notesStr,
+            extraInfo: notesStr.includes("|") || notesStr.length >= 115 ? notesStr : "",
           };
           touchedMonths.add(mKey);
           appliedCount++;
@@ -1268,22 +1471,18 @@
       }
     }
 
-    // Parser dedicado a exportaciones de Jet Scheduler
     function detectCityFromText(text) {
-      const normalized = String(text || "").replace(/\s+/g, " ");
-      const iataMatch = normalized.match(/\b(SKBO|SBGR|OMAA|LIRF|MMMX|SCEL|FMEE|KJFK|KMIA|MPTO|SEQM|SPJC|MDSD|MMUN|LEMD)\b/);
-      if (iataMatch && AIRPORT_NAMES[iataMatch[1]]) {
-        return AIRPORT_NAMES[iataMatch[1]];
+      const normalized = normalizeLookupKey(text).replace(/\s+/g, " ");
+      const codes = extractAllAirportCodesFromText(normalized);
+      for (const c of codes) {
+        if (AIRPORT_NAMES[c]) return AIRPORT_NAMES[c];
       }
-      if (/\bOMA\b/i.test(normalized)) return "Abu Dabi";
-      if (/BOGOTA/i.test(normalized)) return "Bogotá";
-      if (/SAO PAULO|GUARULHOS/i.test(normalized)) return "São Paulo";
-      if (/ABU DHABI|ABU DABI/i.test(normalized)) return "Abu Dabi";
-      if (/ROMA|ROME/i.test(normalized)) return "Roma";
-      if (/SANTIAGO|CHILE/i.test(normalized)) return "Chile";
-      if (/MEXICO/i.test(normalized)) return "México";
-      if (/REUNION/i.test(normalized)) return "Reunión";
-      return null;
+      for (const [aliasNorm, icaoCode] of Object.entries(ALIAS_TO_ICAO)) {
+        if (aliasNorm.length >= 3 && new RegExp(`\\b${aliasNorm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(normalized)) {
+          if (AIRPORT_NAMES[icaoCode]) return AIRPORT_NAMES[icaoCode];
+        }
+      }
+      return codes[0] || null;
     }
 
     function decodeRtfToPlainText(rtfRaw) {
@@ -1337,7 +1536,7 @@
       })();
     }
 
-    function parseJetSchedulerRows(plainText, targetMonth, targetTwoDigitYear, daysInMonth) {
+    function parseJetSchedulerRows(plainText, targetMonth, targetTwoDigitYear) {
       const rawLines = String(plainText || "")
         .split(/\n+/)
         .map((l) => l.replace(/^\s*\|+/, (m) => m.trim()).trim())
@@ -1377,7 +1576,7 @@
         const endYr = lastDt[3];
         const endTime = lastDt[4] || "23:59";
 
-        const cityMatches = [...r.matchAll(/\b(SKBO|SBGR|LEMD|OMAA|LIRF|MMMX|SCEL|FMEE|KJFK|KMIA|MPTO|SEQM|SPJC|MDSD|MMUN)\b/g)].map((m) => m[1]);
+        const cityMatches = extractAllAirportCodesFromText(r);
         const origCode = cityMatches[0] || "";
         const destCode = cityMatches[cityMatches.length - 1] || origCode;
 
@@ -1519,7 +1718,7 @@
           }
         }
 
-        const entries = parseJetSchedulerRows(fullText, targetMonth, targetTwoDigitYear, daysInMonth);
+        const entries = parseJetSchedulerRows(fullText, targetMonth, targetTwoDigitYear);
 
         for (const e of entries) {
           const r = e.raw;
@@ -1583,7 +1782,7 @@
           }
 
           if (isHotel) {
-            const hotelCity = AIRPORT_NAMES[e.origCode] || detectCityFromText(r) || "Fuera";
+            const hotelCity = getAirportDisplayName(e.origCode) || detectCityFromText(r) || "Fuera";
             const hInfo = extractHotelDetails(r, hotelCity);
             const stayKey = `${hotelCity}|${hInfo.name}`;
             const prevDayItem = sDay > 1 ? newMonth[`${mKey}-${String(sDay - 1).padStart(2, "0")}`] : null;
@@ -1596,30 +1795,29 @@
               const isFirstDayOfStay = d === sDay && !isContinuationOfSameStay;
               setDayIfHigherPriority(d, 30, {
                 status: "away",
-                icao: e.origCode || CITY_TO_ICAO[hotelCity.toLowerCase()] || "LEMD",
+                icao: resolveIcaoToken(e.origCode) || CITY_TO_ICAO[String(hotelCity).toLowerCase()] || "LEMD",
                 tag: hotelCity,
                 headline: isFirstDayOfStay
                   ? `${hInfo.name} · ${hotelCity}`
                   : `Fuera en ${hotelCity} · ${hInfo.name}`,
-                notes: isFirstDayOfStay
-                  ? hInfo.fullSummary
-                  : `Estancia en ${hInfo.name} (${hInfo.shortSummary}).`,
+                notes: hInfo.fullSummary,
+                extraInfo: hInfo.fullSummary,
                 _hotelStayKey: stayKey,
               });
             }
             continue;
           }
 
-          const origCity = AIRPORT_NAMES[e.origCode] || detectCityFromText(e.origCode) || e.origCode;
-          const destCity = AIRPORT_NAMES[e.destCode] || detectCityFromText(e.destCode) || e.destCode;
-          const origIcao = AIRPORT_ICAO[e.origCode] || e.origCode || "---";
-          const destIcao = AIRPORT_ICAO[e.destCode] || e.destCode || "---";
+          const origCity = getAirportDisplayName(e.origCode) || e.origCode;
+          const destCity = getAirportDisplayName(e.destCode) || e.destCode;
+          const origIcao = resolveIcaoToken(e.origCode) || e.origCode || "---";
+          const destIcao = resolveIcaoToken(e.destCode) || e.destCode || "---";
           const flightMatch = r.match(/\b([A-Z]{2,3}\d{2,4})\b/);
           const flightCode = flightMatch ? flightMatch[1] : "";
           const flightLabel = formatFlightDisplayName(flightCode);
 
-          const origTz = AIRPORT_TZ[e.origCode] || "Europe/Madrid";
-          const destTz = AIRPORT_TZ[e.destCode] || "Europe/Madrid";
+          const origTz = getAirportTz(origIcao);
+          const destTz = getAirportTz(destIcao);
           const startDateKey = `${mKey}-${String(e.startDay).padStart(2, "0")}`;
           const endDateKey = `${mKey}-${String(e.endDay).padStart(2, "0")}`;
           const startMad = convertLocalToMadridTime(startDateKey, e.startTime, origTz);
@@ -1628,10 +1826,10 @@
           const endMadNote = destTz === "Europe/Madrid" ? `${e.endTime} MAD` : `${e.endTime} LT (${endMad} MAD)`;
 
           if (startInMonth) {
-            if (e.origCode === "LEMD") {
+            if (origIcao === "LEMD") {
               setDayIfHigherPriority(e.startDay, 60, {
                 status: "transit",
-                icao: e.destCode || "LEMD",
+                icao: destIcao || "LEMD",
                 tag: `Sale ${e.startTime}`,
                 madTimeHint: startMad,
                 headline: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${origIcao} → ${destIcao} · Llega ${endMadNote}`,
@@ -1641,7 +1839,7 @@
               const cellTag = destCity && destCity !== origCity ? `${origCity} → ${destCity}` : origCity;
               setDayIfHigherPriority(e.startDay, 40, {
                 status: "away",
-                icao: e.origCode || e.destCode || "LEMD",
+                icao: origIcao || destIcao || "LEMD",
                 tag: cellTag,
                 madTimeHint: startMad,
                 headline: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${origIcao} → ${destIcao} · Sale ${startMadNote}`,
@@ -1651,7 +1849,7 @@
           }
 
           if (endInMonth) {
-            if (e.destCode === "LEMD") {
+            if (destIcao === "LEMD") {
               setDayIfHigherPriority(e.endDay, 65, {
                 status: "transit",
                 icao: "LEMD",
@@ -1663,7 +1861,7 @@
             } else if (e.endDay !== e.startDay || !startInMonth) {
               setDayIfHigherPriority(e.endDay, 35, {
                 status: "away",
-                icao: e.destCode || "LEMD",
+                icao: destIcao || "LEMD",
                 tag: destCity,
                 madTimeHint: endMad,
                 headline: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${origIcao} → ${destIcao} · Llega ${endMadNote}`,
@@ -1736,8 +1934,7 @@
       if (transferText) compactParts.push(`Transfer: ${transferText}`);
 
       if (remarks) {
-        const shortRemarks = remarks.length > 260 ? remarks.slice(0, 257).trim() + "..." : remarks;
-        compactParts.push(`Notas: ${shortRemarks}`);
+        compactParts.push(`Notas: ${remarks}`);
       }
 
       return {
@@ -1762,8 +1959,6 @@
     }
 
     function updateOfflineBadge() {
-      const badge = document.getElementById("offlineStatusBadge");
-      if (!badge) return;
       const online = navigator.onLine;
       let savedText = "Guardado en movil";
       try {
@@ -1777,10 +1972,23 @@
           }
         }
       } catch (_) {}
-      badge.textContent = online ? `📶 ${savedText}` : `✈️ Sin datos · ${savedText}`;
-      badge.className = online
-        ? "shrink-0 px-2 py-1 rounded-lg text-[10px] font-medium border border-emerald-200 bg-emerald-50 text-emerald-800"
-        : "shrink-0 px-2 py-1 rounded-lg text-[10px] font-semibold border border-amber-300 bg-amber-50 text-amber-900";
+
+      const textVal = online ? `📶 ${savedText}` : `✈️ Sin datos · ${savedText}`;
+      const clsVal = online
+        ? "px-2 py-0.5 rounded-lg text-[10px] font-medium border border-emerald-200 bg-emerald-50 text-emerald-800"
+        : "px-2 py-0.5 rounded-lg text-[10px] font-semibold border border-amber-300 bg-amber-50 text-amber-900";
+
+      const badge = document.getElementById("offlineStatusBadge");
+      if (badge) {
+        badge.textContent = textVal;
+        badge.className = clsVal;
+      }
+
+      const unlockedBadge = document.getElementById("unlockedOfflineBadge");
+      if (unlockedBadge) {
+        unlockedBadge.textContent = textVal;
+        unlockedBadge.className = clsVal;
+      }
     }
 
     function registerEmbeddedServiceWorker() {
@@ -1788,7 +1996,7 @@
       if (location.protocol !== "https:" && location.protocol !== "http:") return;
       try {
         const swCode = [
-          'const CACHE_NAME = "turnos-familia-offline-v37";',
+          'const CACHE_NAME = "turnos-familia-offline-v38";',
           'const ASSETS = [',
           '  self.location.href,',
           '  "https://cdn.tailwindcss.com",',
@@ -1836,51 +2044,6 @@
 
     window.addEventListener("online", updateOfflineBadge);
     window.addEventListener("offline", updateOfflineBadge);
-
-    const AIRPORT_TZ = {
-      LEMD: "Europe/Madrid",
-      SKBO: "America/Bogota",
-      SBGR: "America/Sao_Paulo",
-      OMAA: "Asia/Dubai",
-      LIRF: "Europe/Rome",
-      MMMX: "America/Mexico_City",
-      SCEL: "America/Santiago",
-      FMEE: "Indian/Reunion",
-      KJFK: "America/New_York",
-      KMIA: "America/New_York",
-      MPTO: "America/Panama",
-      SEQM: "America/Guayaquil",
-      SPJC: "America/Lima",
-      MDSD: "America/Santo_Domingo",
-      MMUN: "America/Cancun",
-    };
-
-    const CITY_TO_ICAO = {
-      "madrid": "LEMD",
-      "bogota": "SKBO",
-      "bogotá": "SKBO",
-      "sao paulo": "SBGR",
-      "são paulo": "SBGR",
-      "abu dabi": "OMAA",
-      "abu dhabi": "OMAA",
-      "roma": "LIRF",
-      "rome": "LIRF",
-      "mexico": "MMMX",
-      "méxico": "MMMX",
-      "chile": "SCEL",
-      "santiago": "SCEL",
-      "reunion": "FMEE",
-      "reunión": "FMEE",
-      "nueva york": "KJFK",
-      "miami": "KMIA",
-      "panama": "MPTO",
-      "panamá": "MPTO",
-      "quito": "SEQM",
-      "lima": "SPJC",
-      "santo domingo": "MDSD",
-      "cancun": "MMUN",
-      "cancún": "MMUN",
-    };
 
     function getTimezoneOffsetMinutes(timeZone, dateObj) {
       const dtf = new Intl.DateTimeFormat("en-US", {
@@ -1937,11 +2100,14 @@
 
     function resolveIcaoFromItem(item) {
       if (!item) return "LEMD";
-      if (item.icao && AIRPORT_TZ[item.icao]) return item.icao;
+      const direct = resolveIcaoToken(item.icao);
+      if (direct) return direct;
       if (item.status === "home") return "LEMD";
-      const hay = `${item.tag || ""} ${item.headline || ""} ${item.notes || ""}`.toLowerCase();
-      for (const [city, code] of Object.entries(CITY_TO_ICAO)) {
-        if (hay.includes(city)) return code;
+      const hay = normalizeLookupKey(`${item.tag || ""} ${item.headline || ""} ${item.notes || ""}`);
+      for (const [aliasNorm, code] of Object.entries(ALIAS_TO_ICAO)) {
+        if (aliasNorm.length >= 3 && new RegExp(`\\b${aliasNorm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(hay)) {
+          return code;
+        }
       }
       return "LEMD";
     }
@@ -1954,19 +2120,28 @@
 
     const TZ_CITY_LABELS = {
       "Europe/Madrid": "Madrid",
+      "Atlantic/Canary": "Canarias",
+      "Europe/Lisbon": "Lisboa",
+      "Europe/Paris": "París",
+      "Europe/London": "Londres",
+      "Europe/Amsterdam": "Ámsterdam",
+      "Europe/Berlin": "Berlín",
+      "Europe/Zurich": "Zúrich",
+      "Europe/Rome": "Roma",
+      "Asia/Dubai": "Abu Dabi",
+      "Asia/Qatar": "Doha",
       "America/Bogota": "Bogotá",
       "America/Santiago": "Santiago de Chile",
       "America/Sao_Paulo": "São Paulo",
-      "Asia/Dubai": "Abu Dabi",
-      "Europe/Rome": "Roma",
       "America/Mexico_City": "México",
+      "America/Cancun": "Cancún",
       "Indian/Reunion": "Reunión",
       "America/New_York": "Nueva York",
+      "America/Los_Angeles": "Los Ángeles",
       "America/Panama": "Panamá",
       "America/Guayaquil": "Quito",
       "America/Lima": "Lima",
       "America/Santo_Domingo": "Santo Domingo",
-      "America/Cancun": "Cancún",
     };
 
     function getDetectedCityName() {
@@ -1992,10 +2167,13 @@
         hour12: false,
       }).format(now);
       const currentPlace = getDetectedCityName();
+      const clockText = `🕐 ${currentPlace} ${localNow}`;
+
       const headerClock = document.getElementById("headerLocalClock");
-      if (headerClock) {
-        headerClock.textContent = `🕐 ${currentPlace} ${localNow}`;
-      }
+      if (headerClock) headerClock.textContent = clockText;
+
+      const unlockedClock = document.getElementById("unlockedLocalClock");
+      if (unlockedClock) unlockedClock.textContent = clockText;
 
       const monthKey = getMonthKey(currentYear, currentMonthIndex);
       const monthMap = ensureMonthMap(monthKey);
@@ -2004,8 +2182,8 @@
       if (!bar || !item) return;
 
       const icao = resolveIcaoFromItem(item);
-      const destTz = AIRPORT_TZ[icao] || "Europe/Madrid";
-      const cityLabel = AIRPORT_NAMES[icao] || (icao === "LEMD" ? "Madrid" : item.tag || "Destino");
+      const destTz = getAirportTz(icao);
+      const cityLabel = AIRPORT_NAMES[icao] || (icao === "LEMD" ? "Madrid" : item.tag || icao);
       const refDate = getReferenceDateForDay(selectedDateKey);
       const diffLabel = formatDiffFromMadrid(destTz, refDate);
 
