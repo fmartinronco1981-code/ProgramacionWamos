@@ -397,11 +397,11 @@
               </div>
               <button
                 type="button"
-                id="btnUploadMonth"
-                onclick="saveAndSyncCurrentMonth()"
+                id="btnSaveAndUploadTop"
+                onclick="saveFirebaseConfigAndSync()"
                 class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm cursor-pointer"
               >
-                Subir mes
+                Guardar y subir mes
               </button>
             </div>
 
@@ -1017,6 +1017,7 @@
     let selectedDateKey = "2026-12-03";
     let isUnlocked = false;
     let dbRef = null;
+    let isSyncingToFirebase = false;
 
     function loadInitialRoster() {
       try {
@@ -2164,8 +2165,13 @@
         renderAll();
 
         if (dbRef) {
-          for (const mk of touchedMonths) {
-            await dbRef.child(mk).set(ensureMonthMap(mk));
+          isSyncingToFirebase = true;
+          try {
+            for (const mk of touchedMonths) {
+              await dbRef.child(mk).set(ensureMonthMap(mk));
+            }
+          } finally {
+            isSyncingToFirebase = false;
           }
         }
 
@@ -2722,7 +2728,7 @@
       if (location.protocol !== "https:" && location.protocol !== "http:") return;
       try {
         const swCode = [
-          'const CACHE_NAME = "turnos-familia-offline-v52";',
+          'const CACHE_NAME = "turnos-familia-offline-v53";',
           'const ASSETS = [',
           '  self.location.href,',
           '  "1000004333.jpg",',
@@ -2957,17 +2963,31 @@
         if (!firebase.apps.length) {
           firebase.initializeApp({ databaseURL: url });
         }
-        dbRef = firebase.database().ref(path);
+        const nextRef = firebase.database().ref(path);
+        const isSameRef = dbRef && dbRef.toString() === nextRef.toString();
+        dbRef = nextRef;
         document.getElementById("syncBadge").textContent = "🔥 Conectado a Firebase";
 
-        dbRef.on("value", (snap) => {
-          const val = snap.val();
-          if (val && typeof val === "object") {
-            rosterData = { ...rosterData, ...val };
-            persistLocalRoster();
-            renderAll();
-          }
-        });
+        if (!isSameRef) {
+          dbRef.off("value");
+          dbRef.on("value", (snap) => {
+            if (isSyncingToFirebase) return;
+            const val = snap.val();
+            if (val && typeof val === "object") {
+              const sanitized = {};
+              for (const [k, mVal] of Object.entries(val)) {
+                if (mVal && typeof mVal === "object" && Object.keys(mVal).length > 0) {
+                  sanitized[k] = mVal;
+                }
+              }
+              if (Object.keys(sanitized).length > 0) {
+                rosterData = { ...rosterData, ...sanitized };
+                persistLocalRoster();
+                renderAll();
+              }
+            }
+          });
+        }
       } catch (_) {
         document.getElementById("syncBadge").textContent = "Error Firebase";
       }
@@ -2984,11 +3004,21 @@
         const snap = await dbRef.get();
         const val = snap.val();
         if (val && typeof val === "object") {
-          rosterData = { ...rosterData, ...val };
-          persistLocalRoster();
-          renderAll();
-          if (fbStatus) fbStatus.textContent = "Datos actualizados desde Firebase.";
-        } else if (fbStatus) {
+          const sanitized = {};
+          for (const [k, mVal] of Object.entries(val)) {
+            if (mVal && typeof mVal === "object" && Object.keys(mVal).length > 0) {
+              sanitized[k] = mVal;
+            }
+          }
+          if (Object.keys(sanitized).length > 0) {
+            rosterData = { ...rosterData, ...sanitized };
+            persistLocalRoster();
+            renderAll();
+            if (fbStatus) fbStatus.textContent = "Datos actualizados desde Firebase.";
+            return;
+          }
+        }
+        if (fbStatus) {
           fbStatus.textContent = "Firebase está conectado pero aún no hay datos guardados en esa ruta.";
         }
       } catch (err) {
@@ -3000,14 +3030,18 @@
       const urlInp = document.getElementById("fbUrlInput");
       const pathInp = document.getElementById("fbPathInput");
       const fbStatus = document.getElementById("fbStatus");
+      const parseStatus = document.getElementById("parseStatus");
       const saved = getSavedFirebaseConfig();
 
-      const databaseURL = (urlInp ? urlInp.value : saved.databaseURL || DEFAULT_FIREBASE_URL).trim();
-      const path = (pathInp ? pathInp.value : saved.path || DEFAULT_FIREBASE_PATH).trim() || "turnosFamilia";
+      const databaseURL = (urlInp && urlInp.value.trim() ? urlInp.value.trim() : saved.databaseURL || DEFAULT_FIREBASE_URL).trim();
+      const path = (pathInp && pathInp.value.trim() ? pathInp.value.trim() : saved.path || DEFAULT_FIREBASE_PATH).trim() || "turnosFamilia";
       localStorage.setItem(FB_CFG_KEY, JSON.stringify({ databaseURL, path }));
+      persistLocalRoster();
 
       if (!databaseURL) {
-        if (fbStatus) fbStatus.textContent = "Pon la URL de tu Realtime Database.";
+        const msg = "Pon la URL de tu Realtime Database en el apartado 2 para subir a Firebase.";
+        if (fbStatus) fbStatus.textContent = msg;
+        if (parseStatus) parseStatus.textContent = msg;
         return false;
       }
       initFirebaseFromConfig();
@@ -3016,71 +3050,41 @@
 
     async function syncCurrentMonthToFirebase() {
       const fbStatus = document.getElementById("fbStatus");
+      const parseStatus = document.getElementById("parseStatus");
+      const topBtn = document.getElementById("btnSaveAndUploadTop");
       const saved = getSavedFirebaseConfig();
       if (!dbRef && (saved.databaseURL || DEFAULT_FIREBASE_URL)) {
         initFirebaseFromConfig();
       }
       if (!dbRef) {
-        if (fbStatus) fbStatus.textContent = "Primero guarda una Database URL válida.";
+        const msg = "Primero guarda una Database URL válida.";
+        if (fbStatus) fbStatus.textContent = msg;
+        if (parseStatus) parseStatus.textContent = msg;
         return false;
       }
-      const mKey = getMonthKey(currentYear, currentMonthIndex);
-      try {
-        await dbRef.child(mKey).set(ensureMonthMap(mKey));
-        if (fbStatus) fbStatus.textContent = `Mes ${mKey} sincronizado en Firebase.`;
-        return true;
-      } catch (err) {
-        if (fbStatus) fbStatus.textContent = "No se pudo subir a Firebase: " + err.message;
-        return false;
-      }
-    }
-
-    async function saveAndSyncCurrentMonth() {
-      const statusEl = document.getElementById("parseStatus");
-      const btn = document.getElementById("btnUploadMonth");
       const mKey = getMonthKey(currentYear, currentMonthIndex);
       persistLocalRoster();
-
-      const saved = getSavedFirebaseConfig();
-      const urlInp = document.getElementById("fbUrlInput");
-      const pathInp = document.getElementById("fbPathInput");
-      const inputUrl = urlInp ? urlInp.value.trim() : "";
-      const inputPath = pathInp ? pathInp.value.trim() : "";
-
-      if (inputUrl) {
-        localStorage.setItem(
-          FB_CFG_KEY,
-          JSON.stringify({ databaseURL: inputUrl, path: inputPath || saved.path || DEFAULT_FIREBASE_PATH })
-        );
-        initFirebaseFromConfig();
-      } else if (!dbRef && (saved.databaseURL || DEFAULT_FIREBASE_URL)) {
-        initFirebaseFromConfig();
-      }
-
-      if (!dbRef) {
-        if (statusEl) {
-          statusEl.textContent = `Mes ${mKey} guardado en el dispositivo. Configura la Database URL en el apartado 2 para subirlo a Firebase.`;
-        }
-        return;
-      }
-
-      if (btn) {
-        btn.disabled = true;
-        btn.textContent = "Subiendo...";
+      isSyncingToFirebase = true;
+      if (topBtn) {
+        topBtn.disabled = true;
+        topBtn.textContent = "Guardando y subiendo...";
       }
       try {
         await dbRef.child(mKey).set(ensureMonthMap(mKey));
-        if (statusEl) {
-          statusEl.textContent = `✅ Mes ${mKey} subido y sincronizado con Firebase.`;
-        }
+        const okMsg = `✅ Mes ${mKey} guardado y sincronizado en Firebase.`;
+        if (fbStatus) fbStatus.textContent = okMsg;
+        if (parseStatus) parseStatus.textContent = okMsg;
+        return true;
       } catch (err) {
-        if (statusEl) {
-          statusEl.textContent = `Error al subir el mes ${mKey}: ${err.message}`;
-        }
+        const errMsg = "No se pudo subir a Firebase: " + err.message;
+        if (fbStatus) fbStatus.textContent = errMsg;
+        if (parseStatus) parseStatus.textContent = errMsg;
+        return false;
       } finally {
-        if (btn) {
-          btn.disabled = false;
-          btn.textContent = "Subir mes";
+        isSyncingToFirebase = false;
+        if (topBtn) {
+          topBtn.disabled = false;
+          topBtn.textContent = "Guardar y subir mes";
         }
       }
     }
