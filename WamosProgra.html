@@ -1,0 +1,2185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Calendario · Turnos en Familia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    .day-cell {
+      min-height: 46px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    @media (min-width: 640px) {
+      .day-cell {
+        min-height: 62px;
+      }
+    }
+    .day-cell:active {
+      transform: scale(0.97);
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+  <!-- Modal PIN para desbloquear sin dejar teclado colgado -->
+  <div id="pinModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h4 class="font-bold text-slate-900 text-sm">Introduce el PIN</h4>
+        <button type="button" onclick="closePinModal()" class="text-slate-400 hover:text-slate-700 text-lg cursor-pointer">✕</button>
+      </div>
+      <input
+        id="pinInput"
+        type="password"
+        inputmode="numeric"
+        maxlength="8"
+        placeholder="PIN"
+        onkeydown="if(event.key==='Enter'){event.preventDefault();submitPinModal();}"
+        class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm text-center tracking-widest"
+      />
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closePinModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">Cancelar</button>
+        <button type="button" onclick="submitPinModal()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white hover:bg-purple-700 cursor-pointer">Aceptar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal API Key Gemini (solo si aún no está guardada al usar Añadir cambios) -->
+  <div id="geminiKeyModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h4 class="font-bold text-slate-900 text-sm">Clave IA para leer fotos</h4>
+        <button type="button" onclick="closeGeminiKeyModal()" class="text-slate-400 hover:text-slate-700 text-lg cursor-pointer">✕</button>
+      </div>
+      <p class="text-xs text-slate-600 leading-relaxed">
+        Pega tu API Key de Google AI Studio (Gemini) una sola vez. Quedará guardada en este dispositivo para que al pulsar <strong>Añadir cambios</strong> se abra directamente tu galería y actualice el calendario.
+      </p>
+      <input
+        id="modalGeminiKeyInput"
+        type="password"
+        placeholder="AIza..."
+        onkeydown="if(event.key==='Enter'){event.preventDefault();saveModalGeminiKey();}"
+        class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs"
+      />
+      <div class="flex justify-end gap-2 pt-1">
+        <button type="button" onclick="closeGeminiKeyModal()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">Cancelar</button>
+        <button type="button" onclick="saveModalGeminiKey()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 cursor-pointer">Guardar y abrir fotos</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="app" class="max-w-3xl lg:max-w-6xl mx-auto px-2.5 sm:px-6 py-2 pb-10">
+    <span id="syncBadge" class="sr-only">Modo local · Listo para Firebase</span>
+    <!-- Cabecera compacta sin título a la izquierda -->
+    <header class="flex items-center justify-end gap-2 mb-2">
+      <div class="flex items-center gap-1.5 shrink-0">
+        <span id="headerLocalClock" class="shrink-0 px-2 py-1 rounded-lg text-[10px] font-bold border border-slate-200 bg-slate-100 text-slate-800 tabular-nums">🕐 --:--</span>
+        <span id="offlineStatusBadge" class="shrink-0 px-2 py-1 rounded-lg text-[10px] font-medium border border-emerald-200 bg-emerald-50 text-emerald-800">📶 Guardado en movil</span>
+        <button
+          id="btnLockToggle"
+          onclick="handleLockClick()"
+          class="shrink-0 px-2 py-1 rounded-lg text-[11px] font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 transition cursor-pointer"
+        >
+          🔒 Desbloquear
+        </button>
+      </div>
+    </header>
+
+    <!-- Espacio de trabajo -->
+    <div id="workspaceGrid" class="grid grid-cols-1 gap-2">
+      <div id="leftColumn" class="min-w-0">
+        <!-- Selector de mes y leyenda compacta -->
+        <section class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-2 sm:p-3 mb-2">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <button
+              id="prevMonthBtn"
+              onclick="changeMonth(-1)"
+              class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 text-sm cursor-pointer"
+              aria-label="Mes anterior"
+            >
+              ‹
+            </button>
+            <div class="text-center leading-none">
+              <h2 id="monthTitle" class="text-sm sm:text-base font-bold text-slate-900 capitalize">Diciembre 2026</h2>
+              <p id="monthStats" class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5"></p>
+            </div>
+            <button
+              id="nextMonthBtn"
+              onclick="changeMonth(1)"
+              class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 text-sm cursor-pointer"
+              aria-label="Mes siguiente"
+            >
+              ›
+            </button>
+          </div>
+
+          <div class="grid grid-cols-5 gap-1 text-[9px] sm:text-xs font-medium">
+            <div class="flex items-center justify-center sm:justify-start gap-1 bg-emerald-50 text-emerald-900 border border-emerald-200/80 rounded-lg px-1 py-1 truncate">
+              <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+              <span class="truncate">Libre</span>
+            </div>
+            <div class="flex items-center justify-center sm:justify-start gap-1 bg-orange-50 text-orange-900 border border-orange-200/80 rounded-lg px-1 py-1 truncate">
+              <span class="w-2 h-2 rounded-full bg-orange-500 shrink-0"></span>
+              <span class="truncate">Sal/Lleg</span>
+            </div>
+            <div class="flex items-center justify-center sm:justify-start gap-1 bg-purple-50 text-purple-900 border border-purple-200/80 rounded-lg px-1 py-1 truncate">
+              <span class="w-2 h-2 rounded-full bg-purple-500 shrink-0"></span>
+              <span class="truncate">Reservas</span>
+            </div>
+            <div class="flex items-center justify-center sm:justify-start gap-1 bg-sky-50 text-sky-900 border border-sky-200/80 rounded-lg px-1 py-1 truncate">
+              <span class="w-2 h-2 rounded-full bg-sky-500 shrink-0"></span>
+              <span class="truncate">Imaginaria</span>
+            </div>
+            <div class="flex items-center justify-center sm:justify-start gap-1 bg-rose-50 text-rose-900 border border-rose-200/80 rounded-lg px-1 py-1 truncate">
+              <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
+              <span class="truncate">Fuera</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Calendario mensual -->
+        <section class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-2 sm:p-3 mb-2">
+          <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-slate-400 uppercase mb-1">
+            <div>Lun</div>
+            <div>Mar</div>
+            <div>Mié</div>
+            <div>Jue</div>
+            <div>Vie</div>
+            <div>Sáb</div>
+            <div>Dom</div>
+          </div>
+          <div id="calendarGrid" class="grid grid-cols-7 gap-1"></div>
+        </section>
+
+        <!-- Detalle del día seleccionado -->
+        <section id="dayDetailCard" class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-2.5 sm:p-3 mb-2">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                <span id="detailBadge" class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold"></span>
+                <h3 id="detailDateTitle" class="text-xs sm:text-sm font-bold text-slate-900 capitalize"></h3>
+              </div>
+              <p id="detailHeadline" class="text-xs sm:text-sm font-semibold text-slate-800"></p>
+              <p id="detailMadridBar" class="text-[11px] font-semibold text-indigo-700 bg-indigo-50/90 border border-indigo-200/80 rounded-lg px-2 py-0.5 mt-1 inline-block tabular-nums"></p>
+              <p id="detailNotes" class="text-[11px] sm:text-xs text-slate-600 mt-1 leading-snug"></p>
+            </div>
+            <button
+              id="editDayBtn"
+              onclick="openDayEditor()"
+              class="hidden shrink-0 px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer"
+            >
+              ✏️ Editar
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <div id="rightColumn" class="hidden min-w-0">
+        <!-- Panel de Administración -->
+        <section id="editPanel" class="hidden bg-white rounded-2xl border-2 border-purple-200 shadow-md p-3.5 sm:p-4 space-y-3">
+          <!-- 1. Importar programación, Restaurar, Añadir cambios y Subir mes -->
+          <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2.5">
+            <div>
+              <label class="block text-sm font-semibold text-slate-800">1. Importar programación (PDF o RTF de JetSched)</label>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Detecta libres/vacaciones (verde), salidas/llegadas MAD (naranja), reservas (morado) y estancias fuera con su ciudad (rojo).
+              </p>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onclick="document.getElementById('pdfFileInput').click()"
+                  class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white hover:bg-purple-700 shadow-sm cursor-pointer"
+                >
+                  Seleccionar archivo
+                </button>
+                <button
+                  type="button"
+                  onclick="restoreCurrentMonth()"
+                  class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                >
+                  Restaurar
+                </button>
+                <button
+                  type="button"
+                  id="btnAddChangesPhoto"
+                  onclick="triggerPhotoChanges()"
+                  class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 shadow-sm cursor-pointer"
+                >
+                  Añadir cambios
+                </button>
+              </div>
+              <button
+                type="button"
+                id="btnUploadMonth"
+                onclick="saveAndSyncCurrentMonth()"
+                class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-sm cursor-pointer"
+              >
+                Subir mes
+              </button>
+            </div>
+
+            <input
+              id="pdfFileInput"
+              type="file"
+              accept="application/pdf,.rtf,text/rtf,text/plain,.txt,.xls,.xlsx,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+              onchange="handlePdfUpload(event)"
+              class="hidden"
+            />
+            <input
+              id="photoChangesInput"
+              type="file"
+              accept="image/*"
+              onchange="handlePhotoChangesUpload(event)"
+              class="hidden"
+            />
+            <p id="parseStatus" class="text-xs font-medium text-purple-700"></p>
+          </div>
+
+          <!-- 2. Conexión con Firebase Realtime Database (plegable por defecto, sin reglas sugeridas) -->
+          <div class="bg-slate-50 rounded-xl border border-slate-200/80 overflow-hidden">
+            <button
+              type="button"
+              id="firebaseAccordionBtn"
+              onclick="toggleFirebaseSection()"
+              aria-expanded="false"
+              class="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left hover:bg-slate-100/80 transition cursor-pointer"
+            >
+              <span class="text-sm font-semibold text-slate-800">2. Conexión con Firebase Realtime Database</span>
+              <span id="firebaseAccordionIcon" class="text-xs font-semibold text-slate-500">▸ Mostrar</span>
+            </button>
+
+            <div id="firebaseAccordionBody" class="hidden px-3.5 pb-3.5 pt-2 border-t border-slate-200/70 space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <span class="block text-xs font-medium text-slate-600 mb-1">Database URL</span>
+                  <input
+                    id="fbUrlInput"
+                    type="url"
+                    placeholder="https://tu-proyecto-default-rtdb.firebaseio.com"
+                    class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  />
+                </div>
+                <div>
+                  <span class="block text-xs font-medium text-slate-600 mb-1">Ruta / Nodo en la BD</span>
+                  <input
+                    id="fbPathInput"
+                    type="text"
+                    value="turnosFamilia"
+                    placeholder="turnosFamilia"
+                    class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                  />
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <span class="block text-xs font-medium text-slate-600 mb-1">Gemini API Key (para "Añadir cambios")</span>
+                  <div class="flex gap-2">
+                    <input
+                      id="geminiApiKeyInput"
+                      type="password"
+                      placeholder="AIza..."
+                      onchange="persistGeminiApiKeyFromInput()"
+                      class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    />
+                    <button
+                      type="button"
+                      onclick="persistGeminiApiKeyFromInput(true)"
+                      class="shrink-0 px-3 py-2 rounded-xl text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 cursor-pointer"
+                    >
+                      Guardar
+                    </button>
+                  </div>
+                </div>
+                <div>
+                  <span class="block text-xs font-medium text-slate-600 mb-1">Modelo IA (auto-respaldo activo)</span>
+                  <input
+                    id="geminiModelInput"
+                    type="text"
+                    value="gemini-2.5-flash-lite"
+                    placeholder="gemini-2.5-flash-lite"
+                    onchange="persistGeminiModelFromInput()"
+                    class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <button
+                  type="button"
+                  onclick="saveFirebaseConfigAndSync()"
+                  class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer"
+                >
+                  Guardar y subir mes
+                </button>
+                <button
+                  type="button"
+                  onclick="pullFromFirebaseNow()"
+                  class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer"
+                >
+                  Descargar cambios de Firebase
+                </button>
+              </div>
+              <p id="fbStatus" class="text-xs text-slate-600"></p>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- Modal para editar un día -->
+    <div id="editDayModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+      <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+        <div class="flex items-center justify-between">
+          <h4 id="modalDayTitle" class="font-bold text-slate-900">Editar día</h4>
+          <button onclick="closeDayEditor()" class="text-slate-400 hover:text-slate-700 text-lg cursor-pointer">✕</button>
+        </div>
+
+        <button
+          type="button"
+          onclick="quickSetDayFree()"
+          class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 cursor-pointer"
+        >
+          🟢 Marcar este día como En casa libre
+        </button>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Color / Estado</label>
+          <select id="editStatusSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
+            <option value="home">🟢 En casa libre</option>
+            <option value="transit">🟠 Salida / Llegada</option>
+            <option value="reserve">🟣 Reservas</option>
+            <option value="imaginaria">🔵 Imaginaria</option>
+            <option value="away">🔴 Fuera (con destino)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Destino o etiqueta visible en el cuadro</label>
+          <div class="relative flex items-center">
+            <input id="editTagInput" type="text" placeholder="Ej: Abu Dabi · Roma · Chile · Llega 11:30" class="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <button type="button" onclick="clearField('editTagInput')" class="absolute right-2 w-6 h-6 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-600 hover:text-white text-xs font-bold flex items-center justify-center transition cursor-pointer" title="Borrar">✕</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Titular claro para ella</label>
+          <div class="relative flex items-center">
+            <input id="editHeadlineInput" type="text" class="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <button type="button" onclick="clearField('editHeadlineInput')" class="absolute right-2 w-6 h-6 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-600 hover:text-white text-xs font-bold flex items-center justify-center transition cursor-pointer" title="Borrar">✕</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Detalle de horas / ciudad / notas</label>
+          <div class="relative">
+            <textarea id="editNotesInput" rows="3" class="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
+            <button type="button" onclick="clearField('editNotesInput')" class="absolute top-2 right-2 w-6 h-6 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-600 hover:text-white text-xs font-bold flex items-center justify-center transition cursor-pointer" title="Borrar">✕</button>
+          </div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button onclick="closeDayEditor()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">Cancelar</button>
+          <button onclick="saveDayEdit()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white hover:bg-purple-700 cursor-pointer">Guardar día</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ADMIN_PIN = "1234";
+    const DEFAULT_FIREBASE_URL = "";
+    const DEFAULT_FIREBASE_PATH = "turnosFamilia";
+    const GEMINI_KEY_STORAGE = "turnos_familia_gemini_key_v1";
+    const GEMINI_MODEL_STORAGE = "turnos_familia_gemini_model_v1";
+    const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite";
+    const FALLBACK_GEMINI_MODELS = [
+      "gemini-2.5-flash-lite",
+      "gemini-3.5-flash-lite",
+      "gemini-3.8-flash",
+      "gemini-2.0-flash"
+    ];
+
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    const AIRPORT_ICAO = {
+      LEMD: "LEMD",
+      SKBO: "SKBO",
+      SBGR: "SBGR",
+      OMAA: "OMAA",
+      LIRF: "LIRF",
+      MMMX: "MMMX",
+      SCEL: "SCEL",
+      FMEE: "FMEE",
+      KJFK: "KJFK",
+      KMIA: "KMIA",
+      MPTO: "MPTO",
+      SEQM: "SEQM",
+      SPJC: "SPJC",
+      MDSD: "MDSD",
+      MMUN: "MMUN",
+    };
+
+    function formatFlightDisplayName(code) {
+      return String(code || "").trim().toUpperCase();
+    }
+
+    const AIRPORT_NAMES = {
+      LEMD: "Madrid",
+      SKBO: "Bogotá",
+      SBGR: "São Paulo",
+      OMAA: "Abu Dabi",
+      LIRF: "Roma",
+      MMMX: "México",
+      SCEL: "Chile",
+      FMEE: "Reunión",
+      KJFK: "Nueva York",
+      KMIA: "Miami",
+      MPTO: "Panamá",
+      SEQM: "Quito",
+      SPJC: "Lima",
+      MDSD: "Santo Domingo",
+      MMUN: "Cancún",
+    };
+
+    function buildDecember2026() {
+      const days = {};
+      for (let d = 1; d <= 31; d++) {
+        const key = `2026-12-${String(d).padStart(2, "0")}`;
+        if (d === 1) {
+          days[key] = {
+            status: "away",
+            icao: "SKBO",
+            tag: "Bogotá",
+            madTimeHint: "05:55+1",
+            headline: "Fuera · Bogotá (despegue 05:55 hora Madrid)",
+            notes: "En Bogotá; despegas a las 23:55 LT (05:55 del día 2 en Madrid) hacia São Paulo.",
+          };
+        } else if (d === 2) {
+          days[key] = {
+            status: "away",
+            icao: "SBGR",
+            tag: "São Paulo",
+            madTimeHint: "23:55",
+            headline: "Fuera · São Paulo (despegue 23:55 hora Madrid)",
+            notes: "Escala en São Paulo y despegue hacia Madrid a las 19:55 LT (23:55 en Madrid).",
+          };
+        } else if (d === 3) {
+          days[key] = {
+            status: "transit",
+            icao: "LEMD",
+            tag: "Llega 11:30",
+            madTimeHint: "11:30",
+            headline: "Llegas a Madrid a las 11:30 (fin a las 11:40)",
+            notes: "Aterrizaje en Madrid a las 11:30 hora Madrid. Desde mediodía ya estás en casa.",
+          };
+        } else if (d === 4 || d === 5) {
+          days[key] = {
+            status: "home",
+            icao: "LEMD",
+            tag: "Libre",
+            headline: "En casa libre",
+            notes: "Día libre en Madrid, sin turnos ni reservas.",
+          };
+        } else if (d >= 6 && d <= 19) {
+          days[key] = {
+            status: "home",
+            icao: "LEMD",
+            tag: "Vacaciones",
+            headline: "En casa · Vacaciones",
+            notes: "Vacaciones en Madrid (del 6 al 19 de diciembre).",
+          };
+        } else if (d === 20) {
+          days[key] = {
+            status: "transit",
+            icao: "OMAA",
+            tag: "Sale 21:10",
+            madTimeHint: "21:10",
+            headline: "Sales de Madrid a las 21:10 hacia Abu Dabi",
+            notes: "Firma en Madrid a las 19:40 y despegue a las 21:10 hora Madrid.",
+          };
+        } else if (d === 21 || d === 24 || d === 25 || d === 28) {
+          let notes = "Estancia en Abu Dabi (+3h respecto a Madrid).";
+          let madTimeHint = "";
+          if (d === 21) {
+            notes = "Aterrizas en Abu Dabi a las 07:20 LT (04:20 hora Madrid) y descanso en hotel.";
+            madTimeHint = "04:20";
+          }
+          if (d === 24) {
+            notes = "Regresas desde Roma y aterrizas en Abu Dabi a las 07:05 LT (04:05 hora Madrid).";
+            madTimeHint = "04:05";
+          }
+          if (d === 28) {
+            notes = "Regresas desde Roma y aterrizas en Abu Dabi a las 07:05 LT (04:05 hora Madrid).";
+            madTimeHint = "04:05";
+          }
+          days[key] = {
+            status: "away",
+            icao: "OMAA",
+            tag: "Abu Dabi",
+            madTimeHint,
+            headline: "Fuera de Madrid · Abu Dabi",
+            notes,
+          };
+        } else if (d === 22 || d === 23 || d === 26 || d === 27) {
+          let notes = "Estancia en Roma (misma hora que Madrid).";
+          let madTimeHint = "";
+          if (d === 22) {
+            notes = "Vuelo de Abu Dabi (14:15 LT / 11:15 Madrid) a Roma (llegada 17:40 hora Madrid). Noche en Roma.";
+            madTimeHint = "11:15";
+          }
+          if (d === 23) {
+            notes = "Día en Roma; sales hacia Abu Dabi a las 22:00 hora Madrid.";
+            madTimeHint = "22:00";
+          }
+          if (d === 26) {
+            notes = "Vuelo de Abu Dabi (14:15 LT / 11:15 Madrid) a Roma (llegada 17:40 hora Madrid). Noche en Roma.";
+            madTimeHint = "11:15";
+          }
+          if (d === 27) {
+            notes = "Día en Roma; sales hacia Abu Dabi a las 22:00 hora Madrid.";
+            madTimeHint = "22:00";
+          }
+          days[key] = {
+            status: "away",
+            icao: "LIRF",
+            tag: "Roma",
+            madTimeHint,
+            headline: "Fuera de Madrid · Roma",
+            notes,
+          };
+        } else if (d === 29) {
+          days[key] = {
+            status: "transit",
+            icao: "LEMD",
+            tag: "Vuelve 19:05",
+            madTimeHint: "19:05",
+            headline: "Vuelves a Madrid a las 19:05 (fin a las 19:30)",
+            notes: "Sales de Abu Dabi a las 14:05 LT (11:05 hora Madrid) y aterrizas en Madrid a las 19:05 hora Madrid.",
+          };
+        } else {
+          days[key] = {
+            status: "home",
+            icao: "LEMD",
+            tag: "Libre",
+            headline: "En casa libre",
+            notes: "Día libre en Madrid para cerrar el año.",
+          };
+        }
+      }
+      return { "2026-12": days };
+    }
+
+    const STORAGE_KEY = "turnos_familia_roster_v4";
+    const FB_CFG_KEY = "turnos_familia_fb_cfg_v1";
+
+    let rosterData = loadInitialRoster();
+    let currentYear = 2026;
+    let currentMonthIndex = 11; // 11 = Diciembre
+    let selectedDateKey = "2026-12-03";
+    let isUnlocked = false;
+    let dbRef = null;
+
+    function loadInitialRoster() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Object.keys(parsed).length > 0) return parsed;
+        }
+      } catch (_) {}
+      return buildDecember2026();
+    }
+
+    function persistLocalRoster() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(rosterData));
+      markOfflineReady();
+    }
+
+    function getMonthKey(year, monthIdx) {
+      return `${year}-${String(monthIdx + 1).padStart(2, "0")}`;
+    }
+
+    function buildEmptyMonthMap(monthKey) {
+      const [y, m] = monthKey.split("-").map(Number);
+      const totalDays = new Date(y, m, 0).getDate();
+      const map = {};
+      for (let d = 1; d <= totalDays; d++) {
+        const dk = `${monthKey}-${String(d).padStart(2, "0")}`;
+        map[dk] = {
+          status: "home",
+          tag: "Libre",
+          headline: "En casa libre",
+          notes: "Sin datos.",
+        };
+      }
+      return map;
+    }
+
+    function ensureMonthMap(monthKey) {
+      if (!rosterData[monthKey]) {
+        rosterData[monthKey] = buildEmptyMonthMap(monthKey);
+      }
+      return rosterData[monthKey];
+    }
+
+    function renderAll() {
+      const monthKey = getMonthKey(currentYear, currentMonthIndex);
+      const monthMap = ensureMonthMap(monthKey);
+      const dateObj = new Date(currentYear, currentMonthIndex, 1);
+
+      document.getElementById("monthTitle").textContent = dateObj.toLocaleDateString("es-ES", {
+        month: "long",
+        year: "numeric",
+      });
+
+      const values = Object.values(monthMap);
+      const homeCount = values.filter((x) => x.status === "home").length;
+      const transitCount = values.filter((x) => x.status === "transit").length;
+      const reserveCount = values.filter((x) => x.status === "reserve").length;
+      const imaginariaCount = values.filter((x) => x.status === "imaginaria").length;
+      const awayCount = values.filter((x) => x.status === "away").length;
+      document.getElementById("monthStats").textContent =
+        `${homeCount} libre · ${transitCount} sal/lleg · ${reserveCount} res · ${imaginariaCount} imag · ${awayCount} fuera`;
+
+      const firstDayMondayIdx = (dateObj.getDay() + 6) % 7;
+      const daysInMonth = new Date(currentYear, currentMonthIndex + 1, 0).getDate();
+
+      const grid = document.getElementById("calendarGrid");
+      grid.innerHTML = "";
+
+      for (let i = 0; i < firstDayMondayIdx; i++) {
+        const empty = document.createElement("div");
+        empty.className = "rounded-xl bg-slate-50/60";
+        grid.appendChild(empty);
+      }
+
+      const styleMap = {
+        home: "bg-emerald-50/95 border-emerald-200 text-emerald-950 hover:bg-emerald-100/80",
+        transit: "bg-orange-50/95 border-orange-300 text-orange-950 hover:bg-orange-100/80",
+        reserve: "bg-purple-50/95 border-purple-300 text-purple-950 hover:bg-purple-100/80",
+        imaginaria: "bg-sky-50/95 border-sky-300 text-sky-950 hover:bg-sky-100/80",
+        away: "bg-rose-50/95 border-rose-200 text-rose-950 hover:bg-rose-100/80",
+      };
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        const dk = `${monthKey}-${String(d).padStart(2, "0")}`;
+        const item = monthMap[dk] || { status: "home", tag: "Libre", headline: "En casa libre", notes: "" };
+        const isSelected = dk === selectedDateKey;
+
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.onclick = () => {
+          selectedDateKey = dk;
+          renderAll();
+        };
+        btn.className = `day-cell rounded-xl border p-1.5 sm:p-2 text-left flex flex-col justify-between cursor-pointer ${
+          styleMap[item.status] || styleMap.home
+        } ${isSelected ? "ring-2 ring-slate-900 shadow-sm" : ""}`;
+
+        const fallbackTag =
+          item.status === "home"
+            ? "Libre"
+            : item.status === "transit"
+            ? "Salida/Llegada"
+            : item.status === "reserve"
+            ? "Reserva"
+            : item.status === "imaginaria"
+            ? "Imaginaria"
+            : "Fuera";
+
+        const cellIcao = resolveIcaoFromItem(item);
+        const cellTz = AIRPORT_TZ[cellIcao] || "Europe/Madrid";
+        const refDate = getReferenceDateForDay(dk);
+        const rawDiff = cellTz === "Europe/Madrid" ? "MAD" : formatDiffFromMadrid(cellTz, refDate).replace(" vs MAD", "").replace(/h$/i, "");
+
+        btn.innerHTML = `
+          <div class="flex items-center justify-between leading-none">
+            <span class="text-[11px] sm:text-xs font-bold">${d}</span>
+            <span class="text-[8px] sm:text-[9px] font-semibold opacity-75 tabular-nums">${rawDiff}</span>
+          </div>
+          <span class="text-[9px] sm:text-[11px] font-bold leading-[1.1] line-clamp-1 mt-0.5">${item.tag || fallbackTag}</span>
+        `;
+        grid.appendChild(btn);
+      }
+
+      renderDayDetail(monthMap);
+      document.getElementById("editDayBtn").classList.toggle("hidden", !isUnlocked);
+    }
+
+    function renderDayDetail(monthMap) {
+      if (!selectedDateKey || !selectedDateKey.startsWith(getMonthKey(currentYear, currentMonthIndex))) {
+        selectedDateKey = `${getMonthKey(currentYear, currentMonthIndex)}-01`;
+      }
+      const item = monthMap[selectedDateKey] || {
+        status: "home",
+        tag: "Libre",
+        headline: "En casa libre",
+        notes: "",
+      };
+      const [y, m, d] = selectedDateKey.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+
+      const badge = document.getElementById("detailBadge");
+      if (item.status === "home") {
+        badge.className = "inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800";
+        badge.textContent = "🟢 En casa libre";
+      } else if (item.status === "transit") {
+        badge.className = "inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-100 text-orange-800";
+        badge.textContent = "🟠 Salida / Llegada";
+      } else if (item.status === "reserve") {
+        badge.className = "inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-800";
+        badge.textContent = "🟣 Reservas";
+      } else if (item.status === "imaginaria") {
+        badge.className = "inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800";
+        badge.textContent = "🔵 Imaginaria";
+      } else {
+        badge.className = "inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800";
+        badge.textContent = `🔴 Fuera · ${item.tag || "Destino"}`;
+      }
+
+      document.getElementById("detailDateTitle").textContent = dt.toLocaleDateString("es-ES", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+      });
+      document.getElementById("detailHeadline").textContent = item.headline;
+      document.getElementById("detailNotes").textContent = item.notes || "";
+      updateMadridClocks();
+    }
+
+    function changeMonth(delta) {
+      const d = new Date(currentYear, currentMonthIndex + delta, 1);
+      currentYear = d.getFullYear();
+      currentMonthIndex = d.getMonth();
+      selectedDateKey = `${getMonthKey(currentYear, currentMonthIndex)}-01`;
+      renderAll();
+    }
+
+    function syncWorkspaceLayout() {
+      const grid = document.getElementById("workspaceGrid");
+      const rightCol = document.getElementById("rightColumn");
+      const editPanel = document.getElementById("editPanel");
+      const isLandscape = window.matchMedia("(orientation: landscape) and (min-width: 640px)").matches || window.innerWidth >= 1024;
+
+      if (isUnlocked) {
+        rightCol.classList.remove("hidden");
+        editPanel.classList.remove("hidden");
+        if (isLandscape) {
+          grid.className = "grid grid-cols-1 md:grid-cols-12 gap-3 items-start";
+          document.getElementById("leftColumn").className = "min-w-0 md:col-span-7";
+          rightCol.className = "min-w-0 md:col-span-5 md:sticky md:top-2";
+        } else {
+          grid.className = "grid grid-cols-1 gap-2";
+          document.getElementById("leftColumn").className = "min-w-0";
+          rightCol.className = "min-w-0";
+        }
+      } else {
+        rightCol.classList.add("hidden");
+        editPanel.classList.add("hidden");
+        grid.className = "grid grid-cols-1 gap-2";
+        document.getElementById("leftColumn").className = "min-w-0";
+      }
+    }
+
+    window.addEventListener("resize", syncWorkspaceLayout);
+    window.addEventListener("orientationchange", () => setTimeout(syncWorkspaceLayout, 80));
+
+    function dismissKeyboard() {
+      if (document.activeElement && typeof document.activeElement.blur === "function") {
+        document.activeElement.blur();
+      }
+    }
+
+    function openPinModal() {
+      const modal = document.getElementById("pinModal");
+      const input = document.getElementById("pinInput");
+      input.value = "";
+      modal.classList.remove("hidden");
+      setTimeout(() => input.focus(), 40);
+    }
+
+    function closePinModal() {
+      dismissKeyboard();
+      document.getElementById("pinModal").classList.add("hidden");
+    }
+
+    function submitPinModal() {
+      const input = document.getElementById("pinInput");
+      const pin = (input.value || "").trim();
+      dismissKeyboard();
+      document.getElementById("pinModal").classList.add("hidden");
+      if (pin === ADMIN_PIN) {
+        isUnlocked = true;
+        try { history.pushState({ appUnlocked: true }, ""); } catch (_) {}
+        document.getElementById("btnLockToggle").textContent = "🔓 Bloquear";
+        document.getElementById("btnLockToggle").className =
+          "shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border border-purple-200 bg-purple-600 text-white hover:bg-purple-700 transition cursor-pointer";
+        loadSavedFirebaseInputs();
+        loadSavedGeminiKeyInput();
+        syncWorkspaceLayout();
+        renderAll();
+      } else {
+        alert("PIN incorrecto.");
+      }
+    }
+
+    function handleLockClick() {
+      if (isUnlocked) {
+        lockApp();
+        return;
+      }
+      openPinModal();
+    }
+
+    window.addEventListener("popstate", () => {
+      dismissKeyboard();
+      const editModal = document.getElementById("editDayModal");
+      const pinModal = document.getElementById("pinModal");
+      const geminiModal = document.getElementById("geminiKeyModal");
+      if (geminiModal && !geminiModal.classList.contains("hidden")) {
+        geminiModal.classList.add("hidden");
+        try { history.pushState({ appKeep: true }, ""); } catch (_) {}
+        return;
+      }
+      if (editModal && !editModal.classList.contains("hidden")) {
+        editModal.classList.add("hidden");
+        try { history.pushState({ appKeep: true }, ""); } catch (_) {}
+        return;
+      }
+      if (pinModal && !pinModal.classList.contains("hidden")) {
+        pinModal.classList.add("hidden");
+        try { history.pushState({ appKeep: true }, ""); } catch (_) {}
+        return;
+      }
+      if (isUnlocked) {
+        isUnlocked = false;
+        document.getElementById("btnLockToggle").textContent = "🔒 Desbloquear";
+        document.getElementById("btnLockToggle").className =
+          "shrink-0 px-2 py-1 rounded-lg text-[11px] font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 transition cursor-pointer";
+        syncWorkspaceLayout();
+        renderAll();
+        try { history.pushState({ appKeep: true }, ""); } catch (_) {}
+      }
+    });
+
+    try { history.replaceState({ appKeep: true }, ""); } catch (_) {}
+
+    function lockApp() {
+      dismissKeyboard();
+      isUnlocked = false;
+      document.getElementById("editDayModal").classList.add("hidden");
+      document.getElementById("geminiKeyModal").classList.add("hidden");
+      document.getElementById("btnLockToggle").textContent = "🔒 Desbloquear";
+      document.getElementById("btnLockToggle").className =
+        "shrink-0 px-2 py-1 rounded-lg text-[11px] font-medium border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 transition cursor-pointer";
+      syncWorkspaceLayout();
+      renderAll();
+    }
+
+    function toggleFirebaseSection() {
+      const body = document.getElementById("firebaseAccordionBody");
+      const btn = document.getElementById("firebaseAccordionBtn");
+      const icon = document.getElementById("firebaseAccordionIcon");
+      if (!body || !btn || !icon) return;
+      const isHidden = body.classList.contains("hidden");
+      body.classList.toggle("hidden", !isHidden);
+      btn.setAttribute("aria-expanded", String(isHidden));
+      icon.textContent = isHidden ? "▾ Ocultar" : "▸ Mostrar";
+    }
+
+    let dayEditSnapshot = null;
+
+    function clearField(id) {
+      const el = document.getElementById(id);
+      if (el) {
+        el.value = "";
+      }
+    }
+
+    function openDayEditor() {
+      dismissKeyboard();
+      const monthKey = getMonthKey(currentYear, currentMonthIndex);
+      const item = ensureMonthMap(monthKey)[selectedDateKey];
+      dayEditSnapshot = {
+        status: item.status,
+        tag: item.tag || "",
+        headline: item.headline || "",
+        notes: item.notes || "",
+      };
+      document.getElementById("modalDayTitle").textContent = `Editar ${selectedDateKey}`;
+      document.getElementById("editStatusSelect").value = item.status;
+      document.getElementById("editTagInput").value = item.tag || "";
+      document.getElementById("editHeadlineInput").value = item.headline;
+      document.getElementById("editNotesInput").value = item.notes;
+      document.getElementById("editDayModal").classList.remove("hidden");
+    }
+
+    function closeDayEditor() {
+      dismissKeyboard();
+      document.getElementById("editDayModal").classList.add("hidden");
+    }
+
+    function quickSetDayFree() {
+      document.getElementById("editStatusSelect").value = "home";
+      document.getElementById("editTagInput").value = "Libre";
+      document.getElementById("editHeadlineInput").value = "En casa libre";
+      document.getElementById("editNotesInput").value = "Día libre en Madrid.";
+      saveDayEdit();
+    }
+
+    function saveDayEdit() {
+      const monthKey = getMonthKey(currentYear, currentMonthIndex);
+      const monthMap = ensureMonthMap(monthKey);
+      monthMap[selectedDateKey] = {
+        status: document.getElementById("editStatusSelect").value,
+        tag: document.getElementById("editTagInput").value.trim(),
+        headline: document.getElementById("editHeadlineInput").value.trim() || "Actualizado",
+        notes: document.getElementById("editNotesInput").value.trim(),
+      };
+      persistLocalRoster();
+      closeDayEditor();
+      renderAll();
+      if (dbRef) syncCurrentMonthToFirebase();
+    }
+
+    // Restaurar mes actual vacío (con confirmación exacta)
+    function restoreCurrentMonth() {
+      const confirmed = window.confirm("¿Estás seguro de que deseas restaurar el mes? Se te borrarán todos los datos.");
+      if (!confirmed) return;
+
+      const mKey = getMonthKey(currentYear, currentMonthIndex);
+      rosterData[mKey] = buildEmptyMonthMap(mKey);
+      selectedDateKey = `${mKey}-01`;
+      persistLocalRoster();
+      renderAll();
+      if (dbRef) syncCurrentMonthToFirebase();
+
+      const statusEl = document.getElementById("parseStatus");
+      if (statusEl) {
+        statusEl.textContent = `Mes ${mKey} restaurado y limpio.`;
+      }
+    }
+
+    // === AÑADIR CAMBIOS POR FOTO EN UN SOLO PASO ===
+    function getStoredGeminiKey() {
+      try {
+        return (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
+      } catch (_) {
+        return "";
+      }
+    }
+
+    function getStoredGeminiModel() {
+      try {
+        const m = (localStorage.getItem(GEMINI_MODEL_STORAGE) || "").trim();
+        return m && m !== "gemini-2.5-flash" ? m : DEFAULT_GEMINI_MODEL;
+      } catch (_) {
+        return DEFAULT_GEMINI_MODEL;
+      }
+    }
+
+    function loadSavedGeminiKeyInput() {
+      const inp = document.getElementById("geminiApiKeyInput");
+      if (inp) inp.value = getStoredGeminiKey();
+      const modInp = document.getElementById("geminiModelInput");
+      if (modInp) modInp.value = getStoredGeminiModel();
+    }
+
+    function persistGeminiModelFromInput() {
+      const modInp = document.getElementById("geminiModelInput");
+      if (!modInp) return;
+      const val = modInp.value.trim() || DEFAULT_GEMINI_MODEL;
+      modInp.value = val;
+      localStorage.setItem(GEMINI_MODEL_STORAGE, val);
+    }
+
+    function persistGeminiApiKeyFromInput(showFeedback = false) {
+      const inp = document.getElementById("geminiApiKeyInput");
+      if (!inp) return;
+      const val = inp.value.trim();
+      localStorage.setItem(GEMINI_KEY_STORAGE, val);
+      persistGeminiModelFromInput();
+      if (showFeedback) {
+        const statusEl = document.getElementById("parseStatus");
+        if (statusEl) {
+          statusEl.textContent = val
+            ? "API Key de Gemini guardada en este dispositivo."
+            : "API Key eliminada.";
+        }
+      }
+    }
+
+    function closeGeminiKeyModal() {
+      dismissKeyboard();
+      document.getElementById("geminiKeyModal").classList.add("hidden");
+    }
+
+    function saveModalGeminiKey() {
+      const inp = document.getElementById("modalGeminiKeyInput");
+      const val = (inp ? inp.value : "").trim();
+      if (!val) return;
+      localStorage.setItem(GEMINI_KEY_STORAGE, val);
+      loadSavedGeminiKeyInput();
+      closeGeminiKeyModal();
+      const fileInp = document.getElementById("photoChangesInput");
+      if (fileInp) {
+        fileInp.value = "";
+        fileInp.click();
+      }
+    }
+
+    function triggerPhotoChanges() {
+      const key = getStoredGeminiKey();
+      if (!key) {
+        const modal = document.getElementById("geminiKeyModal");
+        const inp = document.getElementById("modalGeminiKeyInput");
+        if (inp) inp.value = "";
+        if (modal) {
+          modal.classList.remove("hidden");
+          setTimeout(() => inp && inp.focus(), 40);
+        }
+        return;
+      }
+      const fileInp = document.getElementById("photoChangesInput");
+      if (fileInp) {
+        fileInp.value = "";
+        fileInp.click();
+      }
+    }
+
+    function fileToResizedBase64(file, maxDim = 1600) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error("No se pudo leer la imagen."));
+        reader.onload = () => {
+          const img = new Image();
+          img.onerror = () => reject(new Error("Formato de imagen no válido."));
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.88);
+            const base64 = dataUrl.split(",")[1];
+            resolve({ base64, mimeType: "image/jpeg" });
+          };
+          img.src = reader.result;
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function callGeminiVisionWithFallback(apiKey, prompt, base64, mimeType) {
+      const preferred = getStoredGeminiModel();
+      const candidates = [preferred, ...FALLBACK_GEMINI_MODELS.filter((m) => m !== preferred)];
+      let lastError = null;
+
+      for (const modelName of candidates) {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const resp = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [
+              {
+                parts: [
+                  { text: prompt },
+                  { inline_data: { mime_type: mimeType, data: base64 } },
+                ],
+              },
+            ],
+            generationConfig: {
+              temperature: 0.1,
+              responseMimeType: "application/json",
+            },
+          }),
+        });
+
+        if (resp.ok) {
+          if (modelName !== preferred) {
+            localStorage.setItem(GEMINI_MODEL_STORAGE, modelName);
+            const modInp = document.getElementById("geminiModelInput");
+            if (modInp) modInp.value = modelName;
+          }
+          return await resp.json();
+        }
+
+        const errText = await resp.text();
+        lastError = new Error(`Error API (${resp.status}) con ${modelName}: ${errText.slice(0, 160)}`);
+        if (resp.status !== 404) {
+          throw lastError;
+        }
+      }
+
+      throw lastError || new Error("No hay ningún modelo de Gemini disponible para esta clave.");
+    }
+
+    async function handlePhotoChangesUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+
+      const statusEl = document.getElementById("parseStatus");
+      const btn = document.getElementById("btnAddChangesPhoto");
+      const apiKey = getStoredGeminiKey();
+
+      if (!apiKey) {
+        triggerPhotoChanges();
+        return;
+      }
+
+      if (!navigator.onLine) {
+        if (statusEl) statusEl.textContent = "Sin conexión a internet: necesitas datos/WiFi para analizar la captura.";
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Analizando captura...";
+      }
+      if (statusEl) {
+        statusEl.textContent = "Leyendo cambios de la captura de pantalla y aplicando en el calendario...";
+      }
+
+      try {
+        const { base64, mimeType } = await fileToResizedBase64(file);
+        const currentMonthKey = getMonthKey(currentYear, currentMonthIndex);
+        const currentMonthData = ensureMonthMap(currentMonthKey);
+
+        const prompt = [
+          "Analiza esta captura de pantalla con cambios de programación/turnos de un piloto de aerolínea (base Madrid LEMD).",
+          `El mes actualmente visible en el calendario es ${currentMonthKey}.`,
+          "Estado actual del calendario del mes visible (JSON):",
+          JSON.stringify(currentMonthData),
+          "",
+          "Extrae TODOS los cambios mostrados en la imagen (altas, bajas/cancelaciones de vuelos, cambios de horario, días libres, vacaciones, reservas, imaginarias o estancias en destino).",
+          "Reglas para cada día afectado:",
+          "- Devuelve únicamente un JSON válido (sin markdown ni texto extra) con esta estructura exacta:",
+          '{"changes":[{"date":"YYYY-MM-DD","status":"home|transit|reserve|imaginaria|away","icao":"LEMD","tag":"texto corto <= 14 chars","headline":"titular claro en español","notes":"detalle con horas LT y hora Madrid"}]}',
+          "- status:",
+          '  * "home": día libre, DAY OFF o vacaciones en Madrid (tag: "Libre" o "Vacaciones").',
+          '  * "transit": día que sale de Madrid (LEMD) o llega/vuelve a Madrid (LEMD) (tag: ej. "Sale 21:10" o "Llega 11:30").',
+          '  * "reserve": día de reserva / SBY (tag: "Reservas").',
+          '  * "imaginaria": día de imaginaria (tag: "Imaginaria").',
+          '  * "away": día fuera de Madrid en destino/hotel (tag: nombre de ciudad como "Abu Dabi", "Roma", "Bogotá", "Chile", "México", "Reunión", "São Paulo").',
+          "- Si en la captura se cancela o borra un vuelo/actividad en un día sin poner otra actividad, márcalo como status 'home', tag 'Libre', headline 'En casa libre'.",
+          "- Incluye el código ICAO correcto en 'icao' (LEMD, OMAA, LIRF, SKBO, SBGR, SCEL, MMMX, FMEE, etc.)."
+        ].join("\n");
+
+        const data = await callGeminiVisionWithFallback(apiKey, prompt, base64, mimeType);
+        const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
+        const cleanedJson = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
+        const parsed = JSON.parse(cleanedJson);
+        const changes = Array.isArray(parsed?.changes) ? parsed.changes : [];
+
+        if (changes.length === 0) {
+          if (statusEl) statusEl.textContent = "No se detectaron cambios claros en la imagen.";
+          return;
+        }
+
+        const validStatuses = new Set(["home", "transit", "reserve", "imaginaria", "away"]);
+        const touchedMonths = new Set();
+        let appliedCount = 0;
+
+        for (const ch of changes) {
+          const dk = String(ch.date || "").trim();
+          if (!/^\d{4}-\d{2}-\d{2}$/.test(dk)) continue;
+          const mKey = dk.slice(0, 7);
+          const mMap = ensureMonthMap(mKey);
+          const status = validStatuses.has(ch.status) ? ch.status : "home";
+
+          mMap[dk] = {
+            status,
+            icao: String(ch.icao || (status === "home" ? "LEMD" : "")).toUpperCase() || "LEMD",
+            tag: String(ch.tag || "").trim() || (status === "home" ? "Libre" : "Cambio"),
+            headline: String(ch.headline || "").trim() || "Actualizado desde captura",
+            notes: String(ch.notes || "").trim(),
+          };
+          touchedMonths.add(mKey);
+          appliedCount++;
+        }
+
+        if (appliedCount === 0) {
+          if (statusEl) statusEl.textContent = "La captura se leyó pero ninguna fecha tenía formato válido.";
+          return;
+        }
+
+        const firstChangeDate = changes.find((c) => /^\d{4}-\d{2}-\d{2}$/.test(String(c.date || "")))?.date;
+        if (firstChangeDate) {
+          const [ny, nm] = firstChangeDate.split("-").map(Number);
+          currentYear = ny;
+          currentMonthIndex = nm - 1;
+          selectedDateKey = firstChangeDate;
+        }
+
+        persistLocalRoster();
+        renderAll();
+
+        if (dbRef) {
+          for (const mk of touchedMonths) {
+            await dbRef.child(mk).set(ensureMonthMap(mk));
+          }
+        }
+
+        if (statusEl) {
+          statusEl.textContent = `✅ ${appliedCount} día(s) actualizado(s) desde la foto${dbRef ? " y sincronizado con Firebase" : ""}.`;
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = "Error al aplicar cambios desde la foto: " + err.message;
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Añadir cambios";
+        }
+      }
+    }
+
+    // Parser dedicado a exportaciones de Jet Scheduler
+    function detectCityFromText(text) {
+      const normalized = String(text || "").replace(/\s+/g, " ");
+      const iataMatch = normalized.match(/\b(SKBO|SBGR|OMAA|LIRF|MMMX|SCEL|FMEE|KJFK|KMIA|MPTO|SEQM|SPJC|MDSD|MMUN|LEMD)\b/);
+      if (iataMatch && AIRPORT_NAMES[iataMatch[1]]) {
+        return AIRPORT_NAMES[iataMatch[1]];
+      }
+      if (/\bOMA\b/i.test(normalized)) return "Abu Dabi";
+      if (/BOGOTA/i.test(normalized)) return "Bogotá";
+      if (/SAO PAULO|GUARULHOS/i.test(normalized)) return "São Paulo";
+      if (/ABU DHABI|ABU DABI/i.test(normalized)) return "Abu Dabi";
+      if (/ROMA|ROME/i.test(normalized)) return "Roma";
+      if (/SANTIAGO|CHILE/i.test(normalized)) return "Chile";
+      if (/MEXICO/i.test(normalized)) return "México";
+      if (/REUNION/i.test(normalized)) return "Reunión";
+      return null;
+    }
+
+    function decodeRtfToPlainText(rtfRaw) {
+      let s = String(rtfRaw || "");
+      if (!/\{\\rtf/i.test(s)) {
+        return s.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+      }
+      s = s.replace(/\\par\b/gi, "\n").replace(/\\line\b/gi, "\n");
+      s = s.replace(/\\'([0-9a-fA-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+      s = s.replace(/\{\\(fonttbl|colortbl|stylesheet|info|pict|object)[\s\S]*?\}/gi, " ");
+      s = s.replace(/\\[a-zA-Z]+-?\d* ?/g, " ");
+      s = s.replace(/[{}]/g, " ");
+      return s.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
+    }
+
+    function extractStructuredPdfText(pdf) {
+      return (async () => {
+        const pagesText = [];
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const content = await page.getTextContent();
+          const items = (content.items || [])
+            .filter((it) => it && typeof it.str === "string" && it.str.trim() !== "")
+            .map((it) => {
+              const tr = it.transform || [1, 0, 0, 1, 0, 0];
+              return {
+                str: it.str.trim(),
+                x: Number(tr[4] || 0),
+                y: Number(tr[5] || 0),
+              };
+            });
+
+          items.sort((a, b) => {
+            const dy = b.y - a.y;
+            if (Math.abs(dy) > 4) return dy;
+            return a.x - b.x;
+          });
+
+          const lines = [];
+          for (const it of items) {
+            const last = lines[lines.length - 1];
+            if (!last || Math.abs(last.y - it.y) > 4) {
+              lines.push({ y: it.y, parts: [it.str] });
+            } else {
+              last.parts.push(it.str);
+            }
+          }
+          pagesText.push(lines.map((l) => l.parts.join(" ")).join(" \n "));
+        }
+        return pagesText.join(" \n ");
+      })();
+    }
+
+    function parseJetSchedulerRows(plainText, targetMonth, targetTwoDigitYear, daysInMonth) {
+      const rawLines = String(plainText || "")
+        .split(/\n+/)
+        .map((l) => l.replace(/^\s*\|+/, (m) => m.trim()).trim())
+        .filter((l) => l.length > 0 && !/^\d+\/\d+$/.test(l) && !/^\*\s*Timings in LT/i.test(l) && !/^Monthly total/i.test(l));
+
+      const rows = [];
+      let currentRow = "";
+      const hasDateRegex = /\b\d{2}\/\d{2}\/\d{2}\b/;
+
+      for (const line of rawLines) {
+        if (hasDateRegex.test(line)) {
+          if (currentRow) rows.push(currentRow);
+          currentRow = line;
+        } else if (currentRow) {
+          currentRow += " " + line;
+        }
+      }
+      if (currentRow) rows.push(currentRow);
+
+      const parsedEntries = [];
+      for (const r of rows) {
+        const dtMatches = [...r.matchAll(/(\d{2})\/(\d{2})\/(\d{2})(?:\s+(\d{2}:\d{2}))?/g)];
+        if (dtMatches.length === 0) continue;
+
+        const startDt = dtMatches.length >= 3 ? dtMatches[1] : dtMatches[0];
+        const checkinDt = dtMatches.length >= 3 ? dtMatches[0] : null;
+        const lastDt = dtMatches[dtMatches.length - 1];
+
+        const startDay = Number(startDt[1]);
+        const startMon = Number(startDt[2]);
+        const startYr = startDt[3];
+        const startTime = startDt[4] || "00:00";
+        const checkinTime = checkinDt && checkinDt[4] ? checkinDt[4] : "";
+
+        const endDay = Number(lastDt[1]);
+        const endMon = Number(lastDt[2]);
+        const endYr = lastDt[3];
+        const endTime = lastDt[4] || "23:59";
+
+        const cityMatches = [...r.matchAll(/\b(SKBO|SBGR|LEMD|OMAA|LIRF|MMMX|SCEL|FMEE|KJFK|KMIA|MPTO|SEQM|SPJC|MDSD|MMUN)\b/g)].map((m) => m[1]);
+        const origCode = cityMatches[0] || "";
+        const destCode = cityMatches[cityMatches.length - 1] || origCode;
+
+        parsedEntries.push({
+          raw: r,
+          startDay,
+          startMon,
+          startYr,
+          startTime,
+          checkinTime,
+          endDay,
+          endMon,
+          endYr,
+          endTime,
+          origCode,
+          destCode,
+        });
+      }
+
+      return parsedEntries.filter(
+        (e) =>
+          (e.startMon === targetMonth && e.startYr === targetTwoDigitYear) ||
+          (e.endMon === targetMonth && e.endYr === targetTwoDigitYear)
+      );
+    }
+
+    function formatExcelCellDate(val) {
+      if (val == null || val === "") return "";
+      if (typeof val === "number" && isFinite(val) && val > 20000 && val < 90000 && window.XLSX && XLSX.SSF) {
+        const dt = XLSX.SSF.parse_date_code(val);
+        if (dt && dt.y && dt.m && dt.d) {
+          const dd = String(dt.d).padStart(2, "0");
+          const mm = String(dt.m).padStart(2, "0");
+          const yy = String(dt.y).slice(-2);
+          const hh = String(dt.H || 0).padStart(2, "0");
+          const mi = String(dt.M || 0).padStart(2, "0");
+          return `${dd}/${mm}/${yy} ${hh}:${mi}`;
+        }
+      }
+      if (val instanceof Date && !isNaN(val.getTime())) {
+        const dd = String(val.getDate()).padStart(2, "0");
+        const mm = String(val.getMonth() + 1).padStart(2, "0");
+        const yy = String(val.getFullYear()).slice(-2);
+        const hh = String(val.getHours()).padStart(2, "0");
+        const mi = String(val.getMinutes()).padStart(2, "0");
+        return `${dd}/${mm}/${yy} ${hh}:${mi}`;
+      }
+      return String(val).trim();
+    }
+
+    function extractSpreadsheetText(arrayBuffer) {
+      if (!window.XLSX) throw new Error("Librería de hojas de cálculo (XLSX) no cargada.");
+      const wb = XLSX.read(arrayBuffer, { type: "array", cellDates: false });
+      const lines = [];
+      for (const sheetName of wb.SheetNames) {
+        const ws = wb.Sheets[sheetName];
+        const rows = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: "" });
+        for (const r of rows) {
+          const cells = r.map(formatExcelCellDate).filter((c) => c !== "");
+          if (cells.length > 0) {
+            lines.push(cells.join(" | "));
+          }
+        }
+      }
+      return lines.join("\n");
+    }
+
+    async function handlePdfUpload(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const statusEl = document.getElementById("parseStatus");
+      if (statusEl) statusEl.textContent = "Leyendo archivo de programación...";
+
+      try {
+        const isXlsOrXlsx = /\.(xls|xlsx)$/i.test(file.name) || /excel|spreadsheetml/i.test(file.type || "");
+        const isRtfOrTxt = /\.(rtf|txt)$/i.test(file.name) || /rtf|text\/plain/i.test(file.type || "");
+        let fullText = "";
+        let formatLabel = "";
+
+        if (isXlsOrXlsx) {
+          const buf = await file.arrayBuffer();
+          fullText = extractSpreadsheetText(buf);
+          formatLabel = "Jet Scheduler XLS/XLSX";
+        } else if (isRtfOrTxt) {
+          const rawText = await file.text();
+          fullText = decodeRtfToPlainText(rawText);
+          formatLabel = "Jet Scheduler RTF/TXT";
+        } else {
+          if (!window.pdfjsLib) throw new Error("pdf.js no cargado");
+          const buf = await file.arrayBuffer();
+          const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+          fullText = await extractStructuredPdfText(pdf);
+          formatLabel = `PDF (${pdf.numPages} págs.)`;
+        }
+
+        const cleanText = fullText.replace(/\s+/g, " ").trim();
+        const planMatch = cleanText.match(/Planning from\s+(\d{2})\/(\d{2})\/(\d{4})/);
+        const anyDateMatch = cleanText.match(/(\d{2})\/(\d{2})\/(\d{2})/);
+
+        if (!planMatch && !anyDateMatch) {
+          if (statusEl) {
+            statusEl.textContent = `Archivo leído (${formatLabel}), pero no se han encontrado fechas en la programación.`;
+          }
+          return;
+        }
+
+        let y = planMatch ? Number(planMatch[3]) : currentYear;
+        let mIdx = planMatch ? Number(planMatch[2]) - 1 : currentMonthIndex;
+        if (!planMatch && anyDateMatch) {
+          const twoDigitYear = Number(anyDateMatch[3]);
+          y = twoDigitYear >= 70 ? 1900 + twoDigitYear : 2000 + twoDigitYear;
+          mIdx = Math.max(0, Math.min(11, Number(anyDateMatch[2]) - 1));
+        }
+
+        const mKey = getMonthKey(y, mIdx);
+        const targetMonth = mIdx + 1;
+        const targetTwoDigitYear = String(y).slice(-2);
+        const daysInMonth = new Date(y, mIdx + 1, 0).getDate();
+
+        const newMonth = {};
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dk = `${mKey}-${String(d).padStart(2, "0")}`;
+          newMonth[dk] = {
+            status: "home",
+            tag: "Libre",
+            headline: "En casa libre",
+            notes: "Sin actividad programada.",
+          };
+        }
+
+        const dayPriority = {};
+        function setDayIfHigherPriority(dayNum, prio, entryObj) {
+          if (dayNum < 1 || dayNum > daysInMonth) return;
+          const prevPrio = dayPriority[dayNum] || 0;
+          if (prio >= prevPrio) {
+            dayPriority[dayNum] = prio;
+            const dk = `${mKey}-${String(dayNum).padStart(2, "0")}`;
+            newMonth[dk] = entryObj;
+          }
+        }
+
+        const entries = parseJetSchedulerRows(fullText, targetMonth, targetTwoDigitYear, daysInMonth);
+
+        for (const e of entries) {
+          const r = e.raw;
+          const isVacation = /VACACIONES/i.test(r);
+          const isDayOff = /DAY\s*OFF/i.test(r);
+          const isHotel = /\bHOTEL\b/i.test(r);
+          const isImaginaria = /\bIMAGINARIA\b/i.test(r);
+          const isReserve = /\b(RESERVA|SBY|STANDBY)\b/i.test(r);
+
+          const startInMonth = e.startMon === targetMonth && e.startYr === targetTwoDigitYear;
+          const endInMonth = e.endMon === targetMonth && e.endYr === targetTwoDigitYear;
+          const sDay = startInMonth ? e.startDay : 1;
+          const eDay = endInMonth ? e.endDay : daysInMonth;
+
+          if (isVacation) {
+            for (let d = sDay; d <= eDay; d++) {
+              setDayIfHigherPriority(d, 10, {
+                status: "home",
+                tag: "Vacaciones",
+                headline: "En casa · Vacaciones",
+                notes: "Periodo de vacaciones en Madrid.",
+              });
+            }
+            continue;
+          }
+
+          if (isDayOff) {
+            for (let d = sDay; d <= eDay; d++) {
+              setDayIfHigherPriority(d, 10, {
+                status: "home",
+                tag: "Libre",
+                headline: "En casa libre",
+                notes: "Día libre en Madrid.",
+              });
+            }
+            continue;
+          }
+
+          if (isImaginaria) {
+            for (let d = sDay; d <= eDay; d++) {
+              setDayIfHigherPriority(d, 20, {
+                status: "imaginaria",
+                tag: "Imaginaria",
+                headline: "Imaginaria",
+                notes: "Día de imaginaria asignado.",
+              });
+            }
+            continue;
+          }
+
+          if (isReserve) {
+            for (let d = sDay; d <= eDay; d++) {
+              setDayIfHigherPriority(d, 20, {
+                status: "reserve",
+                tag: "Reservas",
+                headline: "Reservas",
+                notes: "Día de reserva asignado.",
+              });
+            }
+            continue;
+          }
+
+          if (isHotel) {
+            const hotelCity = AIRPORT_NAMES[e.origCode] || detectCityFromText(r) || "Fuera";
+            const hInfo = extractHotelDetails(r, hotelCity);
+            const stayKey = `${hotelCity}|${hInfo.name}`;
+            const prevDayItem = sDay > 1 ? newMonth[`${mKey}-${String(sDay - 1).padStart(2, "0")}`] : null;
+            const isContinuationOfSameStay =
+              prevDayItem &&
+              prevDayItem.status === "away" &&
+              prevDayItem._hotelStayKey === stayKey;
+
+            for (let d = sDay; d <= eDay; d++) {
+              const isFirstDayOfStay = d === sDay && !isContinuationOfSameStay;
+              setDayIfHigherPriority(d, 30, {
+                status: "away",
+                icao: e.origCode || CITY_TO_ICAO[hotelCity.toLowerCase()] || "LEMD",
+                tag: hotelCity,
+                headline: isFirstDayOfStay
+                  ? `${hInfo.name} · ${hotelCity}`
+                  : `Fuera en ${hotelCity} · ${hInfo.name}`,
+                notes: isFirstDayOfStay
+                  ? hInfo.fullSummary
+                  : `Estancia en ${hInfo.name} (${hInfo.shortSummary}).`,
+                _hotelStayKey: stayKey,
+              });
+            }
+            continue;
+          }
+
+          const origCity = AIRPORT_NAMES[e.origCode] || detectCityFromText(e.origCode) || e.origCode;
+          const destCity = AIRPORT_NAMES[e.destCode] || detectCityFromText(e.destCode) || e.destCode;
+          const origIcao = AIRPORT_ICAO[e.origCode] || e.origCode || "---";
+          const destIcao = AIRPORT_ICAO[e.destCode] || e.destCode || "---";
+          const flightMatch = r.match(/\b([A-Z]{2,3}\d{2,4})\b/);
+          const flightCode = flightMatch ? flightMatch[1] : "";
+          const flightLabel = formatFlightDisplayName(flightCode);
+
+          const origTz = AIRPORT_TZ[e.origCode] || "Europe/Madrid";
+          const destTz = AIRPORT_TZ[e.destCode] || "Europe/Madrid";
+          const startDateKey = `${mKey}-${String(e.startDay).padStart(2, "0")}`;
+          const endDateKey = `${mKey}-${String(e.endDay).padStart(2, "0")}`;
+          const startMad = convertLocalToMadridTime(startDateKey, e.startTime, origTz);
+          const endMad = convertLocalToMadridTime(endDateKey, e.endTime, destTz);
+          const startMadNote = origTz === "Europe/Madrid" ? `${e.startTime} MAD` : `${e.startTime} LT (${startMad} MAD)`;
+          const endMadNote = destTz === "Europe/Madrid" ? `${e.endTime} MAD` : `${e.endTime} LT (${endMad} MAD)`;
+
+          if (startInMonth) {
+            if (e.origCode === "LEMD") {
+              setDayIfHigherPriority(e.startDay, 60, {
+                status: "transit",
+                icao: e.destCode || "LEMD",
+                tag: `Sale ${e.startTime}`,
+                madTimeHint: startMad,
+                headline: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${origIcao} → ${destIcao} · Llega ${endMadNote}`,
+                notes: `${origCity} (${origIcao}) a ${destCity} (${destIcao}) · Sale ${startMadNote} · Llega ${endMadNote}${e.checkinTime ? ` · Firma ${e.checkinTime} MAD` : ""}.`,
+              });
+            } else {
+              const cellTag = destCity && destCity !== origCity ? `${origCity} → ${destCity}` : origCity;
+              setDayIfHigherPriority(e.startDay, 40, {
+                status: "away",
+                icao: e.origCode || e.destCode || "LEMD",
+                tag: cellTag,
+                madTimeHint: startMad,
+                headline: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${origIcao} → ${destIcao} · Sale ${startMadNote}`,
+                notes: `${origCity} (${origIcao}) a ${destCity} (${destIcao}) · Sale ${startMadNote} · Llega ${endMadNote}${e.checkinTime ? ` · Firma ${e.checkinTime} LT` : ""}.`,
+              });
+            }
+          }
+
+          if (endInMonth) {
+            if (e.destCode === "LEMD") {
+              setDayIfHigherPriority(e.endDay, 65, {
+                status: "transit",
+                icao: "LEMD",
+                tag: `Llega ${e.endTime}`,
+                madTimeHint: endMad,
+                headline: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${origIcao} → ${destIcao} · Llega ${endMadNote}`,
+                notes: `Llegada a ${destCity} (${destIcao}) a las ${endMadNote} desde ${origCity} (${origIcao}) · Sale ${startMadNote}.`,
+              });
+            } else if (e.endDay !== e.startDay || !startInMonth) {
+              setDayIfHigherPriority(e.endDay, 35, {
+                status: "away",
+                icao: e.destCode || "LEMD",
+                tag: destCity,
+                madTimeHint: endMad,
+                headline: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${origIcao} → ${destIcao} · Llega ${endMadNote}`,
+                notes: `Llegada a ${destCity} (${destIcao}) a las ${endMadNote} desde ${origCity} (${origIcao}) · Sale ${startMadNote}.`,
+              });
+            }
+          }
+        }
+
+        const counts = { home: 0, transit: 0, reserve: 0, imaginaria: 0, away: 0 };
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dk = `${mKey}-${String(d).padStart(2, "0")}`;
+          counts[newMonth[dk].status] = (counts[newMonth[dk].status] || 0) + 1;
+        }
+
+        rosterData[mKey] = newMonth;
+        currentYear = y;
+        currentMonthIndex = mIdx;
+        selectedDateKey = `${mKey}-01`;
+        persistLocalRoster();
+        renderAll();
+
+        if (statusEl) {
+          statusEl.textContent =
+            `${entries.length > 0 ? "Importado" : "Aviso: 0 filas detectadas en"} ${mKey} (${formatLabel}, ${entries.length} filas): ` +
+            `${counts.home} libre · ${counts.transit} sal/lleg · ${counts.reserve} res · ${counts.imaginaria} imag · ${counts.away} fuera.`;
+        }
+      } catch (err) {
+        if (statusEl) statusEl.textContent = "Error leyendo el archivo: " + err.message;
+      }
+    }
+
+    function extractHotelDetails(rawText, hotelCity) {
+      const text = String(rawText || "").replace(/\r\n/g, "\n");
+      const pick = (label) => {
+        const re = new RegExp("(?:^|[|\\n\"\\s])" + label + ":\\s*([^\\n|]+)", "i");
+        const m = text.match(re);
+        return m ? m[1].replace(/"/g, "").trim() : "";
+      };
+
+      const name = pick("NAME") || `Hotel en ${hotelCity}`;
+      const address = pick("ADDRESS");
+      const phone = pick("PHONE");
+      const breakfast = pick("BREAKFAST");
+      const laundry = pick("LAUNDRY SERVICE");
+      const laundryPcs = pick("LAUNDRY SERVICE NBR OF PCS");
+      const transfer = pick("TRANSFER SERVICE");
+      const transferDetails = pick("TRANSFERS DETAILS");
+
+      let remarks = "";
+      const remMatch = text.match(/REMARKS:\s*([\s\S]*?)$/i);
+      if (remMatch) {
+        remarks = remMatch[1]
+          .replace(/^"+|"+$/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      const compactParts = [name];
+      if (phone) compactParts.push(`Tel: ${phone}`);
+      if (address) compactParts.push(`Dir: ${address}`);
+      if (breakfast) compactParts.push(`Desayuno: ${breakfast}`);
+
+      const laundryText = laundry
+        ? `Lavanderia: ${laundry}${laundryPcs && laundryPcs !== "0" ? ` (${laundryPcs} pzs/dia)` : ""}`
+        : "";
+      if (laundryText) compactParts.push(laundryText);
+
+      const transferText = [transfer, transferDetails].filter(Boolean).join(" · ");
+      if (transferText) compactParts.push(`Transfer: ${transferText}`);
+
+      if (remarks) {
+        const shortRemarks = remarks.length > 260 ? remarks.slice(0, 257).trim() + "..." : remarks;
+        compactParts.push(`Notas: ${shortRemarks}`);
+      }
+
+      return {
+        name,
+        fullSummary: compactParts.join(" | "),
+        shortSummary: `${name}${transfer ? ` · Transfer: ${transfer}` : ""}${laundry ? ` · Lavanderia: ${laundry}` : ""}`,
+      };
+    }
+
+    // === MODO OFFLINE EN ARCHIVO UNICO ===
+    const OFFLINE_META_KEY = "turnos_familia_offline_meta_v1";
+
+    function markOfflineReady() {
+      try {
+        const meta = {
+          savedAt: new Date().toISOString(),
+          monthsCount: Object.keys(rosterData || {}).length,
+        };
+        localStorage.setItem(OFFLINE_META_KEY, JSON.stringify(meta));
+        updateOfflineBadge();
+      } catch (_) {}
+    }
+
+    function updateOfflineBadge() {
+      const badge = document.getElementById("offlineStatusBadge");
+      if (!badge) return;
+      const online = navigator.onLine;
+      let savedText = "Guardado en movil";
+      try {
+        const meta = JSON.parse(localStorage.getItem(OFFLINE_META_KEY) || "null");
+        if (meta && meta.savedAt) {
+          const dt = new Date(meta.savedAt);
+          if (!isNaN(dt.getTime())) {
+            const hh = String(dt.getHours()).padStart(2, "0");
+            const mm = String(dt.getMinutes()).padStart(2, "0");
+            savedText = `Offline listo (${hh}:${mm})`;
+          }
+        }
+      } catch (_) {}
+      badge.textContent = online ? `📶 ${savedText}` : `✈️ Sin datos · ${savedText}`;
+      badge.className = online
+        ? "shrink-0 px-2 py-1 rounded-lg text-[10px] font-medium border border-emerald-200 bg-emerald-50 text-emerald-800"
+        : "shrink-0 px-2 py-1 rounded-lg text-[10px] font-semibold border border-amber-300 bg-amber-50 text-amber-900";
+    }
+
+    function registerEmbeddedServiceWorker() {
+      if (!("serviceWorker" in navigator)) return;
+      if (location.protocol !== "https:" && location.protocol !== "http:") return;
+      try {
+        const swCode = [
+          'const CACHE_NAME = "turnos-familia-offline-v37";',
+          'const ASSETS = [',
+          '  self.location.href,',
+          '  "https://cdn.tailwindcss.com",',
+          '  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",',
+          '  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",',
+          '  "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",',
+          '  "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",',
+          '  "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"',
+          '];',
+          'self.addEventListener("install", (event) => {',
+          '  event.waitUntil(',
+          '    caches.open(CACHE_NAME).then((cache) =>',
+          '      Promise.allSettled(ASSETS.map((url) => cache.add(url)))',
+          '    ).then(() => self.skipWaiting())',
+          '  );',
+          '});',
+          'self.addEventListener("activate", (event) => {',
+          '  event.waitUntil(',
+          '    caches.keys().then((keys) =>',
+          '      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))',
+          '    ).then(() => self.clients.claim())',
+          '  );',
+          '});',
+          'self.addEventListener("fetch", (event) => {',
+          '  if (event.request.method !== "GET") return;',
+          '  event.respondWith(',
+          '    caches.match(event.request).then((cached) => {',
+          '      if (cached) return cached;',
+          '      return fetch(event.request).then((resp) => {',
+          '        if (resp && resp.status === 200 && resp.type !== "opaque") {',
+          '          const clone = resp.clone();',
+          '          caches.open(CACHE_NAME).then((c) => c.put(event.request, clone));',
+          '        }',
+          '        return resp;',
+          '      }).catch(() => cached || new Response("Sin conexion", { status: 503 }));',
+          '    })',
+          '  );',
+          '});'
+        ].join("\n");
+        const blob = new Blob([swCode], { type: "application/javascript" });
+        const swUrl = URL.createObjectURL(blob);
+        navigator.serviceWorker.register(swUrl).catch(() => {});
+      } catch (_) {}
+    }
+
+    window.addEventListener("online", updateOfflineBadge);
+    window.addEventListener("offline", updateOfflineBadge);
+
+    const AIRPORT_TZ = {
+      LEMD: "Europe/Madrid",
+      SKBO: "America/Bogota",
+      SBGR: "America/Sao_Paulo",
+      OMAA: "Asia/Dubai",
+      LIRF: "Europe/Rome",
+      MMMX: "America/Mexico_City",
+      SCEL: "America/Santiago",
+      FMEE: "Indian/Reunion",
+      KJFK: "America/New_York",
+      KMIA: "America/New_York",
+      MPTO: "America/Panama",
+      SEQM: "America/Guayaquil",
+      SPJC: "America/Lima",
+      MDSD: "America/Santo_Domingo",
+      MMUN: "America/Cancun",
+    };
+
+    const CITY_TO_ICAO = {
+      "madrid": "LEMD",
+      "bogota": "SKBO",
+      "bogotá": "SKBO",
+      "sao paulo": "SBGR",
+      "são paulo": "SBGR",
+      "abu dabi": "OMAA",
+      "abu dhabi": "OMAA",
+      "roma": "LIRF",
+      "rome": "LIRF",
+      "mexico": "MMMX",
+      "méxico": "MMMX",
+      "chile": "SCEL",
+      "santiago": "SCEL",
+      "reunion": "FMEE",
+      "reunión": "FMEE",
+      "nueva york": "KJFK",
+      "miami": "KMIA",
+      "panama": "MPTO",
+      "panamá": "MPTO",
+      "quito": "SEQM",
+      "lima": "SPJC",
+      "santo domingo": "MDSD",
+      "cancun": "MMUN",
+      "cancún": "MMUN",
+    };
+
+    function getTimezoneOffsetMinutes(timeZone, dateObj) {
+      const dtf = new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: false,
+      });
+      const parts = {};
+      for (const p of dtf.formatToParts(dateObj)) {
+        if (p.type !== "literal") parts[p.type] = Number(p.value);
+      }
+      const hour = parts.hour === 24 ? 0 : parts.hour;
+      const asUtc = Date.UTC(parts.year, parts.month - 1, parts.day, hour, parts.minute, parts.second || 0);
+      return Math.round((asUtc - dateObj.getTime()) / 60000);
+    }
+
+    function formatTimeInZone(timeZone, dateObj = new Date()) {
+      return new Intl.DateTimeFormat("es-ES", {
+        timeZone,
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }).format(dateObj);
+    }
+
+    function formatDiffFromMadrid(destTz, dateObj = new Date()) {
+      if (!destTz || destTz === "Europe/Madrid") return "Misma hora";
+      const madMin = getTimezoneOffsetMinutes("Europe/Madrid", dateObj);
+      const dstMin = getTimezoneOffsetMinutes(destTz, dateObj);
+      const diffHours = (dstMin - madMin) / 60;
+      if (diffHours === 0) return "Misma hora";
+      const sign = diffHours > 0 ? "+" : "";
+      const formatted = Number.isInteger(diffHours) ? `${sign}${diffHours}h` : `${sign}${diffHours.toFixed(1)}h`;
+      return `${formatted} vs MAD`;
+    }
+
+    function convertLocalToMadridTime(dateKey, hhmm, sourceTz) {
+      if (!sourceTz || sourceTz === "Europe/Madrid") return hhmm;
+      const m = String(hhmm || "").match(/^(\d{1,2}):(\d{2})$/);
+      const dMatch = String(dateKey || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m || !dMatch) return hhmm;
+      const y = Number(dMatch[1]), mo = Number(dMatch[2]), d = Number(dMatch[3]);
+      const h = Number(m[1]), mi = Number(m[2]);
+      const roughUtc = new Date(Date.UTC(y, mo - 1, d, h, mi, 0));
+      const srcOffset = getTimezoneOffsetMinutes(sourceTz, roughUtc);
+      const actualUtc = new Date(Date.UTC(y, mo - 1, d, h, mi, 0) - srcOffset * 60000);
+      return formatTimeInZone("Europe/Madrid", actualUtc);
+    }
+
+    function resolveIcaoFromItem(item) {
+      if (!item) return "LEMD";
+      if (item.icao && AIRPORT_TZ[item.icao]) return item.icao;
+      if (item.status === "home") return "LEMD";
+      const hay = `${item.tag || ""} ${item.headline || ""} ${item.notes || ""}`.toLowerCase();
+      for (const [city, code] of Object.entries(CITY_TO_ICAO)) {
+        if (hay.includes(city)) return code;
+      }
+      return "LEMD";
+    }
+
+    function getReferenceDateForDay(dateKey) {
+      const m = String(dateKey || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return new Date();
+      return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0));
+    }
+
+    const TZ_CITY_LABELS = {
+      "Europe/Madrid": "Madrid",
+      "America/Bogota": "Bogotá",
+      "America/Santiago": "Santiago de Chile",
+      "America/Sao_Paulo": "São Paulo",
+      "Asia/Dubai": "Abu Dabi",
+      "Europe/Rome": "Roma",
+      "America/Mexico_City": "México",
+      "Indian/Reunion": "Reunión",
+      "America/New_York": "Nueva York",
+      "America/Panama": "Panamá",
+      "America/Guayaquil": "Quito",
+      "America/Lima": "Lima",
+      "America/Santo_Domingo": "Santo Domingo",
+      "America/Cancun": "Cancún",
+    };
+
+    function getDetectedCityName() {
+      try {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+        if (TZ_CITY_LABELS[tz]) return TZ_CITY_LABELS[tz];
+        if (tz.includes("/")) {
+          const rawCity = tz.split("/").pop().replace(/_/g, " ");
+          if (/santiago/i.test(rawCity)) return "Santiago de Chile";
+          if (/bogota/i.test(rawCity)) return "Bogotá";
+          return rawCity;
+        }
+      } catch (_) {}
+      return "Local";
+    }
+
+    function updateMadridClocks() {
+      const now = new Date();
+      const madNow = formatTimeInZone("Europe/Madrid", now);
+      const localNow = new Intl.DateTimeFormat("es-ES", {
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }).format(now);
+      const currentPlace = getDetectedCityName();
+      const headerClock = document.getElementById("headerLocalClock");
+      if (headerClock) {
+        headerClock.textContent = `🕐 ${currentPlace} ${localNow}`;
+      }
+
+      const monthKey = getMonthKey(currentYear, currentMonthIndex);
+      const monthMap = ensureMonthMap(monthKey);
+      const item = monthMap[selectedDateKey];
+      const bar = document.getElementById("detailMadridBar");
+      if (!bar || !item) return;
+
+      const icao = resolveIcaoFromItem(item);
+      const destTz = AIRPORT_TZ[icao] || "Europe/Madrid";
+      const cityLabel = AIRPORT_NAMES[icao] || (icao === "LEMD" ? "Madrid" : item.tag || "Destino");
+      const refDate = getReferenceDateForDay(selectedDateKey);
+      const diffLabel = formatDiffFromMadrid(destTz, refDate);
+
+      if (destTz === "Europe/Madrid") {
+        bar.textContent = `🕐 Hora en Madrid ahora: ${madNow} (misma zona horaria)`;
+      } else {
+        const destNow = formatTimeInZone(destTz, now);
+        bar.textContent = `🕐 En Madrid ahora: ${madNow} · En ${cityLabel}: ${destNow} (${diffLabel})`;
+      }
+    }
+
+    function getSavedFirebaseConfig() {
+      try {
+        return JSON.parse(localStorage.getItem(FB_CFG_KEY) || "{}") || {};
+      } catch (_) {
+        return {};
+      }
+    }
+
+    function loadSavedFirebaseInputs() {
+      const saved = getSavedFirebaseConfig();
+      const urlInp = document.getElementById("fbUrlInput");
+      const pathInp = document.getElementById("fbPathInput");
+      if (urlInp) urlInp.value = saved.databaseURL || DEFAULT_FIREBASE_URL;
+      if (pathInp) pathInp.value = saved.path || DEFAULT_FIREBASE_PATH;
+    }
+
+    function initFirebaseFromConfig() {
+      const saved = getSavedFirebaseConfig();
+      const url = (saved.databaseURL || DEFAULT_FIREBASE_URL).trim();
+      const path = (saved.path || DEFAULT_FIREBASE_PATH).trim() || "turnosFamilia";
+      if (!url || !window.firebase) return;
+
+      try {
+        if (!firebase.apps.length) {
+          firebase.initializeApp({ databaseURL: url });
+        }
+        dbRef = firebase.database().ref(path);
+        document.getElementById("syncBadge").textContent = "🔥 Conectado a Firebase";
+
+        dbRef.on("value", (snap) => {
+          const val = snap.val();
+          if (val && typeof val === "object") {
+            rosterData = { ...rosterData, ...val };
+            persistLocalRoster();
+            renderAll();
+          }
+        });
+      } catch (_) {
+        document.getElementById("syncBadge").textContent = "Error Firebase";
+      }
+    }
+
+    async function pullFromFirebaseNow() {
+      const fbStatus = document.getElementById("fbStatus");
+      if (!dbRef) initFirebaseFromConfig();
+      if (!dbRef) {
+        if (fbStatus) fbStatus.textContent = "Primero pon y guarda tu Database URL.";
+        return;
+      }
+      try {
+        const snap = await dbRef.get();
+        const val = snap.val();
+        if (val && typeof val === "object") {
+          rosterData = { ...rosterData, ...val };
+          persistLocalRoster();
+          renderAll();
+          if (fbStatus) fbStatus.textContent = "Datos actualizados desde Firebase.";
+        } else if (fbStatus) {
+          fbStatus.textContent = "Firebase está conectado pero aún no hay datos guardados en esa ruta.";
+        }
+      } catch (err) {
+        if (fbStatus) fbStatus.textContent = "Error al leer Firebase: " + err.message;
+      }
+    }
+
+    function saveFirebaseConfigAndSync() {
+      const urlInp = document.getElementById("fbUrlInput");
+      const pathInp = document.getElementById("fbPathInput");
+      const fbStatus = document.getElementById("fbStatus");
+      const saved = getSavedFirebaseConfig();
+
+      const databaseURL = (urlInp ? urlInp.value : saved.databaseURL || DEFAULT_FIREBASE_URL).trim();
+      const path = (pathInp ? pathInp.value : saved.path || DEFAULT_FIREBASE_PATH).trim() || "turnosFamilia";
+      localStorage.setItem(FB_CFG_KEY, JSON.stringify({ databaseURL, path }));
+
+      if (!databaseURL) {
+        if (fbStatus) fbStatus.textContent = "Pon la URL de tu Realtime Database.";
+        return false;
+      }
+      initFirebaseFromConfig();
+      return syncCurrentMonthToFirebase();
+    }
+
+    async function syncCurrentMonthToFirebase() {
+      const fbStatus = document.getElementById("fbStatus");
+      const saved = getSavedFirebaseConfig();
+      if (!dbRef && (saved.databaseURL || DEFAULT_FIREBASE_URL)) {
+        initFirebaseFromConfig();
+      }
+      if (!dbRef) {
+        if (fbStatus) fbStatus.textContent = "Primero guarda una Database URL válida.";
+        return false;
+      }
+      const mKey = getMonthKey(currentYear, currentMonthIndex);
+      try {
+        await dbRef.child(mKey).set(ensureMonthMap(mKey));
+        if (fbStatus) fbStatus.textContent = `Mes ${mKey} sincronizado en Firebase.`;
+        return true;
+      } catch (err) {
+        if (fbStatus) fbStatus.textContent = "No se pudo subir a Firebase: " + err.message;
+        return false;
+      }
+    }
+
+    async function saveAndSyncCurrentMonth() {
+      const statusEl = document.getElementById("parseStatus");
+      const btn = document.getElementById("btnUploadMonth");
+      const mKey = getMonthKey(currentYear, currentMonthIndex);
+      persistLocalRoster();
+
+      const saved = getSavedFirebaseConfig();
+      const urlInp = document.getElementById("fbUrlInput");
+      const pathInp = document.getElementById("fbPathInput");
+      const inputUrl = urlInp ? urlInp.value.trim() : "";
+      const inputPath = pathInp ? pathInp.value.trim() : "";
+
+      if (inputUrl) {
+        localStorage.setItem(
+          FB_CFG_KEY,
+          JSON.stringify({ databaseURL: inputUrl, path: inputPath || saved.path || DEFAULT_FIREBASE_PATH })
+        );
+        initFirebaseFromConfig();
+      } else if (!dbRef && (saved.databaseURL || DEFAULT_FIREBASE_URL)) {
+        initFirebaseFromConfig();
+      }
+
+      if (!dbRef) {
+        if (statusEl) {
+          statusEl.textContent = `Mes ${mKey} guardado en el dispositivo. Configura la Database URL en el apartado 2 para subirlo a Firebase.`;
+        }
+        return;
+      }
+
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = "Subiendo...";
+      }
+      try {
+        await dbRef.child(mKey).set(ensureMonthMap(mKey));
+        if (statusEl) {
+          statusEl.textContent = `✅ Mes ${mKey} subido y sincronizado con Firebase.`;
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = `Error al subir el mes ${mKey}: ${err.message}`;
+        }
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = "Subir mes";
+        }
+      }
+    }
+
+    markOfflineReady();
+    registerEmbeddedServiceWorker();
+    loadSavedFirebaseInputs();
+    loadSavedGeminiKeyInput();
+    initFirebaseFromConfig();
+    syncWorkspaceLayout();
+    renderAll();
+    updateMadridClocks();
+    setInterval(updateMadridClocks, 30000);
+  </script>
+</body>
+</html>
