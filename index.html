@@ -1181,8 +1181,7 @@
           '  * "away": día fuera de Madrid en destino/hotel (tag: nombre de ciudad como "Abu Dabi", "Roma", "Bogotá", "Chile", "México", "Reunión", "São Paulo").',
           "- Si en la captura se cancela o borra un vuelo/actividad en un día sin poner otra actividad, márcalo como status 'home', tag 'Libre', headline 'En casa libre'.",
           "- Incluye el código ICAO correcto en 'icao' (LEMD, OMAA, LIRF, SKBO, SBGR, SCEL, MMMX, FMEE, etc.)."
-        ].join("
-");
+        ].join("\n");
 
         const data = await callGeminiVisionWithFallback(apiKey, prompt, base64, mimeType);
         const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text || "";
@@ -1257,11 +1256,11 @@
     // Parser dedicado a exportaciones de Jet Scheduler
     function detectCityFromText(text) {
       const normalized = String(text || "").replace(/\s+/g, " ");
-      const iataMatch = normalized.match(/ (SKBO|SBGR|OMAA|LIRF|MMMX|SCEL|FMEE|KJFK|KMIA|MPTO|SEQM|SPJC|MDSD|MMUN|LEMD) /);
+      const iataMatch = normalized.match(/\b(SKBO|SBGR|OMAA|LIRF|MMMX|SCEL|FMEE|KJFK|KMIA|MPTO|SEQM|SPJC|MDSD|MMUN|LEMD)\b/);
       if (iataMatch && AIRPORT_NAMES[iataMatch[1]]) {
         return AIRPORT_NAMES[iataMatch[1]];
       }
-      if (/ OMA /i.test(normalized)) return "Abu Dabi";
+      if (/\bOMA\b/i.test(normalized)) return "Abu Dabi";
       if (/BOGOTA/i.test(normalized)) return "Bogotá";
       if (/SAO PAULO|GUARULHOS/i.test(normalized)) return "São Paulo";
       if (/ABU DHABI|ABU DABI/i.test(normalized)) return "Abu Dabi";
@@ -1274,25 +1273,15 @@
 
     function decodeRtfToPlainText(rtfRaw) {
       let s = String(rtfRaw || "");
-      if (!/\{\rtf/i.test(s)) {
-        return s.replace(/
-/g, "
-").replace(/
-/g, "
-");
+      if (!/\{\\rtf/i.test(s)) {
+        return s.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
       }
-      s = s.replace(/\par /gi, "
-").replace(/\line /gi, "
-");
-      s = s.replace(/\'([0-9a-fA-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
-      s = s.replace(/\{\(fonttbl|colortbl|stylesheet|info|pict|object)[\s\S]*?\}/gi, " ");
-      s = s.replace(/\[a-zA-Z]+-?\d* ?/g, " ");
+      s = s.replace(/\\par\b/gi, "\n").replace(/\\line\b/gi, "\n");
+      s = s.replace(/\\'([0-9a-fA-F]{2})/g, (_, hex) => String.fromCharCode(parseInt(hex, 16)));
+      s = s.replace(/\{\\(fonttbl|colortbl|stylesheet|info|pict|object)[\s\S]*?\}/gi, " ");
+      s = s.replace(/\\[a-zA-Z]+-?\d* ?/g, " ");
       s = s.replace(/[{}]/g, " ");
-      return s.replace(/
-/g, "
-").replace(/
-/g, "
-");
+      return s.replace(/\r\n/g, "\n").replace(/\r/g, "\n");
     }
 
     function extractStructuredPdfText(pdf) {
@@ -1327,24 +1316,21 @@
               last.parts.push(it.str);
             }
           }
-          pagesText.push(lines.map((l) => l.parts.join(" ")).join(" 
- "));
+          pagesText.push(lines.map((l) => l.parts.join(" ")).join(" \n "));
         }
-        return pagesText.join(" 
- ");
+        return pagesText.join(" \n ");
       })();
     }
 
     function parseJetSchedulerRows(plainText, targetMonth, targetTwoDigitYear, daysInMonth) {
       const rawLines = String(plainText || "")
-        .split(/
-+/)
+        .split(/\n+/)
         .map((l) => l.replace(/^\s*\|+/, (m) => m.trim()).trim())
         .filter((l) => l.length > 0 && !/^\d+\/\d+$/.test(l) && !/^\*\s*Timings in LT/i.test(l) && !/^Monthly total/i.test(l));
 
       const rows = [];
       let currentRow = "";
-      const hasDateRegex = / \d{2}\/\d{2}\/\d{2} /;
+      const hasDateRegex = /\b\d{2}\/\d{2}\/\d{2}\b/;
 
       for (const line of rawLines) {
         if (hasDateRegex.test(line)) {
@@ -1376,7 +1362,7 @@
         const endYr = lastDt[3];
         const endTime = lastDt[4] || "23:59";
 
-        const cityMatches = [...r.matchAll(/ (SKBO|SBGR|LEMD|OMAA|LIRF|MMMX|SCEL|FMEE|KJFK|KMIA|MPTO|SEQM|SPJC|MDSD|MMUN) /g)].map((m) => m[1]);
+        const cityMatches = [...r.matchAll(/\b(SKBO|SBGR|LEMD|OMAA|LIRF|MMMX|SCEL|FMEE|KJFK|KMIA|MPTO|SEQM|SPJC|MDSD|MMUN)\b/g)].map((m) => m[1]);
         const origCode = cityMatches[0] || "";
         const destCode = cityMatches[cityMatches.length - 1] || origCode;
 
@@ -1441,8 +1427,7 @@
           }
         }
       }
-      return lines.join("
-");
+      return lines.join("\n");
     }
 
     async function handlePdfUpload(event) {
@@ -1525,9 +1510,9 @@
           const r = e.raw;
           const isVacation = /VACACIONES/i.test(r);
           const isDayOff = /DAY\s*OFF/i.test(r);
-          const isHotel = / HOTEL /i.test(r);
-          const isImaginaria = / IMAGINARIA /i.test(r);
-          const isReserve = / (RESERVA|SBY|STANDBY) /i.test(r);
+          const isHotel = /\bHOTEL\b/i.test(r);
+          const isImaginaria = /\bIMAGINARIA\b/i.test(r);
+          const isReserve = /\b(RESERVA|SBY|STANDBY)\b/i.test(r);
 
           const startInMonth = e.startMon === targetMonth && e.startYr === targetTwoDigitYear;
           const endInMonth = e.endMon === targetMonth && e.endYr === targetTwoDigitYear;
@@ -1614,7 +1599,7 @@
           const destCity = AIRPORT_NAMES[e.destCode] || detectCityFromText(e.destCode) || e.destCode;
           const origIcao = AIRPORT_ICAO[e.origCode] || e.origCode || "---";
           const destIcao = AIRPORT_ICAO[e.destCode] || e.destCode || "---";
-          const flightMatch = r.match(/ ([A-Z]{2,3}\d{2,4}) /);
+          const flightMatch = r.match(/\b([A-Z]{2,3}\d{2,4})\b/);
           const flightCode = flightMatch ? flightMatch[1] : "";
           const flightLabel = formatFlightDisplayName(flightCode);
 
@@ -1697,11 +1682,9 @@
     }
 
     function extractHotelDetails(rawText, hotelCity) {
-      const text = String(rawText || "").replace(/
-/g, "
-");
+      const text = String(rawText || "").replace(/\r\n/g, "\n");
       const pick = (label) => {
-        const re = new RegExp("(?:^|[|\n"\s])" + label + ":\s*([^\n|]+)", "i");
+        const re = new RegExp("(?:^|[|\\n\"\\s])" + label + ":\\s*([^\\n|]+)", "i");
         const m = text.match(re);
         return m ? m[1].replace(/"/g, "").trim() : "";
       };
@@ -1790,7 +1773,7 @@
       if (location.protocol !== "https:" && location.protocol !== "http:") return;
       try {
         const swCode = [
-          'const CACHE_NAME = "turnos-familia-offline-v35";',
+          'const CACHE_NAME = "turnos-familia-offline-v36";',
           'const ASSETS = [',
           '  self.location.href,',
           '  "https://cdn.tailwindcss.com",',
@@ -1829,8 +1812,7 @@
           '    })',
           '  );',
           '});'
-        ].join("
-");
+        ].join("\n");
         const blob = new Blob([swCode], { type: "application/javascript" });
         const swUrl = URL.createObjectURL(blob);
         navigator.serviceWorker.register(swUrl).catch(() => {});
