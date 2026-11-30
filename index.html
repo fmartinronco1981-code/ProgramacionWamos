@@ -123,47 +123,50 @@
     <!-- Espacio de trabajo -->
     <div id="workspaceGrid" class="grid grid-cols-1 gap-2">
       <div id="leftColumn" class="min-w-0">
-        <!-- Selector de mes y controles integrados arriba en modo bloqueado -->
-        <section class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-2 sm:p-3 mb-2">
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <button
-              id="prevMonthBtn"
-              type="button"
-              onclick="changeMonth(-1)"
-              class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 text-sm shrink-0 cursor-pointer"
-              aria-label="Mes anterior"
-            >
-              ‹
-            </button>
+        <!-- Selector de mes y controles integrados en modo bloqueado -->
+        <section id="monthCardSection" class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-2 sm:p-3 mb-2">
+          <!-- Fila principal: en apaisado / tablet (>= 768px) los 3 controles van a la misma altura que el mes y a la derecha -->
+          <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-1.5 md:gap-3 mb-1.5">
+            <div class="flex items-center justify-between md:justify-start gap-2 min-w-0">
+              <button
+                id="prevMonthBtn"
+                type="button"
+                onclick="changeMonth(-1)"
+                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 text-sm shrink-0 cursor-pointer"
+                aria-label="Mes anterior"
+              >
+                ‹
+              </button>
 
-            <div class="text-center leading-none min-w-0 flex-1">
-              <h2 id="monthTitle" class="text-sm sm:text-base font-bold text-slate-900 capitalize truncate">Diciembre 2026</h2>
-              <p id="monthStats" class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 truncate"></p>
+              <div class="text-center md:text-left leading-none min-w-0">
+                <h2 id="monthTitle" class="text-sm sm:text-base font-bold text-slate-900 capitalize truncate">Diciembre 2026</h2>
+                <p id="monthStats" class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5 truncate"></p>
+              </div>
+
+              <button
+                id="nextMonthBtn"
+                type="button"
+                onclick="changeMonth(1)"
+                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 text-sm shrink-0 cursor-pointer"
+                aria-label="Mes siguiente"
+              >
+                ›
+              </button>
             </div>
 
-            <button
-              id="nextMonthBtn"
-              type="button"
-              onclick="changeMonth(1)"
-              class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 text-sm shrink-0 cursor-pointer"
-              aria-label="Mes siguiente"
-            >
-              ›
-            </button>
-          </div>
-
-          <!-- Fila superior dentro de la tarjeta del mes cuando la app está bloqueada -->
-          <div id="lockedMonthMetaBar" class="flex flex-wrap items-center justify-between gap-1.5 pb-2 mb-1.5 border-b border-slate-100">
-            <span id="headerLocalClock" class="px-2 py-0.5 rounded-full text-[10px] font-bold border border-slate-200 bg-slate-100 text-slate-800 tabular-nums">🕐 --:--</span>
-            <span id="offlineStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-medium border border-emerald-200 bg-emerald-50 text-emerald-800">📶 Guardado en movil</span>
-            <button
-              id="btnLockToggle"
-              type="button"
-              onclick="handleLockClick()"
-              class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition cursor-pointer"
-            >
-              🔒 Desbloquear
-            </button>
+            <!-- En móvil (< 768px) va debajo en fila propia; en tablet/apaisado (>= 768px) va a la misma altura a la derecha -->
+            <div id="lockedMonthMetaBar" class="flex flex-wrap items-center justify-center md:justify-end gap-1.5 pt-1 md:pt-0 border-t md:border-t-0 border-slate-100 shrink-0">
+              <span id="headerLocalClock" class="px-2 py-0.5 rounded-full text-[10px] font-bold border border-slate-200 bg-slate-100 text-slate-800 tabular-nums">🕐 --:--</span>
+              <span id="offlineStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-medium border border-emerald-200 bg-emerald-50 text-emerald-800">📶 Guardado en movil</span>
+              <button
+                id="btnLockToggle"
+                type="button"
+                onclick="handleLockClick()"
+                class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+              >
+                🔒 Desbloquear
+              </button>
+            </div>
           </div>
 
           <div class="grid grid-cols-5 gap-1 text-[9px] sm:text-xs font-medium">
@@ -191,7 +194,7 @@
         </section>
 
         <!-- Calendario mensual -->
-        <section class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-2 sm:p-3 mb-2">
+        <section id="calendarSection" class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-2 sm:p-3 mb-2">
           <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-slate-400 uppercase mb-1">
             <div>Lun</div>
             <div>Mar</div>
@@ -999,6 +1002,66 @@
       currentMonthIndex = d.getMonth();
       selectedDateKey = `${getMonthKey(currentYear, currentMonthIndex)}-01`;
       renderAll();
+    }
+
+    function hasAnyModalOpen() {
+      const modalIds = ["pinModal", "geminiKeyModal", "extraInfoModal", "editDayModal"];
+      return modalIds.some((id) => {
+        const el = document.getElementById(id);
+        return el && !el.classList.contains("hidden");
+      });
+    }
+
+    function bindMonthSwipeGestures() {
+      const swipeTargets = [
+        document.getElementById("calendarSection"),
+        document.getElementById("monthCardSection"),
+      ].filter(Boolean);
+
+      for (const target of swipeTargets) {
+        let startX = 0;
+        let startY = 0;
+        let tracking = false;
+
+        target.addEventListener(
+          "touchstart",
+          (ev) => {
+            if (hasAnyModalOpen() || !ev.touches || ev.touches.length !== 1) {
+              tracking = false;
+              return;
+            }
+            startX = ev.touches[0].clientX;
+            startY = ev.touches[0].clientY;
+            tracking = true;
+          },
+          { passive: true }
+        );
+
+        target.addEventListener(
+          "touchend",
+          (ev) => {
+            if (!tracking || hasAnyModalOpen() || !ev.changedTouches || ev.changedTouches.length === 0) {
+              tracking = false;
+              return;
+            }
+            const endX = ev.changedTouches[0].clientX;
+            const endY = ev.changedTouches[0].clientY;
+            const dx = endX - startX;
+            const dy = endY - startY;
+            tracking = false;
+
+            const minSwipeX = 56;
+            if (Math.abs(dx) >= minSwipeX && Math.abs(dx) > Math.abs(dy) * 1.35) {
+              if (dx < 0) {
+                changeMonth(1);
+              } else {
+                changeMonth(-1);
+              }
+            }
+          },
+          { passive: true }
+        );
+      }
     }
 
     function syncLockBarVisibility() {
@@ -2026,7 +2089,7 @@
       if (location.protocol !== "https:" && location.protocol !== "http:") return;
       try {
         const swCode = [
-          'const CACHE_NAME = "turnos-familia-offline-v39";',
+          'const CACHE_NAME = "turnos-familia-offline-v40";',
           'const ASSETS = [',
           '  self.location.href,',
           '  "https://cdn.tailwindcss.com",',
@@ -2385,6 +2448,7 @@
     loadSavedGeminiKeyInput();
     initFirebaseFromConfig();
     syncWorkspaceLayout();
+    bindMonthSwipeGestures();
     renderAll();
     updateMadridClocks();
     setInterval(updateMadridClocks, 30000);
