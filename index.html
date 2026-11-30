@@ -153,7 +153,7 @@
           <!-- Marcador de Lucía: carita + nombre + mástil vertical hasta el punto exacto (sin chincheta) -->
           <div
             id="pinLucia"
-            style="left: 47.6%; top: 28.4%;"
+            style="left: 46.8%; top: 29.8%;"
             class="pointer-events-none absolute -translate-x-1/2 -translate-y-full z-20 flex flex-col items-center"
           >
             <div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50/95 border border-rose-500 text-rose-950 text-[10px] sm:text-xs font-extrabold shadow-sm whitespace-nowrap">
@@ -167,7 +167,7 @@
           <!-- Marcador de Papá: carita + nombre + mástil vertical hasta el punto exacto (sin chincheta) -->
           <div
             id="pinDad"
-            style="left: 47.6%; top: 28.4%;"
+            style="left: 46.8%; top: 29.8%;"
             class="hidden pointer-events-none absolute -translate-x-1/2 -translate-y-full z-30 flex flex-col items-center transition-all duration-300"
           >
             <div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50/95 border border-indigo-600 text-indigo-950 text-[10px] sm:text-xs font-extrabold shadow-sm whitespace-nowrap">
@@ -597,7 +597,7 @@
       LIMC: { name: "Milán", tz: "Europe/Rome", lat: 45.4642, lon: 9.19, aliases: ["MXP", "MILAN", "MILÁN", "MALPENSA"] },
       OMAA: { name: "Abu Dabi", tz: "Asia/Dubai", lat: 24.4539, lon: 54.3773, aliases: ["AUH", "OMA", "ABU DABI", "ABU DHABI"] },
       OMDB: { name: "Dubái", tz: "Asia/Dubai", lat: 25.2048, lon: 55.2708, aliases: ["DXB", "DUBAI", "DUBÁI"] },
-      OTHH: { name: "Doha", tz: "Europe/Qatar", lat: 25.2854, lon: 51.531, aliases: ["DOH", "DOHA"] },
+      OTHH: { name: "Doha", tz: "Asia/Qatar", lat: 25.2854, lon: 51.531, aliases: ["DOH", "DOHA"] },
       SKBO: { name: "Bogotá", tz: "America/Bogota", lat: 4.711, lon: -74.0721, aliases: ["BOG", "BOGOTA", "BOGOTÁ", "COLOMBIA"] },
       SKRG: { name: "Medellín", tz: "America/Bogota", lat: 6.2442, lon: -75.5812, aliases: ["MDE", "MEDELLIN", "MEDELLÍN"] },
       SKCL: { name: "Cali", tz: "America/Bogota", lat: 3.4516, lon: -76.532, aliases: ["CLO", "CALI"] },
@@ -956,54 +956,54 @@
     ];
     let userMapCandidateIdx = 0;
 
-    // Coordenadas recalibradas (x%, y%) sobre la foto en español adjunta
+    // Coordenadas ajustadas finamente (x%, y%) sobre la foto en español adjunta
     const USER_MAP_CALIBRATED_PINS = {
-      LEMD: { x: 47.6, y: 28.4 }, // España (Madrid)
-      LEBL: { x: 48.9, y: 28.0 }, // Barcelona
-      LEPA: { x: 49.0, y: 29.0 }, // Palma
-      LEAL: { x: 48.3, y: 29.3 }, // Alicante
-      LEMG: { x: 47.2, y: 29.9 }, // Málaga
-      LEZL: { x: 46.9, y: 29.6 }, // Sevilla
-      LEVC: { x: 48.2, y: 28.9 }, // Valencia
-      LEBB: { x: 47.6, y: 27.5 }, // Bilbao
-      GCTS: { x: 44.3, y: 34.4 }, // Tenerife
-      GCLP: { x: 44.8, y: 34.6 }, // Gran Canaria
-      LPPT: { x: 46.3, y: 29.1 }, // Lisboa
-      LPPR: { x: 46.5, y: 28.1 }, // Oporto
-      LFPG: { x: 49.2, y: 24.7 }, // París (FRANCE)
-      LFPO: { x: 49.2, y: 24.8 }, // París Orly
-      EGLL: { x: 48.4, y: 23.2 }, // Londres
-      EGKK: { x: 48.4, y: 23.3 }, // Londres Gatwick
-      EHAM: { x: 49.9, y: 22.9 }, // Ámsterdam
-      EDDF: { x: 51.0, y: 23.9 }, // Fráncfort
-      EDDM: { x: 51.8, y: 24.8 }, // Múnich
-      LSZH: { x: 50.8, y: 25.3 }, // Zúrich
-      LIRF: { x: 52.1, y: 27.7 }, // Roma
-      LIMC: { x: 51.2, y: 26.2 }, // Milán
-      OMAA: { x: 63.1, y: 38.0 }, // Abu Dabi (SAUDI ARABIA / golfo)
-      OMDB: { x: 63.4, y: 37.6 }, // Dubái
-      OTHH: { x: 62.3, y: 37.5 }, // Doha
-      SKBO: { x: 26.8, y: 48.0 }, // Bogotá (COLOMBIA)
-      SKRG: { x: 26.4, y: 47.2 }, // Medellín
-      SKCL: { x: 26.1, y: 48.5 }, // Cali
-      SBGR: { x: 34.8, y: 62.5 }, // São Paulo (BRASIL)
-      SBGL: { x: 35.8, y: 62.0 }, // Río de Janeiro
-      MMMX: { x: 19.6, y: 40.2 }, // México (MEXICO)
-      MMUN: { x: 23.1, y: 39.4 }, // Cancún
-      SCEL: { x: 28.2, y: 68.5 }, // Santiago de Chile (CHILE)
-      FMEE: { x: 63.3, y: 62.8 }, // Reunión
-      KJFK: { x: 26.9, y: 29.2 }, // Nueva York (EEUU)
-      KMIA: { x: 25.1, y: 36.8 }, // Miami
-      KLAX: { x: 14.3, y: 32.8 }, // Los Ángeles
-      MPTO: { x: 25.4, y: 45.5 }, // Panamá
-      SEQM: { x: 25.6, y: 50.5 }, // Quito
-      SPJC: { x: 26.0, y: 56.8 }, // Lima (PERU)
-      MDSD: { x: 28.1, y: 40.8 }  // Santo Domingo
+      LEMD: { x: 46.8, y: 29.8 }, // España (Madrid)
+      LEBL: { x: 48.1, y: 29.4 }, // Barcelona
+      LEPA: { x: 48.2, y: 30.4 }, // Palma
+      LEAL: { x: 47.5, y: 30.7 }, // Alicante
+      LEMG: { x: 46.4, y: 31.3 }, // Málaga
+      LEZL: { x: 46.1, y: 31.0 }, // Sevilla
+      LEVC: { x: 47.4, y: 30.3 }, // Valencia
+      LEBB: { x: 46.8, y: 28.9 }, // Bilbao
+      GCTS: { x: 43.5, y: 35.8 }, // Tenerife
+      GCLP: { x: 44.0, y: 36.0 }, // Gran Canaria
+      LPPT: { x: 45.5, y: 30.5 }, // Lisboa
+      LPPR: { x: 45.7, y: 29.5 }, // Oporto
+      LFPG: { x: 48.4, y: 26.1 }, // París (FRANCE)
+      LFPO: { x: 48.4, y: 26.2 }, // París Orly
+      EGLL: { x: 47.6, y: 24.6 }, // Londres
+      EGKK: { x: 47.6, y: 24.7 }, // Londres Gatwick
+      EHAM: { x: 49.1, y: 24.3 }, // Ámsterdam
+      EDDF: { x: 50.2, y: 25.3 }, // Fráncfort
+      EDDM: { x: 51.0, y: 26.2 }, // Múnich
+      LSZH: { x: 50.0, y: 26.7 }, // Zúrich
+      LIRF: { x: 51.3, y: 29.1 }, // Roma
+      LIMC: { x: 50.4, y: 27.6 }, // Milán
+      OMAA: { x: 62.3, y: 39.4 }, // Abu Dabi (SAUDI ARABIA / golfo)
+      OMDB: { x: 62.6, y: 39.0 }, // Dubái
+      OTHH: { x: 61.5, y: 38.9 }, // Doha
+      SKBO: { x: 26.0, y: 49.4 }, // Bogotá (COLOMBIA)
+      SKRG: { x: 25.6, y: 48.6 }, // Medellín
+      SKCL: { x: 25.3, y: 49.9 }, // Cali
+      SBGR: { x: 34.0, y: 63.9 }, // São Paulo (BRASIL)
+      SBGL: { x: 35.0, y: 63.4 }, // Río de Janeiro
+      MMMX: { x: 18.8, y: 41.6 }, // México (MEXICO)
+      MMUN: { x: 22.3, y: 40.8 }, // Cancún
+      SCEL: { x: 27.4, y: 69.9 }, // Santiago de Chile (CHILE)
+      FMEE: { x: 62.5, y: 64.2 }, // Reunión
+      KJFK: { x: 26.1, y: 30.6 }, // Nueva York (EEUU)
+      KMIA: { x: 24.3, y: 38.2 }, // Miami
+      KLAX: { x: 13.5, y: 34.2 }, // Los Ángeles
+      MPTO: { x: 24.6, y: 46.9 }, // Panamá
+      SEQM: { x: 24.8, y: 51.9 }, // Quito
+      SPJC: { x: 25.2, y: 58.2 }, // Lima (PERU)
+      MDSD: { x: 27.3, y: 42.2 }  // Santo Domingo
     };
 
     function latLonToUserMapPercent(latDeg, lonDeg) {
-      const x = ((lonDeg + 175) / 360) * 94.0 + 2.0;
-      const y = ((82 - latDeg) / 155) * 74.0 + 13.0;
+      const x = ((lonDeg + 175) / 360) * 94.0 + 1.2;
+      const y = ((82 - latDeg) / 155) * 74.0 + 14.4;
       return {
         x: Math.max(4, Math.min(96, Number(x.toFixed(2)))),
         y: Math.max(12, Math.min(90, Number(y.toFixed(2)))),
@@ -2390,7 +2390,7 @@
       if (location.protocol !== "https:" && location.protocol !== "http:") return;
       try {
         const swCode = [
-          'const CACHE_NAME = "turnos-familia-offline-v45";',
+          'const CACHE_NAME = "turnos-familia-offline-v46";',
           'const ASSETS = [',
           '  self.location.href,',
           '  "1000004333.jpg",',
