@@ -101,104 +101,83 @@
     </div>
   </div>
 
-  <!-- Modal Mapamundi 2D sobre la imagen del usuario (Lucía en España + Papá con chincheta) -->
-  <div id="globeModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 flex items-center justify-center p-2.5 sm:p-4">
-    <div class="bg-white rounded-2xl max-w-3xl w-full p-3.5 sm:p-5 shadow-2xl space-y-3 border border-sky-200">
-      <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2">
-        <div>
-          <h4 class="font-bold text-slate-900 text-sm sm:text-base">🗺️ Mapamundi de Lucía y Papá</h4>
-          <p id="globeSubtitle" class="text-xs text-slate-500 mt-0.5">Lucía en España · Papá con chincheta</p>
-        </div>
-        <button
-          type="button"
-          onclick="closeGlobeModal()"
-          class="text-slate-400 hover:text-slate-700 text-lg leading-none px-1 cursor-pointer"
-        >
-          ✕
-        </button>
-      </div>
+  <!-- Modal Mapamundi 2D a pantalla completa sobre la foto en español -->
+  <div id="globeModal" class="hidden fixed inset-0 z-50 w-screen h-screen bg-[#8fd0f5] flex flex-col select-none overflow-hidden">
+    <!-- Botón cerrar arriba a la derecha -->
+    <button
+      type="button"
+      onclick="closeGlobeModal()"
+      aria-label="Cerrar mapamundi"
+      class="fixed top-3 right-3 z-50 w-10 h-10 rounded-full bg-slate-900/85 text-white hover:bg-slate-900 text-lg font-bold flex items-center justify-center shadow-lg cursor-pointer"
+    >
+      ✕
+    </button>
 
-      <!-- Contenedor de la foto del mapamundi con chinchetas superpuestas -->
-      <div id="worldMapStage" class="relative w-full rounded-2xl overflow-hidden border-2 border-sky-300 bg-[#8fd0f5] shadow-inner select-none">
-        <img
-          id="userWorldMapImg"
-          src="mapa%20mundi.jpg"
-          alt="Mapamundi infantil"
-          onload="handleWorldMapImageLoad()"
-          onerror="handleWorldMapImageError(this)"
-          class="w-full h-auto block"
-        />
+    <!-- Cabecera flotante discreta arriba a la izquierda -->
+    <div class="fixed top-3 left-3 z-40 max-w-[78vw] px-3 py-1.5 rounded-xl bg-white/90 backdrop-blur-xs border border-sky-200 shadow-sm pointer-events-none">
+      <p id="globeSubtitle" class="text-xs sm:text-sm font-bold text-slate-900 truncate">Lucía en España · Papá</p>
+      <p id="globeDadText" class="text-[11px] font-semibold text-indigo-800 truncate">Papá · España</p>
+    </div>
 
-        <!-- Aviso solo si no se encuentra el archivo de imagen en la carpeta -->
-        <div id="mapImageMissingBanner" class="hidden p-6 text-center text-xs text-slate-700 bg-sky-50">
-          No se encontró <strong>mapa mundi.jpg</strong> en la carpeta de la web. Asegúrate de que esté junto a <strong>index.html</strong>.
-        </div>
-
-        <!-- Capa SVG para el arco punteado entre España y Papá -->
-        <svg id="worldMapFlightArcSvg" viewBox="0 0 1000 714" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 w-full h-full">
-          <path
-            id="worldMapFlightArcPath"
-            d=""
-            fill="none"
-            stroke="#1e1b4b"
-            stroke-width="3.5"
-            stroke-dasharray="9 7"
-            stroke-linecap="round"
-            class="hidden"
+    <!-- Escenario del mapamundi a pantalla completa -->
+    <div class="flex-1 w-full h-full flex items-center justify-center p-0">
+      <div id="worldMapStage" class="relative w-full h-full flex items-center justify-center overflow-hidden">
+        <div id="worldMapCanvasBox" class="relative w-full h-full max-w-full max-h-full flex items-center justify-center">
+          <img
+            id="userWorldMapImg"
+            src="1000004333.jpg"
+            alt="Mapamundi de Lucía y Papá"
+            onload="handleWorldMapImageLoad()"
+            onerror="handleWorldMapImageError(this)"
+            class="w-full h-full object-contain block"
           />
-        </svg>
 
-        <!-- Chincheta fija de Lucía en España (Madrid) -->
-        <div
-          id="pinLucia"
-          style="left: 46.2%; top: 38.8%;"
-          class="pointer-events-none absolute -translate-x-1/2 -translate-y-full z-20 flex flex-col items-center"
-        >
-          <div class="px-2 py-0.5 rounded-full bg-rose-50/95 border-2 border-rose-500 text-rose-950 text-[10px] sm:text-xs font-extrabold shadow-md whitespace-nowrap mb-0.5">
-            👧 <span id="pinLuciaLabel">Lucía · España</span>
+          <div id="mapImageMissingBanner" class="hidden p-6 text-center text-xs text-slate-800 bg-sky-50 rounded-xl m-4">
+            No se encontró la imagen del mapamundi en la carpeta de la web. Asegúrate de que esté junto a <strong>index.html</strong>.
           </div>
-          <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-rose-500 border-2 border-white shadow-md flex items-center justify-center text-xs sm:text-sm">
-            📌
-          </div>
-          <div class="w-0.5 h-2.5 bg-slate-900"></div>
-          <div class="w-2 h-2 rounded-full bg-slate-900 -mt-0.5"></div>
-        </div>
 
-        <!-- Chincheta dinámica de Papá en su destino / ubicación -->
-        <div
-          id="pinDad"
-          style="left: 46.2%; top: 38.8%;"
-          class="hidden pointer-events-none absolute -translate-x-1/2 -translate-y-full z-30 flex flex-col items-center transition-all duration-300"
-        >
-          <div class="px-2 py-0.5 rounded-full bg-indigo-50/95 border-2 border-indigo-600 text-indigo-950 text-[10px] sm:text-xs font-extrabold shadow-md whitespace-nowrap mb-0.5">
-            🧔‍♂️ <span id="pinDadLabel">Papá</span>
-          </div>
-          <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-indigo-600 border-2 border-white shadow-md flex items-center justify-center text-xs sm:text-sm">
-            📌
-          </div>
-          <div class="w-0.5 h-2.5 bg-slate-900"></div>
-          <div class="w-2 h-2 rounded-full bg-slate-900 -mt-0.5"></div>
-        </div>
-      </div>
+          <!-- Capa SVG para el arco entre España y Papá -->
+          <svg id="worldMapFlightArcSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 w-full h-full z-10">
+            <path
+              id="worldMapFlightArcPath"
+              d=""
+              fill="none"
+              stroke="#1e1b4b"
+              stroke-width="3.2"
+              stroke-dasharray="8 6"
+              stroke-linecap="round"
+              class="hidden"
+            />
+          </svg>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-rose-50 text-rose-900 border border-rose-200 font-semibold">
-            <span>📌👧</span>
-            <span>Lucía · España</span>
-          </span>
-          <span id="globeDadBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-indigo-50 text-indigo-900 border border-indigo-200 font-semibold">
-            <span>📌🧔‍♂️</span>
-            <span id="globeDadText">Papá · Ubicación</span>
-          </span>
+          <!-- Marcador de Lucía: carita + nombre + mástil vertical hasta el punto exacto (sin chincheta) -->
+          <div
+            id="pinLucia"
+            style="left: 47.6%; top: 28.4%;"
+            class="pointer-events-none absolute -translate-x-1/2 -translate-y-full z-20 flex flex-col items-center"
+          >
+            <div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50/95 border border-rose-500 text-rose-950 text-[10px] sm:text-xs font-extrabold shadow-sm whitespace-nowrap">
+              <span>👧</span>
+              <span id="pinLuciaLabel">Lucía</span>
+            </div>
+            <div class="w-0.5 h-6 sm:h-8 bg-rose-600"></div>
+            <div class="w-2 h-2 rounded-full bg-rose-600 ring-2 ring-white -mt-0.5"></div>
+          </div>
+
+          <!-- Marcador de Papá: carita + nombre + mástil vertical hasta el punto exacto (sin chincheta) -->
+          <div
+            id="pinDad"
+            style="left: 47.6%; top: 28.4%;"
+            class="hidden pointer-events-none absolute -translate-x-1/2 -translate-y-full z-30 flex flex-col items-center transition-all duration-300"
+          >
+            <div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-50/95 border border-indigo-600 text-indigo-950 text-[10px] sm:text-xs font-extrabold shadow-sm whitespace-nowrap">
+              <span>🧔‍♂️</span>
+              <span id="pinDadLabel">Papá</span>
+            </div>
+            <div class="w-0.5 h-6 sm:h-8 bg-indigo-700"></div>
+            <div class="w-2 h-2 rounded-full bg-indigo-700 ring-2 ring-white -mt-0.5"></div>
+          </div>
         </div>
-        <button
-          type="button"
-          onclick="closeGlobeModal()"
-          class="px-4 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-slate-800 cursor-pointer"
-        >
-          Cerrar
-        </button>
       </div>
     </div>
   </div>
@@ -236,7 +215,6 @@
       <div id="leftColumn" class="min-w-0">
         <!-- Selector de mes y controles integrados en modo bloqueado -->
         <section id="monthCardSection" class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-2 sm:p-3 mb-2">
-          <!-- Fila principal: en apaisado / tablet (>= 768px) los 3 controles + bola del mundo van a la misma altura que el mes y a la derecha -->
           <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-1.5 md:gap-3 mb-1.5">
             <div class="flex items-center justify-between md:justify-start gap-2 min-w-0">
               <button
@@ -265,7 +243,6 @@
               </button>
             </div>
 
-            <!-- En móvil (< 768px) va debajo en fila propia; en tablet/apaisado (>= 768px) va a la misma altura a la derecha -->
             <div id="lockedMonthMetaBar" class="flex flex-wrap items-center justify-center md:justify-end gap-1.5 pt-1 md:pt-0 border-t md:border-t-0 border-slate-100 shrink-0">
               <button
                 type="button"
@@ -365,7 +342,6 @@
       <div id="rightColumn" class="hidden min-w-0">
         <!-- Panel de Administración -->
         <section id="editPanel" class="hidden bg-white rounded-2xl border-2 border-purple-200 shadow-md p-3.5 sm:p-4 space-y-3">
-          <!-- 1. Importar programación, Restaurar, Añadir cambios y Subir mes -->
           <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2.5">
             <div>
               <label class="block text-sm font-semibold text-slate-800">1. Importar programación (PDF, RTF o XLS/XLSX de JetSched)</label>
@@ -426,7 +402,6 @@
             <p id="parseStatus" class="text-xs font-medium text-purple-700"></p>
           </div>
 
-          <!-- 2. Conexión con Firebase Realtime Database -->
           <div class="bg-slate-50 rounded-xl border border-slate-200/80 overflow-hidden">
             <button
               type="button"
@@ -622,22 +597,22 @@
       LIMC: { name: "Milán", tz: "Europe/Rome", lat: 45.4642, lon: 9.19, aliases: ["MXP", "MILAN", "MILÁN", "MALPENSA"] },
       OMAA: { name: "Abu Dabi", tz: "Asia/Dubai", lat: 24.4539, lon: 54.3773, aliases: ["AUH", "OMA", "ABU DABI", "ABU DHABI"] },
       OMDB: { name: "Dubái", tz: "Asia/Dubai", lat: 25.2048, lon: 55.2708, aliases: ["DXB", "DUBAI", "DUBÁI"] },
-      OTHH: { name: "Doha", tz: "Asia/Qatar", lat: 25.2854, lon: 51.531, aliases: ["DOH", "DOHA"] },
-      SKBO: { name: "Bogotá", tz: "America/Bogota", lat: 4.711, lon: -74.0721, aliases: ["BOG", "BOGOTA", "BOGOTÁ"] },
+      OTHH: { name: "Doha", tz: "Europe/Qatar", lat: 25.2854, lon: 51.531, aliases: ["DOH", "DOHA"] },
+      SKBO: { name: "Bogotá", tz: "America/Bogota", lat: 4.711, lon: -74.0721, aliases: ["BOG", "BOGOTA", "BOGOTÁ", "COLOMBIA"] },
       SKRG: { name: "Medellín", tz: "America/Bogota", lat: 6.2442, lon: -75.5812, aliases: ["MDE", "MEDELLIN", "MEDELLÍN"] },
       SKCL: { name: "Cali", tz: "America/Bogota", lat: 3.4516, lon: -76.532, aliases: ["CLO", "CALI"] },
-      SBGR: { name: "São Paulo", tz: "America/Sao_Paulo", lat: -23.5505, lon: -46.6333, aliases: ["GRU", "SAO PAULO", "SÃO PAULO", "GUARULHOS"] },
+      SBGR: { name: "São Paulo", tz: "America/Sao_Paulo", lat: -23.5505, lon: -46.6333, aliases: ["GRU", "SAO PAULO", "SÃO PAULO", "BRASIL"] },
       SBGL: { name: "Río de Janeiro", tz: "America/Sao_Paulo", lat: -22.9068, lon: -43.1729, aliases: ["GIG", "RIO DE JANEIRO", "RIO"] },
       MMMX: { name: "México", tz: "America/Mexico_City", lat: 19.4326, lon: -99.1332, aliases: ["MEX", "MEXICO", "MÉXICO", "CIUDAD DE MEXICO"] },
       MMUN: { name: "Cancún", tz: "America/Cancun", lat: 21.1619, lon: -86.8515, aliases: ["CUN", "CANCUN", "CANCÚN"] },
       SCEL: { name: "Chile", tz: "America/Santiago", lat: -33.4489, lon: -70.6693, aliases: ["SCL", "CHILE", "SANTIAGO", "SANTIAGO DE CHILE"] },
       FMEE: { name: "Reunión", tz: "Indian/Reunion", lat: -20.8823, lon: 55.4504, aliases: ["RUN", "REUNION", "REUNIÓN"] },
-      KJFK: { name: "Nueva York", tz: "America/New_York", lat: 40.7128, lon: -74.006, aliases: ["JFK", "NEW YORK", "NUEVA YORK"] },
+      KJFK: { name: "Nueva York", tz: "America/New_York", lat: 40.7128, lon: -74.006, aliases: ["JFK", "NEW YORK", "NUEVA YORK", "USA", "EEUU"] },
       KMIA: { name: "Miami", tz: "America/New_York", lat: 25.7617, lon: -80.1918, aliases: ["MIA", "MIAMI"] },
       KLAX: { name: "Los Ángeles", tz: "America/Los_Angeles", lat: 34.0522, lon: -118.2437, aliases: ["LAX", "LOS ANGELES", "LOS ÁNGELES"] },
       MPTO: { name: "Panamá", tz: "America/Panama", lat: 8.9824, lon: -79.5199, aliases: ["PTY", "PANAMA", "PANAMÁ"] },
-      SEQM: { name: "Quito", tz: "America/Guayaquil", lat: -0.1807, lon: -78.4678, aliases: ["UIO", "QUITO"] },
-      SPJC: { name: "Lima", tz: "America/Lima", lat: -12.0464, lon: -77.0428, aliases: ["LIM", "LIMA"] },
+      SEQM: { name: "Quito", tz: "America/Guayaquil", lat: -0.1807, lon: -78.4678, aliases: ["UIO", "QUITO", "ECUADOR"] },
+      SPJC: { name: "Lima", tz: "America/Lima", lat: -12.0464, lon: -77.0428, aliases: ["LIM", "LIMA", "PERU", "PERÚ"] },
       MDSD: { name: "Santo Domingo", tz: "America/Santo_Domingo", lat: 18.4861, lon: -69.9312, aliases: ["SDQ", "SANTO DOMINGO"] },
     };
 
@@ -970,72 +945,68 @@
     }
 
     // =========================================================================
-    // MAPAMUNDI 2D SOBRE LA FOTO DEL USUARIO (LUCÍA EN ESPAÑA + PAPÁ CHINCHETA)
+    // MAPAMUNDI 2D CALIBRADO SOBRE LA FOTO EN ESPAÑOL (CON MÁSTIL, SIN CHINCHETA)
     // =========================================================================
     const USER_MAP_CANDIDATES = [
+      "1000004333.jpg",
       "mapa%20mundi.jpg",
       "mapa mundi.jpg",
       "mapa-mundi.jpg",
-      "mapamundi.jpg",
-      "mapa%20mundi.JPG",
-      "mapa_mundi.jpg",
-      "mapa-mundi.png",
-      "mapamundi.png"
+      "mapamundi.jpg"
     ];
     let userMapCandidateIdx = 0;
 
-    // Coordenadas recalibradas en porcentaje (x%, y%) sobre la foto infantil adjunta
+    // Coordenadas recalibradas (x%, y%) sobre la foto en español adjunta
     const USER_MAP_CALIBRATED_PINS = {
-      LEMD: { x: 46.2, y: 38.8 }, // España (Madrid)
-      LEBL: { x: 47.4, y: 38.5 }, // Barcelona
-      LEPA: { x: 47.5, y: 39.4 }, // Palma
-      LEAL: { x: 46.8, y: 39.7 }, // Alicante
-      LEMG: { x: 45.7, y: 40.2 }, // Málaga
-      LEZL: { x: 45.4, y: 40.0 }, // Sevilla
-      LEVC: { x: 46.7, y: 39.3 }, // Valencia
-      LEBB: { x: 46.1, y: 37.9 }, // Bilbao
-      GCTS: { x: 42.6, y: 44.6 }, // Tenerife
-      GCLP: { x: 43.1, y: 44.8 }, // Gran Canaria
-      LPPT: { x: 44.8, y: 39.5 }, // Lisboa
-      LPPR: { x: 45.0, y: 38.5 }, // Oporto
-      LFPG: { x: 47.6, y: 35.2 }, // París
-      LFPO: { x: 47.6, y: 35.3 }, // París Orly
-      EGLL: { x: 46.9, y: 33.8 }, // Londres
-      EGKK: { x: 46.9, y: 33.9 }, // Londres Gatwick
-      EHAM: { x: 48.3, y: 33.5 }, // Ámsterdam
-      EDDF: { x: 49.4, y: 34.5 }, // Fráncfort
-      EDDM: { x: 50.2, y: 35.4 }, // Múnich
-      LSZH: { x: 49.3, y: 35.9 }, // Zúrich
-      LIRF: { x: 50.6, y: 38.2 }, // Roma
-      LIMC: { x: 49.6, y: 36.7 }, // Milán
-      OMAA: { x: 61.9, y: 46.6 }, // Abu Dabi
-      OMDB: { x: 62.2, y: 46.2 }, // Dubái
-      OTHH: { x: 61.1, y: 46.1 }, // Doha
-      SKBO: { x: 27.6, y: 56.6 }, // Bogotá
-      SKRG: { x: 27.2, y: 55.8 }, // Medellín
-      SKCL: { x: 26.9, y: 57.1 }, // Cali
-      SBGR: { x: 34.8, y: 71.2 }, // São Paulo
-      SBGL: { x: 35.7, y: 70.8 }, // Río de Janeiro
-      MMMX: { x: 20.8, y: 49.0 }, // México
-      MMUN: { x: 24.1, y: 48.2 }, // Cancún
-      SCEL: { x: 28.6, y: 76.4 }, // Santiago de Chile
-      FMEE: { x: 62.1, y: 69.8 }, // Isla Reunión
-      KJFK: { x: 27.7, y: 38.7 }, // Nueva York
-      KMIA: { x: 26.0, y: 46.0 }, // Miami
-      KLAX: { x: 15.6, y: 42.0 }, // Los Ángeles
-      MPTO: { x: 26.2, y: 54.3 }, // Panamá
-      SEQM: { x: 26.4, y: 59.0 }, // Quito
-      SPJC: { x: 26.8, y: 65.2 }, // Lima
-      MDSD: { x: 28.8, y: 49.7 }  // Santo Domingo
+      LEMD: { x: 47.6, y: 28.4 }, // España (Madrid)
+      LEBL: { x: 48.9, y: 28.0 }, // Barcelona
+      LEPA: { x: 49.0, y: 29.0 }, // Palma
+      LEAL: { x: 48.3, y: 29.3 }, // Alicante
+      LEMG: { x: 47.2, y: 29.9 }, // Málaga
+      LEZL: { x: 46.9, y: 29.6 }, // Sevilla
+      LEVC: { x: 48.2, y: 28.9 }, // Valencia
+      LEBB: { x: 47.6, y: 27.5 }, // Bilbao
+      GCTS: { x: 44.3, y: 34.4 }, // Tenerife
+      GCLP: { x: 44.8, y: 34.6 }, // Gran Canaria
+      LPPT: { x: 46.3, y: 29.1 }, // Lisboa
+      LPPR: { x: 46.5, y: 28.1 }, // Oporto
+      LFPG: { x: 49.2, y: 24.7 }, // París (FRANCE)
+      LFPO: { x: 49.2, y: 24.8 }, // París Orly
+      EGLL: { x: 48.4, y: 23.2 }, // Londres
+      EGKK: { x: 48.4, y: 23.3 }, // Londres Gatwick
+      EHAM: { x: 49.9, y: 22.9 }, // Ámsterdam
+      EDDF: { x: 51.0, y: 23.9 }, // Fráncfort
+      EDDM: { x: 51.8, y: 24.8 }, // Múnich
+      LSZH: { x: 50.8, y: 25.3 }, // Zúrich
+      LIRF: { x: 52.1, y: 27.7 }, // Roma
+      LIMC: { x: 51.2, y: 26.2 }, // Milán
+      OMAA: { x: 63.1, y: 38.0 }, // Abu Dabi (SAUDI ARABIA / golfo)
+      OMDB: { x: 63.4, y: 37.6 }, // Dubái
+      OTHH: { x: 62.3, y: 37.5 }, // Doha
+      SKBO: { x: 26.8, y: 48.0 }, // Bogotá (COLOMBIA)
+      SKRG: { x: 26.4, y: 47.2 }, // Medellín
+      SKCL: { x: 26.1, y: 48.5 }, // Cali
+      SBGR: { x: 34.8, y: 62.5 }, // São Paulo (BRASIL)
+      SBGL: { x: 35.8, y: 62.0 }, // Río de Janeiro
+      MMMX: { x: 19.6, y: 40.2 }, // México (MEXICO)
+      MMUN: { x: 23.1, y: 39.4 }, // Cancún
+      SCEL: { x: 28.2, y: 68.5 }, // Santiago de Chile (CHILE)
+      FMEE: { x: 63.3, y: 62.8 }, // Reunión
+      KJFK: { x: 26.9, y: 29.2 }, // Nueva York (EEUU)
+      KMIA: { x: 25.1, y: 36.8 }, // Miami
+      KLAX: { x: 14.3, y: 32.8 }, // Los Ángeles
+      MPTO: { x: 25.4, y: 45.5 }, // Panamá
+      SEQM: { x: 25.6, y: 50.5 }, // Quito
+      SPJC: { x: 26.0, y: 56.8 }, // Lima (PERU)
+      MDSD: { x: 28.1, y: 40.8 }  // Santo Domingo
     };
 
     function latLonToUserMapPercent(latDeg, lonDeg) {
-      // Proyección lineal recalibrada a los bordes del mapa de la imagen adjunta
-      const x = ((lonDeg + 178) / 366) * 95.5 + 1.5;
-      const y = ((83 - latDeg) / 160) * 82.0 + 18.9;
+      const x = ((lonDeg + 175) / 360) * 94.0 + 2.0;
+      const y = ((82 - latDeg) / 155) * 74.0 + 13.0;
       return {
         x: Math.max(4, Math.min(96, Number(x.toFixed(2)))),
-        y: Math.max(15, Math.min(94, Number(y.toFixed(2)))),
+        y: Math.max(12, Math.min(90, Number(y.toFixed(2)))),
       };
     }
 
@@ -1126,15 +1097,15 @@
       }
 
       if (dad.isHome) {
-        if (subEl) subEl.textContent = "Lucía y Papá están juntos en España (Madrid)";
-        if (dadTextEl) dadTextEl.textContent = "Papá · Madrid, España";
-        if (luciaLabel) luciaLabel.textContent = "Lucía y Papá · España";
+        if (subEl) subEl.textContent = "Lucía y Papá en España";
+        if (dadTextEl) dadTextEl.textContent = "Papá · España";
+        if (luciaLabel) luciaLabel.textContent = "Lucía y Papá";
         if (dadPin) dadPin.classList.add("hidden");
         if (arcPath) arcPath.classList.add("hidden");
       } else {
-        if (subEl) subEl.textContent = `Lucía está en España · Papá está en ${dad.name}`;
+        if (subEl) subEl.textContent = `Lucía en España · Papá en ${dad.name}`;
         if (dadTextEl) dadTextEl.textContent = `Papá · ${dad.name}`;
-        if (luciaLabel) luciaLabel.textContent = "Lucía · España";
+        if (luciaLabel) luciaLabel.textContent = "Lucía";
         if (dadLabel) dadLabel.textContent = `Papá · ${dad.name}`;
 
         if (dadPin) {
@@ -1145,11 +1116,11 @@
 
         if (arcPath) {
           const x1 = spainPos.x * 10;
-          const y1 = spainPos.y * 7.14;
+          const y1 = spainPos.y * 10;
           const x2 = dad.x * 10;
-          const y2 = dad.y * 7.14;
+          const y2 = dad.y * 10;
           const cx = (x1 + x2) / 2;
-          const cy = Math.min(y1, y2) - Math.max(45, Math.abs(x2 - x1) * 0.22);
+          const cy = Math.min(y1, y2) - Math.max(55, Math.abs(x2 - x1) * 0.2);
           arcPath.setAttribute("d", `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
           arcPath.classList.remove("hidden");
         }
@@ -1606,7 +1577,6 @@
       }
     }
 
-    // === AÑADIR CAMBIOS POR FOTO EN UN SOLO PASO ===
     function getStoredGeminiKey() {
       try {
         return (localStorage.getItem(GEMINI_KEY_STORAGE) || "").trim();
@@ -2369,7 +2339,6 @@
       };
     }
 
-    // === MODO OFFLINE EN ARCHIVO UNICO ===
     const OFFLINE_META_KEY = "turnos_familia_offline_meta_v1";
 
     function markOfflineReady() {
@@ -2421,12 +2390,10 @@
       if (location.protocol !== "https:" && location.protocol !== "http:") return;
       try {
         const swCode = [
-          'const CACHE_NAME = "turnos-familia-offline-v44";',
+          'const CACHE_NAME = "turnos-familia-offline-v45";',
           'const ASSETS = [',
           '  self.location.href,',
-          '  "mapa%20mundi.jpg",',
-          '  "mapa-mundi.jpg",',
-          '  "mapamundi.jpg",',
+          '  "1000004333.jpg",',
           '  "https://cdn.tailwindcss.com",',
           '  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",',
           '  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",',
