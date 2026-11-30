@@ -23,16 +23,20 @@
   </script>
   <style>
     .day-cell {
-      min-height: 46px;
+      min-height: 44px;
       transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
     @media (min-width: 640px) {
       .day-cell {
-        min-height: 62px;
+        min-height: 58px;
       }
     }
     .day-cell:active {
       transform: scale(0.97);
+    }
+    body.locked-no-scroll {
+      overflow: hidden;
+      overscroll-behavior: none;
     }
   </style>
 </head>
@@ -84,10 +88,11 @@
     </div>
   </div>
 
-  <div id="app" class="max-w-3xl lg:max-w-6xl mx-auto px-2.5 sm:px-6 py-2 pb-10">
+  <div id="app" class="max-w-3xl lg:max-w-6xl mx-auto px-2 sm:px-6 py-1.5 pb-4">
     <span id="syncBadge" class="sr-only">Modo local · Listo para Firebase</span>
-    <!-- Cabecera compacta sin título a la izquierda -->
-    <header class="flex items-center justify-end gap-2 mb-2">
+
+    <!-- Cabecera superior solo en modo desbloqueado (en bloqueado va dentro de la barra del mes) -->
+    <header id="unlockedTopHeader" class="hidden items-center justify-end gap-2 mb-2">
       <div class="flex items-center gap-1.5 shrink-0">
         <span id="headerLocalClock" class="shrink-0 px-2 py-1 rounded-lg text-[10px] font-bold border border-slate-200 bg-slate-100 text-slate-800 tabular-nums">🕐 --:--</span>
         <span id="offlineStatusBadge" class="shrink-0 px-2 py-1 rounded-lg text-[10px] font-medium border border-emerald-200 bg-emerald-50 text-emerald-800">📶 Guardado en movil</span>
@@ -104,29 +109,44 @@
     <!-- Espacio de trabajo -->
     <div id="workspaceGrid" class="grid grid-cols-1 gap-2">
       <div id="leftColumn" class="min-w-0">
-        <!-- Selector de mes y leyenda compacta -->
-        <section class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-2 sm:p-3 mb-2">
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <button
-              id="prevMonthBtn"
-              onclick="changeMonth(-1)"
-              class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 text-sm cursor-pointer"
-              aria-label="Mes anterior"
-            >
-              ‹
-            </button>
-            <div class="text-center leading-none">
-              <h2 id="monthTitle" class="text-sm sm:text-base font-bold text-slate-900 capitalize">Diciembre 2026</h2>
-              <p id="monthStats" class="text-[10px] sm:text-[11px] text-slate-500 mt-0.5"></p>
+        <!-- Selector de mes (integra hora, offline y desbloquear en modo bloqueado) + leyenda -->
+        <section id="monthSwipeZone" class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-2 sm:p-3 mb-2">
+          <div class="flex items-center justify-between gap-1.5 mb-1.5">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <button
+                id="prevMonthBtn"
+                onclick="changeMonth(-1)"
+                class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 text-sm cursor-pointer"
+                aria-label="Mes anterior"
+              >
+                ‹
+              </button>
+              <div class="leading-none min-w-0">
+                <h2 id="monthTitle" class="text-xs sm:text-base font-bold text-slate-900 capitalize truncate">Diciembre 2026</h2>
+                <p id="monthStats" class="text-[9px] sm:text-[11px] text-slate-500 mt-0.5 truncate"></p>
+              </div>
+              <button
+                id="nextMonthBtn"
+                onclick="changeMonth(1)"
+                class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 text-sm cursor-pointer"
+                aria-label="Mes siguiente"
+              >
+                ›
+              </button>
             </div>
-            <button
-              id="nextMonthBtn"
-              onclick="changeMonth(1)"
-              class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 text-sm cursor-pointer"
-              aria-label="Mes siguiente"
-            >
-              ›
-            </button>
+
+            <!-- Controles integrados en la fila del mes cuando está bloqueado -->
+            <div id="lockedMonthControls" class="flex items-center gap-1 shrink-0">
+              <span id="monthLocalClock" class="shrink-0 px-1.5 py-1 rounded-lg text-[9px] sm:text-[10px] font-bold border border-slate-200 bg-slate-100 text-slate-800 tabular-nums">🕐 --:--</span>
+              <span id="monthOfflineBadge" class="shrink-0 px-1.5 py-1 rounded-lg text-[9px] sm:text-[10px] font-medium border border-emerald-200 bg-emerald-50 text-emerald-800">📶 Offline</span>
+              <button
+                id="btnMonthLockToggle"
+                onclick="handleLockClick()"
+                class="shrink-0 px-2 py-1 rounded-lg text-[10px] sm:text-[11px] font-medium border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+              >
+                🔒 Desbloquear
+              </button>
+            </div>
           </div>
 
           <div class="grid grid-cols-5 gap-1 text-[9px] sm:text-xs font-medium">
@@ -154,7 +174,7 @@
         </section>
 
         <!-- Calendario mensual -->
-        <section class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-2 sm:p-3 mb-2">
+        <section id="calendarSwipeZone" class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-2 sm:p-3 mb-2">
           <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-slate-400 uppercase mb-1">
             <div>Lun</div>
             <div>Mar</div>
@@ -167,18 +187,35 @@
           <div id="calendarGrid" class="grid grid-cols-7 gap-1"></div>
         </section>
 
-        <!-- Detalle del día seleccionado -->
-        <section id="dayDetailCard" class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-2.5 sm:p-3 mb-2">
+        <!-- Detalle del día seleccionado (ficha larga oculta hasta desplegar si hay información extra) -->
+        <section id="dayDetailCard" class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-2 sm:p-3">
           <div class="flex items-start justify-between gap-2">
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-1.5 mb-1">
+            <div class="min-w-0 flex-1">
+              <div class="flex flex-wrap items-center gap-1.5 mb-0.5">
                 <span id="detailBadge" class="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold"></span>
                 <h3 id="detailDateTitle" class="text-xs sm:text-sm font-bold text-slate-900 capitalize"></h3>
               </div>
               <p id="detailHeadline" class="text-xs sm:text-sm font-semibold text-slate-800"></p>
-              <p id="detailMadridBar" class="text-[11px] font-semibold text-indigo-700 bg-indigo-50/90 border border-indigo-200/80 rounded-lg px-2 py-0.5 mt-1 inline-block tabular-nums"></p>
-              <p id="detailNotes" class="text-[11px] sm:text-xs text-slate-600 mt-1 leading-snug"></p>
+              <p id="detailMadridBar" class="text-[10px] sm:text-[11px] font-semibold text-indigo-700 bg-indigo-50/90 border border-indigo-200/80 rounded-lg px-2 py-0.5 mt-1 inline-block tabular-nums"></p>
+
+              <!-- Desplegable solo visible si el día tiene información extra y el usuario toca para desplegar -->
+              <div id="detailExtraWrapper" class="hidden mt-1.5">
+                <button
+                  type="button"
+                  id="detailExpandBtn"
+                  onclick="toggleDayExtraDetails()"
+                  aria-expanded="false"
+                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition cursor-pointer"
+                >
+                  <span id="detailExpandLabel">▸ Ver información del día</span>
+                </button>
+                <div
+                  id="detailExtraPanel"
+                  class="hidden mt-1.5 p-2.5 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px] sm:text-xs text-slate-700 leading-relaxed whitespace-pre-line max-h-44 overflow-y-auto"
+                ></div>
+              </div>
             </div>
+
             <button
               id="editDayBtn"
               onclick="openDayEditor()"
@@ -606,6 +643,7 @@
     let currentMonthIndex = 11; // 11 = Diciembre
     let selectedDateKey = "2026-12-03";
     let isUnlocked = false;
+    let isDayExtraExpanded = false;
     let dbRef = null;
     let isEditingDay = false;
     let isSyncingToFirebase = false;
@@ -695,7 +733,7 @@
           status: "home",
           tag: "Libre",
           headline: "En casa libre",
-          notes: "Sin datos.",
+          notes: "",
         };
       }
       return map;
@@ -706,6 +744,23 @@
         rosterData[monthKey] = buildEmptyMonthMap(monthKey);
       }
       return rosterData[monthKey];
+    }
+
+    function hasSubstantialDayExtra(item) {
+      if (!item) return false;
+      const raw = String(item.notes || "").trim();
+      if (!raw) return false;
+      const genericNotes = new Set([
+        "sin datos.",
+        "sin actividad programada.",
+        "día libre en madrid.",
+        "día libre en madrid, sin turnos ni reservas.",
+        "periodo de vacaciones en madrid.",
+        "día de imaginaria asignado.",
+        "día de reserva asignado.",
+      ]);
+      if (genericNotes.has(raw.toLowerCase())) return false;
+      return raw.length > 0;
     }
 
     function renderAll() {
@@ -758,6 +813,7 @@
         btn.type = "button";
         btn.onclick = () => {
           selectedDateKey = dk;
+          isDayExtraExpanded = false;
           renderAll();
         };
         btn.className = `day-cell rounded-xl border p-1.5 sm:p-2 text-left flex flex-col justify-between cursor-pointer ${
@@ -804,6 +860,17 @@
       updateUndoBackupButtonVisibility();
     }
 
+    function toggleDayExtraDetails() {
+      isDayExtraExpanded = !isDayExtraExpanded;
+      const panel = document.getElementById("detailExtraPanel");
+      const btn = document.getElementById("detailExpandBtn");
+      const lbl = document.getElementById("detailExpandLabel");
+      if (!panel || !btn || !lbl) return;
+      panel.classList.toggle("hidden", !isDayExtraExpanded);
+      btn.setAttribute("aria-expanded", String(isDayExtraExpanded));
+      lbl.textContent = isDayExtraExpanded ? "▾ Ocultar información del día" : "▸ Ver información del día";
+    }
+
     function renderDayDetail(monthMap) {
       if (!selectedDateKey || !selectedDateKey.startsWith(getMonthKey(currentYear, currentMonthIndex))) {
         selectedDateKey = `${getMonthKey(currentYear, currentMonthIndex)}-01`;
@@ -841,7 +908,28 @@
         month: "long",
       });
       document.getElementById("detailHeadline").textContent = item.headline;
-      document.getElementById("detailNotes").textContent = item.notes || "";
+
+      const extraWrapper = document.getElementById("detailExtraWrapper");
+      const extraPanel = document.getElementById("detailExtraPanel");
+      const expandBtn = document.getElementById("detailExpandBtn");
+      const expandLabel = document.getElementById("detailExpandLabel");
+      const hasExtra = hasSubstantialDayExtra(item);
+
+      if (extraWrapper && extraPanel && expandBtn && expandLabel) {
+        if (hasExtra) {
+          extraWrapper.classList.remove("hidden");
+          extraPanel.textContent = item.notes.trim();
+          extraPanel.classList.toggle("hidden", !isDayExtraExpanded);
+          expandBtn.setAttribute("aria-expanded", String(isDayExtraExpanded));
+          expandLabel.textContent = isDayExtraExpanded ? "▾ Ocultar información del día" : "▸ Ver información del día";
+        } else {
+          isDayExtraExpanded = false;
+          extraWrapper.classList.add("hidden");
+          extraPanel.classList.add("hidden");
+          extraPanel.textContent = "";
+        }
+      }
+
       updateMadridClocks();
     }
 
@@ -850,16 +938,69 @@
       currentYear = d.getFullYear();
       currentMonthIndex = d.getMonth();
       selectedDateKey = `${getMonthKey(currentYear, currentMonthIndex)}-01`;
+      isDayExtraExpanded = false;
       renderAll();
+    }
+
+    function setupMonthSwipeGestures() {
+      const zones = [
+        document.getElementById("monthSwipeZone"),
+        document.getElementById("calendarSwipeZone"),
+      ].filter(Boolean);
+
+      for (const zone of zones) {
+        let startX = 0;
+        let startY = 0;
+        let tracking = false;
+
+        zone.addEventListener(
+          "touchstart",
+          (ev) => {
+            if (!ev.touches || ev.touches.length !== 1) return;
+            startX = ev.touches[0].clientX;
+            startY = ev.touches[0].clientY;
+            tracking = true;
+          },
+          { passive: true }
+        );
+
+        zone.addEventListener(
+          "touchend",
+          (ev) => {
+            if (!tracking || !ev.changedTouches || ev.changedTouches.length !== 1) return;
+            tracking = false;
+            const dx = ev.changedTouches[0].clientX - startX;
+            const dy = ev.changedTouches[0].clientY - startY;
+            if (Math.abs(dx) >= 55 && Math.abs(dx) > Math.abs(dy) * 1.35) {
+              if (dx < 0) {
+                changeMonth(1);
+              } else {
+                changeMonth(-1);
+              }
+            }
+          },
+          { passive: true }
+        );
+      }
     }
 
     function syncWorkspaceLayout() {
       const grid = document.getElementById("workspaceGrid");
       const rightCol = document.getElementById("rightColumn");
       const editPanel = document.getElementById("editPanel");
+      const topHeader = document.getElementById("unlockedTopHeader");
+      const monthControls = document.getElementById("lockedMonthControls");
       const isLandscape = window.matchMedia("(orientation: landscape) and (min-width: 640px)").matches || window.innerWidth >= 1024;
 
       if (isUnlocked) {
+        document.body.classList.remove("locked-no-scroll");
+        if (topHeader) {
+          topHeader.classList.remove("hidden");
+          topHeader.classList.add("flex");
+        }
+        if (monthControls) {
+          monthControls.classList.add("hidden");
+        }
         rightCol.classList.remove("hidden");
         editPanel.classList.remove("hidden");
         if (isLandscape) {
@@ -872,6 +1013,14 @@
           rightCol.className = "min-w-0";
         }
       } else {
+        document.body.classList.add("locked-no-scroll");
+        if (topHeader) {
+          topHeader.classList.add("hidden");
+          topHeader.classList.remove("flex");
+        }
+        if (monthControls) {
+          monthControls.classList.remove("hidden");
+        }
         rightCol.classList.add("hidden");
         editPanel.classList.add("hidden");
         grid.className = "grid grid-cols-1 gap-2";
@@ -968,6 +1117,7 @@
       dismissKeyboard();
       isUnlocked = false;
       isEditingDay = false;
+      isDayExtraExpanded = false;
       document.getElementById("editDayModal").classList.add("hidden");
       document.getElementById("geminiKeyModal").classList.add("hidden");
       document.getElementById("btnLockToggle").textContent = "🔒 Desbloquear";
@@ -1018,7 +1168,7 @@
       document.getElementById("editStatusSelect").value = "home";
       document.getElementById("editTagInput").value = "Libre";
       document.getElementById("editHeadlineInput").value = "En casa libre";
-      document.getElementById("editNotesInput").value = "Día libre en Madrid.";
+      document.getElementById("editNotesInput").value = "";
       saveDayEdit();
     }
 
@@ -1218,7 +1368,7 @@
       let lastError = null;
 
       for (const modelName of candidates) {
-        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const endpoint = `[https://generativelanguage.googleapis.com/v1beta/models/$](https://generativelanguage.googleapis.com/v1beta/models/$){encodeURIComponent(modelName)}:generateContent?key=${encodeURIComponent(apiKey)}`;
         const resp = await fetch(endpoint, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -1656,7 +1806,7 @@
             status: "home",
             tag: "Libre",
             headline: "En casa libre",
-            notes: "Sin actividad programada.",
+            notes: "",
           };
         }
 
@@ -1692,7 +1842,7 @@
                 status: "home",
                 tag: "Vacaciones",
                 headline: "En casa · Vacaciones",
-                notes: "Periodo de vacaciones en Madrid.",
+                notes: "",
               });
             }
             continue;
@@ -1704,7 +1854,7 @@
                 status: "home",
                 tag: "Libre",
                 headline: "En casa libre",
-                notes: "Día libre en Madrid.",
+                notes: "",
               });
             }
             continue;
@@ -1716,7 +1866,7 @@
                 status: "imaginaria",
                 tag: "Imaginaria",
                 headline: "Imaginaria",
-                notes: "Día de imaginaria asignado.",
+                notes: "",
               });
             }
             continue;
@@ -1728,7 +1878,7 @@
                 status: "reserve",
                 tag: "Reservas",
                 headline: "Reservas",
-                notes: "Día de reserva asignado.",
+                notes: "",
               });
             }
             continue;
@@ -1753,9 +1903,7 @@
                 headline: isFirstDayOfStay
                   ? `${hInfo.name} · ${hotelCity}`
                   : `Fuera en ${hotelCity} · ${hInfo.name}`,
-                notes: isFirstDayOfStay
-                  ? hInfo.fullSummary
-                  : `Estancia en ${hInfo.name} (${hInfo.shortSummary}).`,
+                notes: hInfo.fullSummary,
                 _hotelStayKey: stayKey,
               });
             }
@@ -1836,6 +1984,7 @@
         currentYear = y;
         currentMonthIndex = mIdx;
         selectedDateKey = `${mKey}-01`;
+        isDayExtraExpanded = false;
         persistLocalRoster();
         renderAll();
 
@@ -1891,13 +2040,12 @@
       if (transferText) compactParts.push(`Transfer: ${transferText}`);
 
       if (remarks) {
-        const shortRemarks = remarks.length > 260 ? remarks.slice(0, 257).trim() + "..." : remarks;
-        compactParts.push(`Notas: ${shortRemarks}`);
+        compactParts.push(`Notas: ${remarks}`);
       }
 
       return {
         name,
-        fullSummary: compactParts.join(" | "),
+        fullSummary: compactParts.join("\n"),
         shortSummary: `${name}${transfer ? ` · Transfer: ${transfer}` : ""}${laundry ? ` · Lavanderia: ${laundry}` : ""}`,
       };
     }
@@ -1917,10 +2065,9 @@
     }
 
     function updateOfflineBadge() {
-      const badge = document.getElementById("offlineStatusBadge");
-      if (!badge) return;
       const online = navigator.onLine;
       let savedText = "Guardado en movil";
+      let shortText = online ? "📶 Offline" : "✈️ Sin datos";
       try {
         const meta = JSON.parse(localStorage.getItem(OFFLINE_META_KEY) || "null");
         if (meta && meta.savedAt) {
@@ -1929,13 +2076,26 @@
             const hh = String(dt.getHours()).padStart(2, "0");
             const mm = String(dt.getMinutes()).padStart(2, "0");
             savedText = `Offline listo (${hh}:${mm})`;
+            shortText = online ? `📶 ${hh}:${mm}` : `✈️ ${hh}:${mm}`;
           }
         }
       } catch (_) {}
-      badge.textContent = online ? `📶 ${savedText}` : `✈️ Sin datos · ${savedText}`;
-      badge.className = online
-        ? "shrink-0 px-2 py-1 rounded-lg text-[10px] font-medium border border-emerald-200 bg-emerald-50 text-emerald-800"
-        : "shrink-0 px-2 py-1 rounded-lg text-[10px] font-semibold border border-amber-300 bg-amber-50 text-amber-900";
+
+      const badge = document.getElementById("offlineStatusBadge");
+      if (badge) {
+        badge.textContent = online ? `📶 ${savedText}` : `✈️ Sin datos · ${savedText}`;
+        badge.className = online
+          ? "shrink-0 px-2 py-1 rounded-lg text-[10px] font-medium border border-emerald-200 bg-emerald-50 text-emerald-800"
+          : "shrink-0 px-2 py-1 rounded-lg text-[10px] font-semibold border border-amber-300 bg-amber-50 text-amber-900";
+      }
+
+      const monthBadge = document.getElementById("monthOfflineBadge");
+      if (monthBadge) {
+        monthBadge.textContent = shortText;
+        monthBadge.className = online
+          ? "shrink-0 px-1.5 py-1 rounded-lg text-[9px] sm:text-[10px] font-medium border border-emerald-200 bg-emerald-50 text-emerald-800"
+          : "shrink-0 px-1.5 py-1 rounded-lg text-[9px] sm:text-[10px] font-semibold border border-amber-300 bg-amber-50 text-amber-900";
+      }
     }
 
     function registerEmbeddedServiceWorker() {
@@ -1943,15 +2103,15 @@
       if (location.protocol !== "https:" && location.protocol !== "http:") return;
       try {
         const swCode = [
-          'const CACHE_NAME = "turnos-familia-offline-v38";',
+          'const CACHE_NAME = "turnos-familia-offline-v39";',
           'const ASSETS = [',
           '  self.location.href,',
-          '  "https://cdn.tailwindcss.com",',
-          '  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js",',
-          '  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",',
-          '  "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",',
-          '  "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",',
-          '  "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"',
+          '  "[https://cdn.tailwindcss.com](https://cdn.tailwindcss.com)",',
+          '  "[https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js](https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js)",',
+          '  "[https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js](https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js)",',
+          '  "[https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js](https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js)",',
+          '  "[https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js)",',
+          '  "[https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js](https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js)"',
           '];',
           'self.addEventListener("install", (event) => {',
           '  event.waitUntil(',
@@ -2151,6 +2311,10 @@
       if (headerClock) {
         headerClock.textContent = `🕐 ${currentPlace} ${localNow}`;
       }
+      const monthClock = document.getElementById("monthLocalClock");
+      if (monthClock) {
+        monthClock.textContent = `🕐 ${currentPlace} ${localNow}`;
+      }
 
       const monthKey = getMonthKey(currentYear, currentMonthIndex);
       const monthMap = ensureMonthMap(monthKey);
@@ -2340,6 +2504,7 @@
     loadSavedFirebaseInputs();
     loadSavedGeminiKeyInput();
     initFirebaseFromConfig();
+    setupMonthSwipeGestures();
     syncWorkspaceLayout();
     renderAll();
     updateMadridClocks();
