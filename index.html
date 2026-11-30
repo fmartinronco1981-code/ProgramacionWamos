@@ -23,12 +23,12 @@
   </script>
   <style>
     .day-cell {
-      min-height: 46px;
+      min-height: 48px;
       transition: transform 0.12s ease, box-shadow 0.12s ease;
     }
     @media (min-width: 640px) {
       .day-cell {
-        min-height: 62px;
+        min-height: 64px;
       }
     }
     .day-cell:active {
@@ -123,7 +123,7 @@
     <!-- Espacio de trabajo -->
     <div id="workspaceGrid" class="grid grid-cols-1 gap-2">
       <div id="leftColumn" class="min-w-0">
-        <!-- Selector de mes, controles integrados en modo bloqueado y leyenda compacta -->
+        <!-- Selector de mes y controles integrados arriba en modo bloqueado -->
         <section class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-2 sm:p-3 mb-2">
           <div class="flex items-center justify-between gap-2 mb-1.5">
             <button
@@ -152,15 +152,15 @@
             </button>
           </div>
 
-          <!-- Fila integrada dentro del bloque del mes cuando la app está bloqueada -->
-          <div id="lockedMonthMetaBar" class="flex flex-wrap items-center justify-center sm:justify-between gap-1.5 pt-1.5 pb-2 mb-1.5 border-t border-slate-100">
-            <span id="headerLocalClock" class="px-2 py-0.5 rounded-lg text-[10px] font-bold border border-slate-200 bg-slate-100 text-slate-800 tabular-nums">🕐 --:--</span>
-            <span id="offlineStatusBadge" class="px-2 py-0.5 rounded-lg text-[10px] font-medium border border-emerald-200 bg-emerald-50 text-emerald-800">📶 Guardado en movil</span>
+          <!-- Fila superior dentro de la tarjeta del mes cuando la app está bloqueada -->
+          <div id="lockedMonthMetaBar" class="flex flex-wrap items-center justify-between gap-1.5 pb-2 mb-1.5 border-b border-slate-100">
+            <span id="headerLocalClock" class="px-2 py-0.5 rounded-full text-[10px] font-bold border border-slate-200 bg-slate-100 text-slate-800 tabular-nums">🕐 --:--</span>
+            <span id="offlineStatusBadge" class="px-2 py-0.5 rounded-full text-[10px] font-medium border border-emerald-200 bg-emerald-50 text-emerald-800">📶 Guardado en movil</span>
             <button
               id="btnLockToggle"
               type="button"
               onclick="handleLockClick()"
-              class="px-2 py-0.5 rounded-lg text-[10px] font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition cursor-pointer"
+              class="px-2.5 py-0.5 rounded-full text-[10px] font-semibold border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 transition cursor-pointer"
             >
               🔒 Desbloquear
             </button>
@@ -221,7 +221,7 @@
               <button
                 id="extraInfoBtn"
                 type="button"
-                onclick="openExtraInfoModal()"
+                onclick="openExtraInfoModalForKey(selectedDateKey)"
                 class="hidden px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm cursor-pointer"
               >
                 ℹ️ Info
@@ -607,6 +607,14 @@
       return String(code || "").trim().toUpperCase();
     }
 
+    function formatMonthTitle(dateObj) {
+      const raw = dateObj.toLocaleDateString("es-ES", {
+        month: "long",
+        year: "numeric",
+      });
+      return raw.replace(/\s+de\s+/i, " ");
+    }
+
     function buildDecember2026() {
       const days = {};
       for (let d = 1; d <= 31; d++) {
@@ -800,12 +808,14 @@
       return notes.includes("|") || notes.length >= 115;
     }
 
-    function openExtraInfoModal() {
-      const monthKey = getMonthKey(currentYear, currentMonthIndex);
-      const item = ensureMonthMap(monthKey)[selectedDateKey];
+    function openExtraInfoModalForKey(dateKey) {
+      const targetKey = dateKey || selectedDateKey;
+      if (!targetKey) return;
+      const mKey = targetKey.slice(0, 7);
+      const item = ensureMonthMap(mKey)[targetKey];
       if (!item) return;
 
-      const [y, m, d] = selectedDateKey.split("-").map(Number);
+      const [y, m, d] = targetKey.split("-").map(Number);
       const dt = new Date(y, m - 1, d);
       const dateStr = dt.toLocaleDateString("es-ES", {
         weekday: "long",
@@ -837,10 +847,7 @@
       const monthMap = ensureMonthMap(monthKey);
       const dateObj = new Date(currentYear, currentMonthIndex, 1);
 
-      document.getElementById("monthTitle").textContent = dateObj.toLocaleDateString("es-ES", {
-        month: "long",
-        year: "numeric",
-      });
+      document.getElementById("monthTitle").textContent = formatMonthTitle(dateObj);
 
       const values = Object.values(monthMap);
       const homeCount = values.filter((x) => x.status === "home").length;
@@ -875,6 +882,10 @@
         const dk = `${monthKey}-${String(d).padStart(2, "0")}`;
         const item = monthMap[dk] || { status: "home", tag: "Libre", headline: "En casa libre", notes: "" };
         const isSelected = dk === selectedDateKey;
+        const showCellInfoBtn = hasExtraDetail(item);
+
+        const cellWrap = document.createElement("div");
+        cellWrap.className = "relative";
 
         const btn = document.createElement("button");
         btn.type = "button";
@@ -882,7 +893,7 @@
           selectedDateKey = dk;
           renderAll();
         };
-        btn.className = `day-cell rounded-xl border p-1.5 sm:p-2 text-left flex flex-col justify-between cursor-pointer ${
+        btn.className = `w-full h-full day-cell rounded-xl border p-1.5 sm:p-2 text-left flex flex-col justify-between cursor-pointer ${
           styleMap[item.status] || styleMap.home
         } ${isSelected ? "ring-2 ring-slate-900 shadow-sm" : ""}`;
 
@@ -907,9 +918,28 @@
             <span class="text-[11px] sm:text-xs font-bold">${d}</span>
             <span class="text-[8px] sm:text-[9px] font-semibold opacity-75 tabular-nums">${rawDiff}</span>
           </div>
-          <span class="text-[9px] sm:text-[11px] font-bold leading-[1.1] line-clamp-1 mt-0.5">${item.tag || fallbackTag}</span>
+          <span class="text-[9px] sm:text-[11px] font-bold leading-[1.1] line-clamp-1 mt-0.5 ${showCellInfoBtn ? "pr-8" : ""}">${item.tag || fallbackTag}</span>
         `;
-        grid.appendChild(btn);
+        cellWrap.appendChild(btn);
+
+        if (showCellInfoBtn) {
+          const infoChip = document.createElement("button");
+          infoChip.type = "button";
+          infoChip.title = "Ver información completa";
+          infoChip.setAttribute("aria-label", `Información del día ${d}`);
+          infoChip.onclick = (ev) => {
+            ev.stopPropagation();
+            selectedDateKey = dk;
+            renderAll();
+            openExtraInfoModalForKey(dk);
+          };
+          infoChip.className =
+            "absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md text-[8px] sm:text-[9px] font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm cursor-pointer leading-none";
+          infoChip.textContent = "Info";
+          cellWrap.appendChild(infoChip);
+        }
+
+        grid.appendChild(cellWrap);
       }
 
       renderDayDetail(monthMap);
@@ -1975,8 +2005,8 @@
 
       const textVal = online ? `📶 ${savedText}` : `✈️ Sin datos · ${savedText}`;
       const clsVal = online
-        ? "px-2 py-0.5 rounded-lg text-[10px] font-medium border border-emerald-200 bg-emerald-50 text-emerald-800"
-        : "px-2 py-0.5 rounded-lg text-[10px] font-semibold border border-amber-300 bg-amber-50 text-amber-900";
+        ? "px-2 py-0.5 rounded-full text-[10px] font-medium border border-emerald-200 bg-emerald-50 text-emerald-800"
+        : "px-2 py-0.5 rounded-full text-[10px] font-semibold border border-amber-300 bg-amber-50 text-amber-900";
 
       const badge = document.getElementById("offlineStatusBadge");
       if (badge) {
@@ -1996,7 +2026,7 @@
       if (location.protocol !== "https:" && location.protocol !== "http:") return;
       try {
         const swCode = [
-          'const CACHE_NAME = "turnos-familia-offline-v38";',
+          'const CACHE_NAME = "turnos-familia-offline-v39";',
           'const ASSETS = [',
           '  self.location.href,',
           '  "https://cdn.tailwindcss.com",',
