@@ -151,7 +151,7 @@
         <!-- Chincheta fija de Lucía en España (Madrid) -->
         <div
           id="pinLucia"
-          style="left: 46.2%; top: 33.4%;"
+          style="left: 46.2%; top: 38.8%;"
           class="pointer-events-none absolute -translate-x-1/2 -translate-y-full z-20 flex flex-col items-center"
         >
           <div class="px-2 py-0.5 rounded-full bg-rose-50/95 border-2 border-rose-500 text-rose-950 text-[10px] sm:text-xs font-extrabold shadow-md whitespace-nowrap mb-0.5">
@@ -167,7 +167,7 @@
         <!-- Chincheta dinámica de Papá en su destino / ubicación -->
         <div
           id="pinDad"
-          style="left: 46.2%; top: 33.4%;"
+          style="left: 46.2%; top: 38.8%;"
           class="hidden pointer-events-none absolute -translate-x-1/2 -translate-y-full z-30 flex flex-col items-center transition-all duration-300"
         >
           <div class="px-2 py-0.5 rounded-full bg-indigo-50/95 border-2 border-indigo-600 text-indigo-950 text-[10px] sm:text-xs font-extrabold shadow-md whitespace-nowrap mb-0.5">
@@ -984,58 +984,58 @@
     ];
     let userMapCandidateIdx = 0;
 
-    // Coordenadas calibradas en porcentaje (x%, y%) sobre la foto infantil adjunta
+    // Coordenadas recalibradas en porcentaje (x%, y%) sobre la foto infantil adjunta
     const USER_MAP_CALIBRATED_PINS = {
-      LEMD: { x: 46.2, y: 33.4 }, // España (Madrid)
-      LEBL: { x: 47.4, y: 33.1 }, // Barcelona
-      LEPA: { x: 47.5, y: 34.0 }, // Palma
-      LEAL: { x: 46.8, y: 34.3 }, // Alicante
-      LEMG: { x: 45.7, y: 34.8 }, // Málaga
-      LEZL: { x: 45.4, y: 34.6 }, // Sevilla
-      LEVC: { x: 46.7, y: 33.9 }, // Valencia
-      LEBB: { x: 46.1, y: 32.5 }, // Bilbao
-      GCTS: { x: 42.6, y: 39.2 }, // Tenerife
-      GCLP: { x: 43.1, y: 39.4 }, // Gran Canaria
-      LPPT: { x: 44.8, y: 34.1 }, // Lisboa
-      LPPR: { x: 45.0, y: 33.1 }, // Oporto
-      LFPG: { x: 47.6, y: 29.8 }, // París
-      LFPO: { x: 47.6, y: 29.9 }, // París Orly
-      EGLL: { x: 46.9, y: 28.4 }, // Londres
-      EGKK: { x: 46.9, y: 28.5 }, // Londres Gatwick
-      EHAM: { x: 48.3, y: 28.1 }, // Ámsterdam
-      EDDF: { x: 49.4, y: 29.1 }, // Fráncfort
-      EDDM: { x: 50.2, y: 30.0 }, // Múnich
-      LSZH: { x: 49.3, y: 30.5 }, // Zúrich
-      LIRF: { x: 50.6, y: 32.8 }, // Roma
-      LIMC: { x: 49.6, y: 31.3 }, // Milán
-      OMAA: { x: 61.9, y: 41.2 }, // Abu Dabi
-      OMDB: { x: 62.2, y: 40.8 }, // Dubái
-      OTHH: { x: 61.1, y: 40.7 }, // Doha
-      SKBO: { x: 27.6, y: 51.2 }, // Bogotá
-      SKRG: { x: 27.2, y: 50.4 }, // Medellín
-      SKCL: { x: 26.9, y: 51.7 }, // Cali
-      SBGR: { x: 34.8, y: 65.8 }, // São Paulo
-      SBGL: { x: 35.7, y: 65.4 }, // Río de Janeiro
-      MMMX: { x: 20.8, y: 43.6 }, // México
-      MMUN: { x: 24.1, y: 42.8 }, // Cancún
-      SCEL: { x: 28.6, y: 71.0 }, // Santiago de Chile
-      FMEE: { x: 62.1, y: 64.4 }, // Isla Reunión
-      KJFK: { x: 27.7, y: 33.3 }, // Nueva York
-      KMIA: { x: 26.0, y: 40.6 }, // Miami
-      KLAX: { x: 15.6, y: 36.6 }, // Los Ángeles
-      MPTO: { x: 26.2, y: 48.9 }, // Panamá
-      SEQM: { x: 26.4, y: 53.6 }, // Quito
-      SPJC: { x: 26.8, y: 59.8 }, // Lima
-      MDSD: { x: 28.8, y: 44.3 }  // Santo Domingo
+      LEMD: { x: 46.2, y: 38.8 }, // España (Madrid)
+      LEBL: { x: 47.4, y: 38.5 }, // Barcelona
+      LEPA: { x: 47.5, y: 39.4 }, // Palma
+      LEAL: { x: 46.8, y: 39.7 }, // Alicante
+      LEMG: { x: 45.7, y: 40.2 }, // Málaga
+      LEZL: { x: 45.4, y: 40.0 }, // Sevilla
+      LEVC: { x: 46.7, y: 39.3 }, // Valencia
+      LEBB: { x: 46.1, y: 37.9 }, // Bilbao
+      GCTS: { x: 42.6, y: 44.6 }, // Tenerife
+      GCLP: { x: 43.1, y: 44.8 }, // Gran Canaria
+      LPPT: { x: 44.8, y: 39.5 }, // Lisboa
+      LPPR: { x: 45.0, y: 38.5 }, // Oporto
+      LFPG: { x: 47.6, y: 35.2 }, // París
+      LFPO: { x: 47.6, y: 35.3 }, // París Orly
+      EGLL: { x: 46.9, y: 33.8 }, // Londres
+      EGKK: { x: 46.9, y: 33.9 }, // Londres Gatwick
+      EHAM: { x: 48.3, y: 33.5 }, // Ámsterdam
+      EDDF: { x: 49.4, y: 34.5 }, // Fráncfort
+      EDDM: { x: 50.2, y: 35.4 }, // Múnich
+      LSZH: { x: 49.3, y: 35.9 }, // Zúrich
+      LIRF: { x: 50.6, y: 38.2 }, // Roma
+      LIMC: { x: 49.6, y: 36.7 }, // Milán
+      OMAA: { x: 61.9, y: 46.6 }, // Abu Dabi
+      OMDB: { x: 62.2, y: 46.2 }, // Dubái
+      OTHH: { x: 61.1, y: 46.1 }, // Doha
+      SKBO: { x: 27.6, y: 56.6 }, // Bogotá
+      SKRG: { x: 27.2, y: 55.8 }, // Medellín
+      SKCL: { x: 26.9, y: 57.1 }, // Cali
+      SBGR: { x: 34.8, y: 71.2 }, // São Paulo
+      SBGL: { x: 35.7, y: 70.8 }, // Río de Janeiro
+      MMMX: { x: 20.8, y: 49.0 }, // México
+      MMUN: { x: 24.1, y: 48.2 }, // Cancún
+      SCEL: { x: 28.6, y: 76.4 }, // Santiago de Chile
+      FMEE: { x: 62.1, y: 69.8 }, // Isla Reunión
+      KJFK: { x: 27.7, y: 38.7 }, // Nueva York
+      KMIA: { x: 26.0, y: 46.0 }, // Miami
+      KLAX: { x: 15.6, y: 42.0 }, // Los Ángeles
+      MPTO: { x: 26.2, y: 54.3 }, // Panamá
+      SEQM: { x: 26.4, y: 59.0 }, // Quito
+      SPJC: { x: 26.8, y: 65.2 }, // Lima
+      MDSD: { x: 28.8, y: 49.7 }  // Santo Domingo
     };
 
     function latLonToUserMapPercent(latDeg, lonDeg) {
-      // Proyección lineal calibrada a los bordes del mapa de la imagen adjunta
+      // Proyección lineal recalibrada a los bordes del mapa de la imagen adjunta
       const x = ((lonDeg + 178) / 366) * 95.5 + 1.5;
-      const y = ((83 - latDeg) / 160) * 82.0 + 13.5;
+      const y = ((83 - latDeg) / 160) * 82.0 + 18.9;
       return {
         x: Math.max(4, Math.min(96, Number(x.toFixed(2)))),
-        y: Math.max(12, Math.min(92, Number(y.toFixed(2)))),
+        y: Math.max(15, Math.min(94, Number(y.toFixed(2)))),
       };
     }
 
@@ -2421,7 +2421,7 @@
       if (location.protocol !== "https:" && location.protocol !== "http:") return;
       try {
         const swCode = [
-          'const CACHE_NAME = "turnos-familia-offline-v43";',
+          'const CACHE_NAME = "turnos-familia-offline-v44";',
           'const ASSETS = [',
           '  self.location.href,',
           '  "mapa%20mundi.jpg",',
