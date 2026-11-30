@@ -135,7 +135,7 @@
           No se encontró la imagen del mapamundi en la carpeta de la web. Asegúrate de que esté junto a <strong>index.html</strong>.
         </div>
 
-        <!-- Capa SVG para el arco entre España y el país de Papá -->
+        <!-- Capa SVG para el arco entre España y el punto del ID de Papá -->
         <svg id="worldMapFlightArcSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 w-full h-full z-10">
           <path
             id="worldMapFlightArcPath"
@@ -149,21 +149,21 @@
           />
         </svg>
 
-        <!-- Marcador de Lucía: carita + nombre + mástil vertical hasta el punto exacto (sin chincheta) -->
+        <!-- Marcador de Lucía: carita + nombre + mástil hasta el ID de destino (sin chincheta) -->
         <div
           id="pinLucia"
-          style="left: 45.9%; top: 32.2%;"
+          style="left: 45.6%; top: 33.4%;"
           class="pointer-events-none absolute -translate-x-1/2 -translate-y-full z-20 flex flex-col items-center"
         >
           <div class="flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50/95 border border-rose-500 text-rose-950 text-[10px] sm:text-xs font-extrabold shadow-sm whitespace-nowrap">
             <span>👧</span>
             <span id="pinLuciaLabel">Lucía</span>
           </div>
-          <div class="w-0.5 h-6 sm:h-8 bg-rose-600"></div>
+          <div class="w-0.5 h-5 sm:h-6 bg-rose-600"></div>
           <div class="w-2 h-2 rounded-full bg-rose-600 ring-2 ring-white -mt-0.5"></div>
         </div>
 
-        <!-- Marcador de Papá: carita + nombre + mástil vertical hasta el punto exacto (sin chincheta) -->
+        <!-- Marcador de Papá: carita + nombre + mástil hasta el ID de destino (sin chincheta) -->
         <div
           id="pinDad"
           style="left: 33.4%; top: 57.8%;"
@@ -173,7 +173,7 @@
             <span>🧔‍♂️</span>
             <span id="pinDadLabel">Papá</span>
           </div>
-          <div class="w-0.5 h-6 sm:h-8 bg-indigo-700"></div>
+          <div class="w-0.5 h-5 sm:h-6 bg-indigo-700"></div>
           <div class="w-2 h-2 rounded-full bg-indigo-700 ring-2 ring-white -mt-0.5"></div>
         </div>
       </div>
@@ -517,9 +517,9 @@
         </div>
 
         <div>
-          <label class="block text-xs font-semibold text-slate-600 mb-1">País, destino o etiqueta visible en el cuadro</label>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">País, estado o ciudad (ID de referencia)</label>
           <div class="relative flex items-center">
-            <input id="editTagInput" type="text" placeholder="Ej: España · Italia · Emiratos Árabes · Colombia · Brasil" class="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <input id="editTagInput" type="text" placeholder="Ej: España · Italia · Emiratos Árabes · Nueva York · Brasil" class="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-300 text-sm" />
             <button type="button" onclick="clearField('editTagInput')" class="absolute right-2 w-6 h-6 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-600 hover:text-white text-xs font-bold flex items-center justify-center transition cursor-pointer" title="Borrar">✕</button>
           </div>
         </div>
@@ -568,181 +568,168 @@
     }
 
     // =========================================================================
-    // CALIBRACIÓN POR PAÍSES DEL MUNDO SOBRE EL MAPAMUNDI EN ESPAÑOL
-    // Coordenadas (x%, y%) referidas al rectángulo exacto de la imagen del mapa
+    // TABLA INTERNA DE REFERENCIA POR ID (#, ID, PAÍS/ESTADO/CIUDAD, X%, Y%)
     // =========================================================================
-    const COUNTRY_COORDS = {
-      // Europa
-      ES: { country: "España", city: "Madrid", tz: "Europe/Madrid", x: 45.9, y: 32.2, aliases: ["ESPANA", "ESPAÑA", "SPAIN", "LEMD", "MAD", "MADRID", "LEBL", "BCN", "BARCELONA", "LEPA", "PMI", "PALMA", "LEAL", "ALC", "ALICANTE", "LEMG", "AGP", "MALAGA", "MÁLAGA", "LEZL", "SVQ", "SEVILLA", "LEVC", "VLC", "VALENCIA", "LEBB", "BIO", "BILBAO", "GCTS", "TFS", "TENERIFE", "GCLP", "LPA", "GRAN CANARIA"] },
-      PT: { country: "Portugal", city: "Lisboa", tz: "Europe/Lisbon", x: 44.8, y: 32.2, aliases: ["PORTUGAL", "LPPT", "LIS", "LISBOA", "LISBON", "LPPR", "OPO", "OPORTO", "PORTO"] },
-      FR: { country: "Francia", city: "París", tz: "Europe/Paris", x: 47.0, y: 28.4, aliases: ["FRANCIA", "FRANCE", "LFPG", "CDG", "PARIS", "PARÍS", "LFPO", "ORY", "ORLY"] },
-      IT: { country: "Italia", city: "Roma", tz: "Europe/Rome", x: 49.5, y: 30.6, aliases: ["ITALIA", "ITALY", "LIRF", "FCO", "ROMA", "ROME", "FIUMICINO", "LIMC", "MXP", "MILAN", "MILÁN"] },
-      GB: { country: "Reino Unido", city: "Londres", tz: "Europe/London", x: 46.1, y: 25.4, aliases: ["REINO UNIDO", "UK", "UNITED KINGDOM", "GRAN BRETANA", "GRAN BRETAÑA", "EGLL", "LHR", "LONDRES", "LONDON", "EGKK", "LGW"] },
-      IE: { country: "Irlanda", city: "Dublín", tz: "Europe/Dublin", x: 44.7, y: 25.1, aliases: ["IRLANDA", "IRELAND", "EIDW", "DUB", "DUBLIN", "DUBLÍN"] },
-      NL: { country: "Países Bajos", city: "Ámsterdam", tz: "Europe/Amsterdam", x: 47.7, y: 26.1, aliases: ["PAISES BAJOS", "PAÍSES BAJOS", "HOLANDA", "NETHERLANDS", "EHAM", "AMS", "AMSTERDAM", "ÁMSTERDAM"] },
-      BE: { country: "Bélgica", city: "Bruselas", tz: "Europe/Brussels", x: 47.4, y: 26.9, aliases: ["BELGICA", "BÉLGICA", "BELGIUM", "EBBR", "BRU", "BRUSELAS", "BRUSSELS"] },
-      DE: { country: "Alemania", city: "Berlín", tz: "Europe/Berlin", x: 48.7, y: 26.4, aliases: ["ALEMANIA", "GERMANY", "EDDF", "FRA", "FRANKFURT", "FRÁNCFORT", "EDDM", "MUC", "MUNICH", "MÚNICH", "EDDB", "BER", "BERLIN", "BERLÍN"] },
-      CH: { country: "Suiza", city: "Zúrich", tz: "Europe/Zurich", x: 48.1, y: 28.1, aliases: ["SUIZA", "SWITZERLAND", "LSZH", "ZRH", "ZURICH", "ZÚRICH", "GINEBRA"] },
-      AT: { country: "Austria", city: "Viena", tz: "Europe/Vienna", x: 49.5, y: 27.8, aliases: ["AUSTRIA", "LOWW", "VIE", "VIENA", "VIENNA"] },
-      PL: { country: "Polonia", city: "Varsovia", tz: "Europe/Warsaw", x: 50.4, y: 26.2, aliases: ["POLONIA", "POLAND", "EPWA", "WAW", "VARSOVIA", "WARSAW"] },
-      CZ: { country: "Chequia", city: "Praga", tz: "Europe/Prague", x: 49.5, y: 27.1, aliases: ["CHEQUIA", "REPUBLICA CHECA", "REPÚBLICA CHECA", "CZECHIA", "LKPR", "PRG", "PRAGA", "PRAGUE"] },
-      SK: { country: "Eslovaquia", city: "Bratislava", tz: "Europe/Bratislava", x: 50.2, y: 27.5, aliases: ["ESLOVAQUIA", "SLOVAKIA", "BRATISLAVA"] },
-      HU: { country: "Hungría", city: "Budapest", tz: "Europe/Budapest", x: 50.3, y: 28.2, aliases: ["HUNGRIA", "HUNGRÍA", "HUNGARY", "LHBP", "BUD", "BUDAPEST"] },
-      RO: { country: "Rumanía", city: "Bucarest", tz: "Europe/Bucharest", x: 51.6, y: 28.5, aliases: ["RUMANIA", "RUMANÍA", "ROMANIA", "LROP", "OTP", "BUCAREST", "BUCHAREST"] },
-      BG: { country: "Bulgaria", city: "Sofía", tz: "Europe/Sofia", x: 51.5, y: 29.6, aliases: ["BULGARIA", "LBSF", "SOF", "SOFIA", "SOFÍA"] },
-      GR: { country: "Grecia", city: "Atenas", tz: "Europe/Athens", x: 51.2, y: 31.4, aliases: ["GRECIA", "GREECE", "LGAV", "ATH", "ATENAS", "ATHENS"] },
-      HR: { country: "Croacia", city: "Zagreb", tz: "Europe/Zagreb", x: 49.7, y: 29.1, aliases: ["CROACIA", "CROATIA", "ZAGREB"] },
-      SI: { country: "Eslovenia", city: "Liubliana", tz: "Europe/Ljubljana", x: 49.3, y: 28.5, aliases: ["ESLOVENIA", "SLOVENIA"] },
-      RS: { country: "Serbia", city: "Belgrado", tz: "Europe/Belgrade", x: 50.8, y: 29.2, aliases: ["SERBIA", "BELGRADO"] },
-      BA: { country: "Bosnia y Herzegovina", city: "Sarajevo", tz: "Europe/Sarajevo", x: 50.3, y: 29.5, aliases: ["BOSNIA", "BOSNIA Y HERZEGOVINA"] },
-      AL: { country: "Albania", city: "Tirana", tz: "Europe/Tirane", x: 50.8, y: 30.5, aliases: ["ALBANIA", "TIRANA"] },
-      NO: { country: "Noruega", city: "Oslo", tz: "Europe/Oslo", x: 48.6, y: 21.1, aliases: ["NORUEGA", "NORWAY", "ENGM", "OSL", "OSLO"] },
-      SE: { country: "Suecia", city: "Estocolmo", tz: "Europe/Stockholm", x: 49.9, y: 21.4, aliases: ["SUECIA", "SWEDEN", "ESSA", "ARN", "ESTOCOLMO", "STOCKHOLM"] },
-      FI: { country: "Finlandia", city: "Helsinki", tz: "Europe/Helsinki", x: 52.1, y: 20.9, aliases: ["FINLANDIA", "FINLAND", "EFHK", "HEL", "HELSINKI"] },
-      DK: { country: "Dinamarca", city: "Copenhague", tz: "Europe/Copenhagen", x: 48.7, y: 24.3, aliases: ["DINAMARCA", "DENMARK", "EKCH", "CPH", "COPENHAGUE", "COPENHAGEN"] },
-      IS: { country: "Islandia", city: "Reikiavik", tz: "Atlantic/Reykjavik", x: 42.3, y: 20.4, aliases: ["ISLANDIA", "ICELAND", "BIKF", "KEF", "REIKIAVIK"] },
-      EE: { country: "Estonia", city: "Tallin", tz: "Europe/Tallinn", x: 51.8, y: 22.7, aliases: ["ESTONIA", "TALLIN", "TALLINN"] },
-      LV: { country: "Letonia", city: "Riga", tz: "Europe/Riga", x: 51.6, y: 23.7, aliases: ["LETONIA", "LATVIA", "RIGA"] },
-      LT: { country: "Lituania", city: "Vilna", tz: "Europe/Vilnius", x: 51.4, y: 24.6, aliases: ["LITUANIA", "LITHUANIA", "VILNA", "VILNIUS"] },
-      BY: { country: "Bielorrusia", city: "Minsk", tz: "Europe/Minsk", x: 52.4, y: 25.3, aliases: ["BIELORRUSIA", "BELARUS", "MINSK"] },
-      UA: { country: "Ucrania", city: "Kiev", tz: "Europe/Kyiv", x: 53.0, y: 27.2, aliases: ["UCRANIA", "UKRAINE", "UKBB", "KBP", "KIEV", "KYIV"] },
-      MD: { country: "Moldavia", city: "Chisináu", tz: "Europe/Chisinau", x: 52.1, y: 28.3, aliases: ["MOLDAVIA", "MOLDOVA"] },
-      TR: { country: "Turquía", city: "Estambul", tz: "Europe/Istanbul", x: 54.0, y: 31.6, aliases: ["TURQUIA", "TURKEY", "LTFM", "IST", "ESTAMBUL", "ISTANBUL", "ANKARA"] },
-      CY: { country: "Chipre", city: "Nicosia", tz: "Asia/Nicosia", x: 54.2, y: 33.6, aliases: ["CHIPRE", "CYPRUS"] },
-      MT: { country: "Malta", city: "La Valeta", tz: "Europe/Malta", x: 49.4, y: 32.8, aliases: ["MALTA"] },
-      LU: { country: "Luxemburgo", city: "Luxemburgo", tz: "Europe/Luxembourg", x: 47.7, y: 27.3, aliases: ["LUXEMBURGO", "LUXEMBOURG"] },
+    const MAP_REFERENCE_ENTRIES = [
+      // Países grandes (con capital y ciudades / estados, incluyendo Nueva York)
+      { num: 1, id: "ESP", country: "España", city: "Madrid", tz: "Europe/Madrid", x: 45.6, y: 33.4, aliases: ["ES", "ESPANA", "ESPAÑA", "SPAIN", "LEMD", "MAD", "LEBL", "BCN", "BARCELONA", "LEPA", "PMI", "PALMA", "LEAL", "ALC", "ALICANTE", "LEMG", "AGP", "MALAGA", "MÁLAGA", "LEZL", "SVQ", "SEVILLA", "LEVC", "VLC", "VALENCIA", "LEBB", "BIO", "BILBAO", "GCTS", "TFS", "TENERIFE", "GCLP", "LPA", "GRAN CANARIA"] },
+      { num: 2, id: "ESP_MAD", country: "España", city: "Madrid", tz: "Europe/Madrid", x: 45.8, y: 32.5, aliases: ["MADRID"] },
+      { num: 3, id: "ESP_BCN", country: "España", city: "Barcelona", tz: "Europe/Madrid", x: 46.8, y: 31.9, aliases: ["BARCELONA", "CATALUNA", "CATALUÑA"] },
+      { num: 4, id: "ESP_SVQ", country: "España", city: "Sevilla", tz: "Europe/Madrid", x: 45.2, y: 33.5, aliases: ["SEVILLA", "ANDALUCIA", "ANDALUCÍA"] },
+      { num: 5, id: "ESP_PMI", country: "España", city: "Palma de Mallorca", tz: "Europe/Madrid", x: 47.2, y: 32.8, aliases: ["PALMA", "MALLORCA", "BALEARES"] },
 
-      // América del Norte y Central / Caribe
-      US: { country: "Estados Unidos", city: "Washington / Nueva York", tz: "America/New_York", x: 20.5, y: 32.6, aliases: ["ESTADOS UNIDOS", "EEUU", "EE.UU.", "USA", "UNITED STATES", "KJFK", "JFK", "NEW YORK", "NUEVA YORK", "KMIA", "MIA", "MIAMI", "KLAX", "LAX", "LOS ANGELES", "LOS ÁNGELES", "KORD", "ORD", "CHICAGO", "KDFW", "DFW", "DALLAS", "KSFO", "SFO", "SAN FRANCISCO", "KIAD", "IAD", "WASHINGTON"] },
-      CA: { country: "Canadá", city: "Ottawa / Toronto", tz: "America/Toronto", x: 21.2, y: 24.2, aliases: ["CANADA", "CANADÁ", "CYYZ", "YYZ", "TORONTO", "CYUL", "YUL", "MONTREAL", "CYVR", "YVR", "VANCOUVER", "OTTAWA"] },
-      MX: { country: "México", city: "Ciudad de México", tz: "America/Mexico_City", x: 19.6, y: 41.8, aliases: ["MEXICO", "MÉXICO", "MMMX", "MEX", "CIUDAD DE MEXICO", "MMUN", "CUN", "CANCUN", "CANCÚN", "GDL", "GUADALAJARA"] },
-      GT: { country: "Guatemala", city: "Ciudad de Guatemala", tz: "America/Guatemala", x: 22.1, y: 45.4, aliases: ["GUATEMALA", "MGGT", "GUA"] },
-      BZ: { country: "Belice", city: "Belmopán", tz: "America/Belize", x: 22.8, y: 45.0, aliases: ["BELICE", "BELIZE"] },
-      SV: { country: "El Salvador", city: "San Salvador", tz: "America/El_Salvador", x: 22.3, y: 46.2, aliases: ["EL SALVADOR", "SALVADOR"] },
-      HN: { country: "Honduras", city: "Tegucigalpa", tz: "America/Tegucigalpa", x: 23.2, y: 45.9, aliases: ["HONDURAS", "TEGUCIGALPA"] },
-      NI: { country: "Nicaragua", city: "Managua", tz: "America/Managua", x: 23.6, y: 46.8, aliases: ["NICARAGUA", "MANAGUA"] },
-      CR: { country: "Costa Rica", city: "San José", tz: "America/Costa_Rica", x: 24.0, y: 48.0, aliases: ["COSTA RICA", "MROC", "SJO", "SAN JOSE", "SAN JOSÉ"] },
-      PA: { country: "Panamá", city: "Panamá", tz: "America/Panama", x: 24.8, y: 48.8, aliases: ["PANAMA", "PANAMÁ", "MPTO", "PTY"] },
-      CU: { country: "Cuba", city: "La Habana", tz: "America/Havana", x: 25.6, y: 41.7, aliases: ["CUBA", "MUHA", "HAV", "LA HABANA", "HABANA"] },
-      DO: { country: "República Dominicana", city: "Santo Domingo", tz: "America/Santo_Domingo", x: 27.6, y: 42.9, aliases: ["REPUBLICA DOMINICANA", "REPÚBLICA DOMINICANA", "DOMINICANA", "MDSD", "SDQ", "SANTO DOMINGO", "PUJ", "PUNTA CANA"] },
-      HT: { country: "Haití", city: "Puerto Príncipe", tz: "America/Port-au-Prince", x: 27.0, y: 43.0, aliases: ["HAITI", "HAITÍ"] },
-      JM: { country: "Jamaica", city: "Kingston", tz: "America/Jamaica", x: 26.2, y: 43.4, aliases: ["JAMAICA", "KINGSTON"] },
-      PR: { country: "Puerto Rico", city: "San Juan", tz: "America/Puerto_Rico", x: 28.6, y: 43.2, aliases: ["PUERTO RICO", "SJU", "SAN JUAN"] },
-      BS: { country: "Bahamas", city: "Nasáu", tz: "America/Nassau", x: 26.4, y: 40.3, aliases: ["BAHAMAS", "NASAU", "NASSAU"] },
+      { num: 6, id: "FRA", country: "Francia", city: "París", tz: "Europe/Paris", x: 47.0, y: 28.4, aliases: ["FR", "FRANCIA", "FRANCE", "LFPG", "CDG", "PARIS", "PARÍS", "LFPO", "ORY", "ORLY"] },
+      { num: 7, id: "FRA_PAR", country: "Francia", city: "París", tz: "Europe/Paris", x: 47.0, y: 28.2, aliases: ["PARIS", "PARÍS"] },
+      { num: 8, id: "FRA_MRS", country: "Francia", city: "Marsella", tz: "Europe/Paris", x: 47.3, y: 29.8, aliases: ["MARSELLA", "MARSEILLE"] },
 
-      // América del Sur (calibradas dentro de cada país en la captura)
-      CO: { country: "Colombia", city: "Bogotá", tz: "America/Bogota", x: 26.3, y: 49.8, aliases: ["COLOMBIA", "SKBO", "BOG", "BOGOTA", "BOGOTÁ", "SKRG", "MDE", "MEDELLIN", "MEDELLÍN", "SKCL", "CLO", "CALI", "CTG", "CARTAGENA"] },
-      VE: { country: "Venezuela", city: "Caracas", tz: "America/Caracas", x: 28.2, y: 49.4, aliases: ["VENEZUELA", "SVMI", "CCS", "CARACAS"] },
-      GY: { country: "Guyana", city: "Georgetown", tz: "America/Guyana", x: 30.2, y: 50.4, aliases: ["GUYANA", "GEORGETOWN"] },
-      SR: { country: "Surinam", city: "Paramaribo", tz: "America/Paramaribo", x: 31.1, y: 50.8, aliases: ["SURINAM", "SURINAME"] },
-      GF: { country: "Guayana Francesa", city: "Cayena", tz: "America/Cayenne", x: 31.9, y: 51.0, aliases: ["GUAYANA FRANCESA"] },
-      EC: { country: "Ecuador", city: "Quito", tz: "America/Guayaquil", x: 25.1, y: 52.6, aliases: ["ECUADOR", "SEQM", "UIO", "QUITO", "GYE", "GUAYAQUIL"] },
-      PE: { country: "Perú", city: "Lima", tz: "America/Lima", x: 25.6, y: 56.6, aliases: ["PERU", "PERÚ", "SPJC", "LIM", "LIMA", "CUZ", "CUSCO"] },
-      BR: { country: "Brasil", city: "Brasilia / São Paulo", tz: "America/Sao_Paulo", x: 33.4, y: 57.8, aliases: ["BRASIL", "BRAZIL", "SBGR", "GRU", "SAO PAULO", "SÃO PAULO", "SBGL", "GIG", "RIO DE JANEIRO", "RIO", "BRASILIA", "BRASÍLIA"] },
-      BO: { country: "Bolivia", city: "La Paz", tz: "America/La_Paz", x: 28.6, y: 60.1, aliases: ["BOLIVIA", "LA PAZ", "SANTA CRUZ"] },
-      PY: { country: "Paraguay", city: "Asunción", tz: "America/Asuncion", x: 30.4, y: 63.4, aliases: ["PARAGUAY", "ASUNCION", "ASUNCIÓN"] },
-      UY: { country: "Uruguay", city: "Montevideo", tz: "America/Montevideo", x: 31.4, y: 68.1, aliases: ["URUGUAY", "SUMU", "MVD", "MONTEVIDEO"] },
-      AR: { country: "Argentina", city: "Buenos Aires", tz: "America/Argentina/Buenos_Aires", x: 29.4, y: 69.2, aliases: ["ARGENTINA", "SAEZ", "EZE", "AEP", "BUENOS AIRES", "CORDOBA", "CÓRDOBA"] },
-      CL: { country: "Chile", city: "Santiago", tz: "America/Santiago", x: 27.6, y: 68.2, aliases: ["CHILE", "SCEL", "SCL", "SANTIAGO", "SANTIAGO DE CHILE"] },
+      { num: 9, id: "ITA", country: "Italia", city: "Roma", tz: "Europe/Rome", x: 49.5, y: 30.6, aliases: ["IT", "ITALIA", "ITALY", "LIRF", "FCO", "ROMA", "ROME", "FIUMICINO", "LIMC", "MXP", "MILAN", "MILÁN"] },
+      { num: 10, id: "ITA_ROM", country: "Italia", city: "Roma", tz: "Europe/Rome", x: 49.4, y: 30.9, aliases: ["ROMA", "ROME"] },
+      { num: 11, id: "ITA_MXP", country: "Italia", city: "Milán", tz: "Europe/Rome", x: 48.8, y: 29.3, aliases: ["MILAN", "MILÁN", "MILANO"] },
 
-      // África
-      MA: { country: "Marruecos", city: "Rabat / Casablanca", tz: "Africa/Casablanca", x: 45.4, y: 35.3, aliases: ["MARRUECOS", "MOROCCO", "GMMN", "CMN", "CASABLANCA", "RABAT", "MARRAKECH"] },
-      DZ: { country: "Argelia", city: "Argel", tz: "Africa/Algiers", x: 47.4, y: 36.0, aliases: ["ARGELIA", "ALGERIA", "DAAG", "ALG", "ARGEL"] },
-      TN: { country: "Túnez", city: "Túnez", tz: "Africa/Tunis", x: 49.0, y: 34.3, aliases: ["TUNEZ", "TÚNEZ", "TUNISIA", "DTTA", "TUN"] },
-      LY: { country: "Libia", city: "Trípoli", tz: "Africa/Tripoli", x: 50.4, y: 37.1, aliases: ["LIBIA", "LIBYA", "TRIPOLI", "TRÍPOLI"] },
-      EG: { country: "Egipto", city: "El Cairo", tz: "Africa/Cairo", x: 53.6, y: 37.7, aliases: ["EGIPTO", "EGYPT", "HECA", "CAI", "EL CAIRO", "CAIRO"] },
-      MR: { country: "Mauritania", city: "Nuakchot", tz: "Africa/Nouakchott", x: 44.4, y: 40.6, aliases: ["MAURITANIA"] },
-      ML: { country: "Malí", city: "Bamako", tz: "Africa/Bamako", x: 46.2, y: 41.4, aliases: ["MALI", "MALÍ", "BAMAKO"] },
-      SN: { country: "Senegal", city: "Dakar", tz: "Africa/Dakar", x: 43.4, y: 42.5, aliases: ["SENEGAL", "GOOY", "DKR", "DAKAR"] },
-      GM: { country: "Gambia", city: "Banjul", tz: "Africa/Banjul", x: 43.4, y: 43.2, aliases: ["GAMBIA"] },
-      GW: { country: "Guinea-Bisáu", city: "Bisáu", tz: "Africa/Bissau", x: 43.6, y: 43.8, aliases: ["GUINEA BISAU", "GUINEA-BISÁU"] },
-      GN: { country: "Guinea", city: "Conakri", tz: "Africa/Conakry", x: 44.1, y: 44.5, aliases: ["GUINEA", "CONAKRY"] },
-      SL: { country: "Sierra Leona", city: "Freetown", tz: "Africa/Freetown", x: 44.3, y: 45.5, aliases: ["SIERRA LEONA"] },
-      LR: { country: "Liberia", city: "Monrovia", tz: "Africa/Monrovia", x: 44.9, y: 46.2, aliases: ["LIBERIA"] },
-      CI: { country: "Costa de Marfil", city: "Abiyán", tz: "Africa/Abidjan", x: 46.1, y: 45.9, aliases: ["COSTA DE MARFIL", "ABIDJAN", "ABIYAN"] },
-      GH: { country: "Ghana", city: "Acra", tz: "Africa/Accra", x: 47.4, y: 45.9, aliases: ["GHANA", "DGAA", "ACC", "ACRA", "ACCRA"] },
-      TG: { country: "Togo", city: "Lomé", tz: "Africa/Lome", x: 48.1, y: 45.7, aliases: ["TOGO"] },
-      BJ: { country: "Benín", city: "Porto-Novo", tz: "Africa/Porto-Novo", x: 48.5, y: 45.5, aliases: ["BENIN", "BENÍN"] },
-      BF: { country: "Burkina Faso", city: "Uagadugú", tz: "Africa/Ouagadougou", x: 47.5, y: 43.5, aliases: ["BURKINA FASO", "BURKINA"] },
-      NE: { country: "Níger", city: "Niamey", tz: "Africa/Niamey", x: 49.6, y: 41.6, aliases: ["NIGER", "NÍGER", "NIAMEY"] },
-      NG: { country: "Nigeria", city: "Abuya / Lagos", tz: "Africa/Lagos", x: 49.8, y: 44.9, aliases: ["NIGERIA", "DNMM", "LOS", "LAGOS", "ABUYA", "ABUJA"] },
-      TD: { country: "Chad", city: "Yamena", tz: "Africa/Ndjamena", x: 51.8, y: 42.3, aliases: ["CHAD"] },
-      CM: { country: "Camerún", city: "Yaundé / Duala", tz: "Africa/Douala", x: 51.2, y: 46.4, aliases: ["CAMERUN", "CAMERÚN", "CAMEROON", "DOUALA"] },
-      CF: { country: "República Centroafricana", city: "Bangui", tz: "Africa/Bangui", x: 52.8, y: 46.6, aliases: ["REPUBLICA CENTROAFRICANA", "REPÚBLICA CENTROAFRICANA"] },
-      GQ: { country: "Guinea Ecuatorial", city: "Malabo", tz: "Africa/Malabo", x: 50.4, y: 48.0, aliases: ["GUINEA ECUATORIAL", "MALABO"] },
-      GA: { country: "Gabón", city: "Libreville", tz: "Africa/Libreville", x: 50.7, y: 49.5, aliases: ["GABON", "GABÓN"] },
-      CG: { country: "Congo", city: "Brazzaville", tz: "Africa/Brazzaville", x: 51.8, y: 49.9, aliases: ["CONGO"] },
-      CD: { country: "RD del Congo", city: "Kinsasa", tz: "Africa/Kinshasa", x: 53.5, y: 50.7, aliases: ["RD CONGO", "REPUBLICA DEMOCRATICA DEL CONGO", "REPÚBLICA DEMOCRÁTICA DEL CONGO", "KINSASA", "KINSHASA"] },
-      AO: { country: "Angola", city: "Luanda", tz: "Africa/Luanda", x: 51.6, y: 55.2, aliases: ["ANGOLA", "LUANDA"] },
-      NA: { country: "Namibia", city: "Windhoek", tz: "Africa/Windhoek", x: 51.4, y: 61.1, aliases: ["NAMIBIA", "WINDHOEK"] },
-      BW: { country: "Botsuana", city: "Gaborone", tz: "Africa/Gaborone", x: 52.8, y: 61.1, aliases: ["BOTSUANA", "BOTSWANA"] },
-      ZW: { country: "Zimbabue", city: "Harare", tz: "Africa/Harare", x: 54.0, y: 59.1, aliases: ["ZIMBABUE", "ZIMBABWE", "HARARE"] },
-      ZM: { country: "Zambia", city: "Lusaka", tz: "Africa/Lusaka", x: 53.6, y: 57.1, aliases: ["ZAMBIA", "LUSAKA"] },
-      MZ: { country: "Mozambique", city: "Maputo", tz: "Africa/Maputo", x: 55.6, y: 59.3, aliases: ["MOZAMBIQUE", "MAPUTO"] },
-      MW: { country: "Malaui", city: "Lilongüe", tz: "Africa/Blantyre", x: 55.2, y: 56.7, aliases: ["MALAUI", "MALAWI"] },
-      MG: { country: "Madagascar", city: "Antananarivo", tz: "Indian/Antananarivo", x: 57.6, y: 60.1, aliases: ["MADAGASCAR", "ANTANANARIVO"] },
-      ZA: { country: "Sudáfrica", city: "Johannesburgo / Ciudad del Cabo", tz: "Africa/Johannesburg", x: 52.6, y: 65.3, aliases: ["SUDAFRICA", "SUDÁFRICA", "SOUTH AFRICA", "FAOR", "JNB", "JOHANNESBURGO", "JOHANNESBURG", "CIUDAD DEL CABO", "CAPE TOWN"] },
-      TZ: { country: "Tanzania", city: "Dar es Salaam", tz: "Africa/Dar_es_Salaam", x: 55.6, y: 53.2, aliases: ["TANZANIA", "DAR ES SALAAM", "ZANZIBAR"] },
-      KE: { country: "Kenia", city: "Nairobi", tz: "Africa/Nairobi", x: 56.2, y: 49.7, aliases: ["KENIA", "KENYA", "HKJK", "NBO", "NAIROBI"] },
-      UG: { country: "Uganda", city: "Kampala", tz: "Africa/Kampala", x: 55.0, y: 49.5, aliases: ["UGANDA", "KAMPALA"] },
-      RW: { country: "Ruanda", city: "Kigali", tz: "Africa/Kigali", x: 54.4, y: 51.1, aliases: ["RUANDA", "RWANDA"] },
-      ET: { country: "Etiopía", city: "Adís Abeba", tz: "Africa/Addis_Ababa", x: 56.2, y: 45.5, aliases: ["ETIOPIA", "ETIOPÍA", "ETHIOPIA", "HAAB", "ADD", "ADIS ABEBA", "ADDIS ABABA"] },
-      SO: { country: "Somalia", city: "Mogadiscio", tz: "Africa/Mogadishu", x: 58.2, y: 48.0, aliases: ["SOMALIA", "MOGADISCIO"] },
-      SD: { country: "Sudán", city: "Jartum", tz: "Africa/Khartoum", x: 53.8, y: 42.3, aliases: ["SUDAN", "SUDÁN", "SUDAN DEL SUR", "JARTUM"] },
-      RE: { country: "Reunión", city: "Saint-Denis", tz: "Indian/Reunion", x: 60.4, y: 63.1, aliases: ["REUNION", "REUNIÓN", "FMEE", "RUN"] },
+      { num: 12, id: "GBR", country: "Reino Unido", city: "Londres", tz: "Europe/London", x: 46.1, y: 25.4, aliases: ["GB", "UK", "REINO UNIDO", "UNITED KINGDOM", "GRAN BRETANA", "GRAN BRETAÑA", "EGLL", "LHR", "LONDRES", "LONDON", "EGKK", "LGW"] },
+      { num: 13, id: "GBR_LON", country: "Reino Unido", city: "Londres", tz: "Europe/London", x: 46.2, y: 26.2, aliases: ["LONDRES", "LONDON"] },
+      { num: 14, id: "GBR_EDI", country: "Reino Unido", city: "Edimburgo", tz: "Europe/London", x: 45.8, y: 24.1, aliases: ["EDIMBURGO", "EDINBURGH", "ESCOCIA", "SCOTLAND"] },
 
-      // Oriente Medio y Asia
-      SA: { country: "Arabia Saudí", city: "Riad / Yeda", tz: "Asia/Riyadh", x: 57.4, y: 40.2, aliases: ["ARABIA SAUDI", "ARABIA SAUDÍ", "SAUDI ARABIA", "OERK", "RUH", "RIAD", "RIYADH", "OEJN", "JED", "YEDA", "JEDDAH"] },
-      AE: { country: "Emiratos Árabes Unidos", city: "Abu Dabi / Dubái", tz: "Asia/Dubai", x: 60.2, y: 40.2, aliases: ["EMIRATOS ARABES UNIDOS", "EMIRATOS ÁRABES UNIDOS", "EAU", "UAE", "OMAA", "AUH", "ABU DABI", "ABU DHABI", "OMDB", "DXB", "DUBAI", "DUBÁI"] },
-      QA: { country: "Catar", city: "Doha", tz: "Asia/Qatar", x: 59.3, y: 39.9, aliases: ["CATAR", "QATAR", "OTHH", "DOH", "DOHA"] },
-      OM: { country: "Omán", city: "Mascate", tz: "Asia/Muscat", x: 61.2, y: 41.6, aliases: ["OMAN", "OMÁN", "OOMS", "MCT", "MASCATE"] },
-      KW: { country: "Kuwait", city: "Kuwait", tz: "Asia/Kuwait", x: 58.4, y: 38.2, aliases: ["KUWAIT", "OKBK", "KWI"] },
-      BH: { country: "Baréin", city: "Manama", tz: "Asia/Bahrain", x: 59.0, y: 39.2, aliases: ["BAREIN", "BAHREIN", "BAHRAIN"] },
-      JO: { country: "Jordania", city: "Amán", tz: "Asia/Amman", x: 55.6, y: 36.7, aliases: ["JORDANIA", "JORDAN", "OJAI", "AMM", "AMAN", "AMÁN"] },
-      LB: { country: "Líbano", city: "Beirut", tz: "Asia/Beirut", x: 55.4, y: 35.3, aliases: ["LIBANO", "LÍBANO", "LEBANON", "BEIRUT"] },
-      SY: { country: "Siria", city: "Damasco", tz: "Asia/Damascus", x: 56.0, y: 35.2, aliases: ["SIRIA", "SYRIA", "DAMASCO"] },
-      IQ: { country: "Irak", city: "Bagdad", tz: "Asia/Baghdad", x: 57.3, y: 36.1, aliases: ["IRAK", "IRAQ", "BAGDAD", "BAGHDAD"] },
-      IR: { country: "Irán", city: "Teherán", tz: "Asia/Tehran", x: 59.6, y: 36.1, aliases: ["IRAN", "IRÁN", "OIIE", "IKA", "TEHERAN", "TEHERÁN", "TEHRAN"] },
-      IL: { country: "Israel", city: "Tel Aviv", tz: "Asia/Jerusalem", x: 55.2, y: 36.3, aliases: ["ISRAEL", "LLBG", "TLV", "TEL AVIV"] },
-      AM: { country: "Armenia", city: "Ereván", tz: "Asia/Yerevan", x: 57.6, y: 32.4, aliases: ["ARMENIA"] },
-      GE: { country: "Georgia", city: "Tiflis", tz: "Asia/Tbilisi", x: 57.5, y: 31.2, aliases: ["GEORGIA"] },
-      AZ: { country: "Azerbaiyán", city: "Bakú", tz: "Asia/Baku", x: 58.6, y: 32.1, aliases: ["AZERBAIYAN", "AZERBAIYÁN", "BAKU"] },
-      KZ: { country: "Kazajistán", city: "Astaná / Almaty", tz: "Asia/Almaty", x: 64.4, y: 28.3, aliases: ["KAZAJISTAN", "KAZAJISTÁN", "KAZAKHSTAN", "ASTANA", "ALMATY"] },
-      UZ: { country: "Uzbekistán", city: "Taskent", tz: "Asia/Tashkent", x: 62.6, y: 32.0, aliases: ["UZBEKISTAN", "UZBEKISTÁN", "TASKENT"] },
-      TM: { country: "Turkmenistán", city: "Asjabad", tz: "Asia/Ashgabat", x: 61.2, y: 33.6, aliases: ["TURKMENISTAN", "TURKMENISTÁN"] },
-      KG: { country: "Kirguistán", city: "Biskek", tz: "Asia/Bishkek", x: 65.2, y: 32.0, aliases: ["KIRGUISTAN", "KIRGUISTÁN"] },
-      TJ: { country: "Tayikistán", city: "Dusambé", tz: "Asia/Dushanbe", x: 64.2, y: 33.6, aliases: ["TAYIKISTAN", "TAYIKISTÁN"] },
-      AF: { country: "Afganistán", city: "Kabul", tz: "Asia/Kabul", x: 62.8, y: 35.7, aliases: ["AFGANISTAN", "AFGANISTÁN", "AFGHANISTAN", "KABUL"] },
-      PK: { country: "Pakistán", city: "Islamabad / Karachi", tz: "Asia/Karachi", x: 64.2, y: 38.4, aliases: ["PAKISTAN", "PAKISTÁN", "OPIS", "ISB", "ISLAMABAD", "KARACHI"] },
-      IN: { country: "India", city: "Nueva Delhi / Mumbai", tz: "Asia/Kolkata", x: 67.2, y: 41.8, aliases: ["INDIA", "VIDP", "DEL", "DELHI", "NUEVA DELHI", "VABB", "BOM", "MUMBAI", "BOMBAY", "BLR", "BANGALORE"] },
-      NP: { country: "Nepal", city: "Katmandú", tz: "Asia/Kathmandu", x: 69.2, y: 39.6, aliases: ["NEPAL", "KATMANDU", "KATHMANDU"] },
-      LK: { country: "Sri Lanka", city: "Colombo", tz: "Asia/Colombo", x: 68.2, y: 48.0, aliases: ["SRI LANKA", "COLOMBO"] },
-      BD: { country: "Bangladés", city: "Daca", tz: "Asia/Dhaka", x: 70.8, y: 41.4, aliases: ["BANGLADES", "BANGLADÉS", "BANGLADESH", "DACA", "DHAKA"] },
-      MM: { country: "Birmania", city: "Naipyidó / Rangún", tz: "Asia/Yangon", x: 72.6, y: 43.3, aliases: ["BIRMANIA", "MYANMAR", "RANGUN", "YANGON"] },
-      TH: { country: "Tailandia", city: "Bangkok", tz: "Asia/Bangkok", x: 73.8, y: 45.7, aliases: ["TAILANDIA", "THAILAND", "VTBS", "BKK", "BANGKOK"] },
-      VN: { country: "Vietnam", city: "Hanói / Ciudad Ho Chi Minh", tz: "Asia/Ho_Chi_Minh", x: 75.4, y: 45.3, aliases: ["VIETNAM", "HANOI", "SAIGON", "HO CHI MINH"] },
-      KH: { country: "Camboya", city: "Nom Pen", tz: "Asia/Phnom_Penh", x: 74.8, y: 47.0, aliases: ["CAMBOYA", "CAMBODIA"] },
-      LA: { country: "Laos", city: "Vientián", tz: "Asia/Vientiane", x: 74.6, y: 44.3, aliases: ["LAOS"] },
-      MY: { country: "Malasia", city: "Kuala Lumpur", tz: "Asia/Kuala_Lumpur", x: 74.4, y: 50.1, aliases: ["MALASIA", "MALAYSIA", "WMKK", "KUL", "KUALA LUMPUR"] },
-      SG: { country: "Singapur", city: "Singapur", tz: "Asia/Singapore", x: 74.8, y: 51.7, aliases: ["SINGAPUR", "SINGAPORE", "WSSS", "SIN"] },
-      ID: { country: "Indonesia", city: "Yakarta / Bali", tz: "Asia/Jakarta", x: 76.8, y: 54.2, aliases: ["INDONESIA", "WIII", "CGK", "YAKARTA", "JAKARTA", "BALI", "DPS"] },
-      PH: { country: "Filipinas", city: "Manila", tz: "Asia/Manila", x: 78.6, y: 46.8, aliases: ["FILIPINAS", "PHILIPPINES", "RPLL", "MNL", "MANILA"] },
-      TW: { country: "Taiwán", city: "Taipéi", tz: "Asia/Taipei", x: 78.4, y: 41.6, aliases: ["TAIWAN", "TAIWÁN", "RCTP", "TPE", "TAIPEI", "TAIPÉI"] },
-      CN: { country: "China", city: "Pekín / Shanghái", tz: "Asia/Shanghai", x: 74.2, y: 37.1, aliases: ["CHINA", "ZBAA", "PEK", "PEKIN", "PEKÍN", "BEIJING", "ZSPD", "PVG", "SHANGHAI", "SHANGHÁI", "VHHH", "HKG", "HONG KONG"] },
-      MN: { country: "Mongolia", city: "Ulán Bator", tz: "Asia/Ulaanbaatar", x: 74.2, y: 29.9, aliases: ["MONGOLIA", "ULAN BATOR", "ULAANBAATAR"] },
-      KP: { country: "Corea del Norte", city: "Pionyang", tz: "Asia/Pyongyang", x: 78.8, y: 34.3, aliases: ["COREA DEL NORTE", "NORTH KOREA", "PIONYANG"] },
-      KR: { country: "Corea del Sur", city: "Seúl", tz: "Asia/Seoul", x: 79.2, y: 35.7, aliases: ["COREA DEL SUR", "SOUTH KOREA", "RKSI", "ICN", "SEUL", "SEÚL", "SEOUL"] },
-      JP: { country: "Japón", city: "Tokio", tz: "Asia/Tokyo", x: 81.6, y: 36.5, aliases: ["JAPON", "JAPÓN", "JAPAN", "RJTT", "HND", "NRT", "TOKIO", "TOKYO"] },
-      RU: { country: "Rusia", city: "Moscú", tz: "Europe/Moscow", x: 68.5, y: 23.4, aliases: ["RUSIA", "RUSSIA", "UUEE", "SVO", "DME", "MOSCU", "MOSCÚ", "MOSCOW", "SAN PETERSBURGO"] },
+      { num: 15, id: "RUS", country: "Rusia", city: "Moscú", tz: "Europe/Moscow", x: 68.5, y: 23.4, aliases: ["RU", "RUSIA", "RUSSIA", "UUEE", "SVO", "DME", "MOSCU", "MOSCÚ", "MOSCOW"] },
+      { num: 16, id: "RUS_MOW", country: "Rusia", city: "Moscú", tz: "Europe/Moscow", x: 54.8, y: 24.6, aliases: ["MOSCU", "MOSCÚ", "MOSCOW"] },
+      { num: 17, id: "RUS_LED", country: "Rusia", city: "San Petersburgo", tz: "Europe/Moscow", x: 53.8, y: 22.6, aliases: ["SAN PETERSBURGO", "SAINT PETERSBURG"] },
+      { num: 18, id: "RUS_VVO", country: "Rusia", city: "Vladivostok", tz: "Asia/Vladivostok", x: 80.8, y: 32.1, aliases: ["VLADIVOSTOK"] },
 
-      // Oceanía
-      AU: { country: "Australia", city: "Camberra / Sídney", tz: "Australia/Sydney", x: 79.6, y: 68.5, aliases: ["AUSTRALIA", "YSSY", "SYD", "SIDNEY", "SÍDNEY", "SYDNEY", "YMML", "MEL", "MELBOURNE", "PERTH", "BRISBANE", "CANBERRA"] },
-      NZ: { country: "Nueva Zelanda", city: "Wellington / Auckland", tz: "Pacific/Auckland", x: 87.6, y: 75.3, aliases: ["NUEVA ZELANDA", "NEW ZEALAND", "NZAA", "AKL", "AUCKLAND", "WELLINGTON"] },
-      PG: { country: "Papúa Nueva Guinea", city: "Port Moresby", tz: "Pacific/Port_Moresby", x: 83.2, y: 56.0, aliases: ["PAPUA NUEVA GUINEA", "PAPÚA NUEVA GUINEA"] },
-      FJ: { country: "Fiyi", city: "Suva", tz: "Pacific/Fiji", x: 90.2, y: 59.1, aliases: ["FIYI", "FIJI"] }
-    };
+      { num: 19, id: "CHN", country: "China", city: "Pekín", tz: "Asia/Shanghai", x: 74.2, y: 37.1, aliases: ["CN", "CHINA", "ZBAA", "PEK", "PEKIN", "PEKÍN", "BEIJING", "ZSPD", "PVG", "SHANGHAI", "SHANGHÁI", "VHHH", "HKG", "HONG KONG"] },
+      { num: 20, id: "CHN_PEK", country: "China", city: "Pekín", tz: "Asia/Shanghai", x: 76.5, y: 35.4, aliases: ["PEKIN", "PEKÍN", "BEIJING"] },
+      { num: 21, id: "CHN_PVG", country: "China", city: "Shanghái", tz: "Asia/Shanghai", x: 77.6, y: 38.6, aliases: ["SHANGHAI", "SHANGHÁI"] },
+      { num: 22, id: "CHN_CAN", country: "China", city: "Cantón / Hong Kong", tz: "Asia/Shanghai", x: 75.8, y: 41.5, aliases: ["CANTON", "CANTÓN", "GUANGZHOU", "HONG KONG", "HKG"] },
 
-    const AIRPORTS = {};
+      { num: 23, id: "IND", country: "India", city: "Nueva Delhi", tz: "Asia/Kolkata", x: 67.2, y: 41.8, aliases: ["IN", "INDIA", "VIDP", "DEL", "DELHI", "NUEVA DELHI", "VABB", "BOM", "MUMBAI", "BOMBAY", "BLR", "BANGALORE"] },
+      { num: 24, id: "IND_DEL", country: "India", city: "Nueva Delhi", tz: "Asia/Kolkata", x: 67.3, y: 40.4, aliases: ["NUEVA DELHI", "DELHI"] },
+      { num: 25, id: "IND_BOM", country: "India", city: "Bombay", tz: "Asia/Kolkata", x: 65.9, y: 43.6, aliases: ["BOMBAY", "MUMBAI"] },
+      { num: 26, id: "IND_BLR", country: "India", city: "Bengaluru / Chennai", tz: "Asia/Kolkata", x: 67.2, y: 45.6, aliases: ["BENGALURU", "BANGALORE", "CHENNAI"] },
+
+      { num: 27, id: "JPN", country: "Japón", city: "Tokio", tz: "Asia/Tokyo", x: 81.6, y: 36.5, aliases: ["JP", "JAPON", "JAPÓN", "JAPAN", "RJTT", "HND", "NRT", "TOKIO", "TOKYO"] },
+      { num: 28, id: "JPN_TYO", country: "Japón", city: "Tokio", tz: "Asia/Tokyo", x: 82.1, y: 36.8, aliases: ["TOKIO", "TOKYO"] },
+      { num: 29, id: "JPN_OSA", country: "Japón", city: "Osaka / Kioto", tz: "Asia/Tokyo", x: 81.1, y: 37.2, aliases: ["OSAKA", "KIOTO", "KYOTO"] },
+
+      { num: 30, id: "AUS", country: "Australia", city: "Camberra", tz: "Australia/Sydney", x: 79.6, y: 68.5, aliases: ["AU", "AUSTRALIA", "YSSY", "SYD", "SIDNEY", "SÍDNEY", "SYDNEY", "YMML", "MEL", "MELBOURNE", "PERTH", "BRISBANE", "CANBERRA"] },
+      { num: 31, id: "AUS_CBR", country: "Australia", city: "Camberra", tz: "Australia/Sydney", x: 81.6, y: 70.6, aliases: ["CAMBERRA", "CANBERRA"] },
+      { num: 32, id: "AUS_SYD", country: "Australia", city: "Sídney", tz: "Australia/Sydney", x: 82.2, y: 69.9, aliases: ["SIDNEY", "SÍDNEY", "SYDNEY"] },
+      { num: 33, id: "AUS_PER", country: "Australia", city: "Perth", tz: "Australia/Perth", x: 76.1, y: 69.2, aliases: ["PERTH"] },
+
+      { num: 34, id: "BRA", country: "Brasil", city: "Brasilia", tz: "America/Sao_Paulo", x: 33.4, y: 57.8, aliases: ["BR", "BRASIL", "BRAZIL", "SBGR", "GRU", "SAO PAULO", "SÃO PAULO", "SBGL", "GIG", "RIO DE JANEIRO", "RIO", "BRASILIA", "BRASÍLIA"] },
+      { num: 35, id: "BRA_BSB", country: "Brasil", city: "Brasilia", tz: "America/Sao_Paulo", x: 33.4, y: 58.4, aliases: ["BRASILIA", "BRASÍLIA"] },
+      { num: 36, id: "BRA_GRU", country: "Brasil", city: "São Paulo / Río", tz: "America/Sao_Paulo", x: 34.2, y: 60.6, aliases: ["SAO PAULO", "SÃO PAULO", "RIO DE JANEIRO", "RIO"] },
+      { num: 37, id: "BRA_MAO", country: "Brasil", city: "Manaos", tz: "America/Manaus", x: 30.4, y: 54.8, aliases: ["MANAOS", "MANAUS"] },
+
+      { num: 38, id: "COL", country: "Colombia", city: "Bogotá", tz: "America/Bogota", x: 26.3, y: 49.8, aliases: ["CO", "COLOMBIA", "SKBO", "BOG", "BOGOTA", "BOGOTÁ", "SKRG", "MDE", "MEDELLIN", "MEDELLÍN", "SKCL", "CLO", "CALI", "CTG", "CARTAGENA"] },
+      { num: 39, id: "COL_BOG", country: "Colombia", city: "Bogotá", tz: "America/Bogota", x: 26.3, y: 50.2, aliases: ["BOGOTA", "BOGOTÁ"] },
+      { num: 40, id: "COL_MDE", country: "Colombia", city: "Medellín / Cartagena", tz: "America/Bogota", x: 26.1, y: 49.0, aliases: ["MEDELLIN", "MEDELLÍN", "CARTAGENA"] },
+
+      { num: 41, id: "ARG", country: "Argentina", city: "Buenos Aires", tz: "America/Argentina/Buenos_Aires", x: 29.4, y: 69.2, aliases: ["AR", "ARGENTINA", "SAEZ", "EZE", "AEP", "BUENOS AIRES", "CORDOBA", "CÓRDOBA"] },
+      { num: 42, id: "ARG_BUE", country: "Argentina", city: "Buenos Aires", tz: "America/Argentina/Buenos_Aires", x: 30.8, y: 68.8, aliases: ["BUENOS AIRES"] },
+      { num: 43, id: "ARG_BRC", country: "Argentina", city: "Bariloche", tz: "America/Argentina/Buenos_Aires", x: 28.5, y: 72.5, aliases: ["BARILOCHE", "PATAGONIA"] },
+
+      { num: 44, id: "MEX", country: "México", city: "Ciudad de México", tz: "America/Mexico_City", x: 19.6, y: 41.8, aliases: ["MX", "MEXICO", "MÉXICO", "MMMX", "MEX", "CIUDAD DE MEXICO", "MMUN", "CUN", "CANCUN", "CANCÚN", "GDL", "GUADALAJARA"] },
+      { num: 45, id: "MEX_MEX", country: "México", city: "Ciudad de México", tz: "America/Mexico_City", x: 19.8, y: 42.5, aliases: ["CIUDAD DE MEXICO", "CIUDAD DE MÉXICO"] },
+      { num: 46, id: "MEX_CUN", country: "México", city: "Cancún", tz: "America/Cancun", x: 22.2, y: 41.8, aliases: ["CANCUN", "CANCÚN"] },
+
+      { num: 47, id: "CAN", country: "Canadá", city: "Ottawa", tz: "America/Toronto", x: 21.2, y: 24.2, aliases: ["CA", "CANADA", "CANADÁ", "CYYZ", "YYZ", "TORONTO", "CYUL", "YUL", "MONTREAL", "CYVR", "YVR", "VANCOUVER", "OTTAWA"] },
+      { num: 48, id: "CAN_YOW", country: "Canadá", city: "Ottawa / Toronto", tz: "America/Toronto", x: 24.8, y: 28.6, aliases: ["OTTAWA", "TORONTO", "MONTREAL"] },
+      { num: 49, id: "CAN_YVR", country: "Canadá", city: "Vancouver", tz: "America/Vancouver", x: 16.4, y: 26.4, aliases: ["VANCOUVER"] },
+
+      { num: 50, id: "USA", country: "Estados Unidos", city: "Washington D. C.", tz: "America/New_York", x: 20.5, y: 32.6, aliases: ["US", "ESTADOS UNIDOS", "EEUU", "EE.UU.", "USA", "UNITED STATES", "KIAD", "IAD", "WASHINGTON"] },
+      { num: 51, id: "USA_WAS", country: "Estados Unidos", city: "Washington D. C.", tz: "America/New_York", x: 25.1, y: 33.5, aliases: ["WASHINGTON", "DC", "D.C."] },
+      { num: 52, id: "USA_NY", country: "Nueva York", city: "Albany", tz: "America/New_York", x: 25.5, y: 31.8, aliases: ["NUEVA YORK ESTADO", "NEW YORK STATE", "ALBANY"] },
+      { num: 53, id: "USA_NY_NYC", country: "Nueva York", city: "Nueva York / Manhattan", tz: "America/New_York", x: 25.6, y: 32.3, aliases: ["NUEVA YORK", "NEW YORK", "NYC", "KJFK", "JFK", "MANHATTAN", "BROOKLYN", "QUEENS"] },
+      { num: 54, id: "USA_NY_BUF", country: "Nueva York", city: "Búfalo / Rochester", tz: "America/New_York", x: 24.6, y: 31.4, aliases: ["BUFALO", "BÚFALO", "BUFFALO", "ROCHESTER"] },
+      { num: 55, id: "USA_CA", country: "California", city: "Sacramento", tz: "America/Los_Angeles", x: 16.2, y: 34.2, aliases: ["CALIFORNIA", "SACRAMENTO"] },
+      { num: 56, id: "USA_CA_LAX", country: "California", city: "Los Ángeles / San Francisco", tz: "America/Los_Angeles", x: 15.9, y: 35.1, aliases: ["LOS ANGELES", "LOS ÁNGELES", "KLAX", "LAX", "SAN FRANCISCO", "KSFO", "SFO"] },
+      { num: 57, id: "USA_FL", country: "Florida", city: "Tallahassee", tz: "America/New_York", x: 24.2, y: 37.6, aliases: ["FLORIDA", "TALLAHASSEE"] },
+      { num: 58, id: "USA_FL_MIA", country: "Florida", city: "Miami / Orlando", tz: "America/New_York", x: 24.6, y: 38.8, aliases: ["MIAMI", "KMIA", "MIA", "ORLANDO"] },
+      { num: 59, id: "USA_TX", country: "Texas", city: "Austin", tz: "America/Chicago", x: 20.5, y: 36.2, aliases: ["TEXAS", "AUSTIN", "HOUSTON", "DALLAS", "KDFW", "DFW"] },
+      { num: 60, id: "USA_IL", country: "Illinois", city: "Chicago / Springfield", tz: "America/Chicago", x: 22.8, y: 32.6, aliases: ["ILLINOIS", "CHICAGO", "KORD", "ORD", "SPRINGFIELD"] },
+      { num: 61, id: "USA_AK", country: "Alaska", city: "Juneau", tz: "America/Anchorage", x: 14.5, y: 19.2, aliases: ["ALASKA", "JUNEAU", "ANCHORAGE"] },
+      { num: 62, id: "USA_HI", country: "Hawái", city: "Honolulu", tz: "Pacific/Honolulu", x: 8.5, y: 41.5, aliases: ["HAWAI", "HAWÁI", "HAWAII", "HONOLULU"] },
+
+      { num: 63, id: "SAU", country: "Arabia Saudita", city: "Riad", tz: "Asia/Riyadh", x: 57.4, y: 40.2, aliases: ["SA", "ARABIA SAUDI", "ARABIA SAUDÍ", "SAUDI ARABIA", "OERK", "RUH", "RIAD", "RIYADH"] },
+      { num: 64, id: "SAU_RUH", country: "Arabia Saudita", city: "Riad", tz: "Asia/Riyadh", x: 57.6, y: 40.5, aliases: ["RIAD", "RIYADH"] },
+      { num: 65, id: "SAU_JED", country: "Arabia Saudita", city: "Yeda / La Meca", tz: "Asia/Riyadh", x: 56.4, y: 41.2, aliases: ["YEDA", "JEDDAH", "OEJN", "JED", "LA MECA"] },
+
+      { num: 66, id: "EGY", country: "Egipto", city: "El Cairo", tz: "Africa/Cairo", x: 53.6, y: 37.7, aliases: ["EG", "EGIPTO", "EGYPT", "HECA", "CAI", "EL CAIRO", "CAIRO"] },
+      { num: 67, id: "EGY_CAI", country: "Egipto", city: "El Cairo", tz: "Africa/Cairo", x: 53.7, y: 37.2, aliases: ["EL CAIRO", "CAIRO"] },
+
+      { num: 68, id: "ZAF", country: "Sudáfrica", city: "Pretoria / Ciudad del Cabo", tz: "Africa/Johannesburg", x: 52.6, y: 65.3, aliases: ["ZA", "SUDAFRICA", "SUDÁFRICA", "SOUTH AFRICA", "FAOR", "JNB", "JOHANNESBURGO", "JOHANNESBURG", "PRETORIA"] },
+      { num: 69, id: "ZAF_CPT", country: "Sudáfrica", city: "Ciudad del Cabo", tz: "Africa/Johannesburg", x: 52.0, y: 66.8, aliases: ["CIUDAD DEL CABO", "CAPE TOWN"] },
+
+      { num: 70, id: "PER", country: "Perú", city: "Lima", tz: "America/Lima", x: 25.6, y: 56.6, aliases: ["PE", "PERU", "PERÚ", "SPJC", "LIM", "LIMA", "CUZ", "CUSCO"] },
+      { num: 71, id: "CHL", country: "Chile", city: "Santiago", tz: "America/Santiago", x: 27.6, y: 68.2, aliases: ["CL", "CHILE", "SCEL", "SCL", "SANTIAGO", "SANTIAGO DE CHILE"] },
+      { num: 72, id: "MAR", country: "Marruecos", city: "Rabat", tz: "Africa/Casablanca", x: 45.4, y: 35.3, aliases: ["MA", "MARRUECOS", "MOROCCO", "GMMN", "CMN", "CASABLANCA", "RABAT", "MARRAKECH"] },
+      { num: 73, id: "DZA", country: "Argelia", city: "Argel", tz: "Africa/Algiers", x: 47.4, y: 36.0, aliases: ["DZ", "ARGELIA", "ALGERIA", "DAAG", "ALG", "ARGEL"] },
+      { num: 74, id: "NGA", country: "Nigeria", city: "Abuya / Lagos", tz: "Africa/Lagos", x: 49.8, y: 44.9, aliases: ["NG", "NIGERIA", "DNMM", "LOS", "LAGOS", "ABUYA", "ABUJA"] },
+      { num: 75, id: "KEN", country: "Kenia", city: "Nairobi", tz: "Africa/Nairobi", x: 56.2, y: 49.7, aliases: ["KE", "KENIA", "KENYA", "HKJK", "NBO", "NAIROBI"] },
+      { num: 76, id: "TUR", country: "Turquía", city: "Ankara / Estambul", tz: "Europe/Istanbul", x: 54.0, y: 31.6, aliases: ["TR", "TURQUIA", "TURKEY", "LTFM", "IST", "ESTAMBUL", "ISTANBUL", "ANKARA"] },
+      { num: 77, id: "IDN", country: "Indonesia", city: "Yakarta / Bali", tz: "Asia/Jakarta", x: 76.8, y: 54.2, aliases: ["ID", "INDONESIA", "WIII", "CGK", "YAKARTA", "JAKARTA", "BALI", "DPS"] },
+      { num: 78, id: "THA", country: "Tailandia", city: "Bangkok", tz: "Asia/Bangkok", x: 73.8, y: 45.7, aliases: ["TH", "TAILANDIA", "THAILAND", "VTBS", "BKK", "BANGKOK"] },
+      { num: 79, id: "VNM", country: "Vietnam", city: "Hanói / Ho Chi Minh", tz: "Asia/Ho_Chi_Minh", x: 75.4, y: 45.3, aliases: ["VN", "VIETNAM", "HANOI", "SAIGON", "HO CHI MINH"] },
+
+      // Países pequeños (solo país y capital)
+      { num: 80, id: "ARE", country: "Emiratos Árabes Unidos", city: "Abu Dabi", tz: "Asia/Dubai", x: 60.2, y: 40.2, aliases: ["AE", "EMIRATOS ARABES UNIDOS", "EMIRATOS ÁRABES UNIDOS", "EMIRATOS ARABES", "EMIRATOS ÁRABES", "EAU", "UAE", "OMAA", "AUH", "ABU DABI", "ABU DHABI", "OMDB", "DXB", "DUBAI", "DUBÁI"] },
+      { num: 81, id: "QAT", country: "Catar", city: "Doha", tz: "Asia/Qatar", x: 59.3, y: 39.9, aliases: ["QA", "CATAR", "QATAR", "OTHH", "DOH", "DOHA"] },
+      { num: 82, id: "OMN", country: "Omán", city: "Mascate", tz: "Asia/Muscat", x: 61.2, y: 41.6, aliases: ["OM", "OMAN", "OMÁN", "OOMS", "MCT", "MASCATE"] },
+      { num: 83, id: "KWT", country: "Kuwait", city: "Ciudad de Kuwait", tz: "Asia/Kuwait", x: 58.4, y: 38.2, aliases: ["KW", "KUWAIT", "OKBK", "KWI"] },
+      { num: 84, id: "JOR", country: "Jordania", city: "Amán", tz: "Asia/Amman", x: 55.6, y: 36.7, aliases: ["JO", "JORDANIA", "JORDAN", "OJAI", "AMM", "AMAN", "AMÁN"] },
+      { num: 85, id: "ISR", country: "Israel", city: "Jerusalén", tz: "Asia/Jerusalem", x: 55.2, y: 36.3, aliases: ["IL", "ISRAEL", "LLBG", "TLV", "TEL AVIV", "JERUSALEN", "JERUSALÉN"] },
+      { num: 86, id: "PRT", country: "Portugal", city: "Lisboa", tz: "Europe/Lisbon", x: 44.8, y: 32.2, aliases: ["PT", "PORTUGAL", "LPPT", "LIS", "LISBOA", "LISBON", "LPPR", "OPO", "OPORTO"] },
+      { num: 87, id: "IRL", country: "Irlanda", city: "Dublín", tz: "Europe/Dublin", x: 44.7, y: 25.1, aliases: ["IE", "IRLANDA", "IRELAND", "EIDW", "DUB", "DUBLIN", "DUBLÍN"] },
+      { num: 88, id: "NLD", country: "Países Bajos", city: "Ámsterdam", tz: "Europe/Amsterdam", x: 47.7, y: 26.1, aliases: ["NL", "PAISES BAJOS", "PAÍSES BAJOS", "HOLANDA", "NETHERLANDS", "EHAM", "AMS", "AMSTERDAM", "ÁMSTERDAM"] },
+      { num: 89, id: "BEL", country: "Bélgica", city: "Bruselas", tz: "Europe/Brussels", x: 47.4, y: 26.9, aliases: ["BE", "BELGICA", "BÉLGICA", "BELGIUM", "EBBR", "BRU", "BRUSELAS", "BRUSSELS"] },
+      { num: 90, id: "CHE", country: "Suiza", city: "Berna", tz: "Europe/Zurich", x: 48.1, y: 28.1, aliases: ["CH", "SUIZA", "SWITZERLAND", "LSZH", "ZRH", "ZURICH", "ZÚRICH", "BERNA"] },
+      { num: 91, id: "AUT", country: "Austria", city: "Viena", tz: "Europe/Vienna", x: 49.5, y: 27.8, aliases: ["AT", "AUSTRIA", "LOWW", "VIE", "VIENA", "VIENNA"] },
+      { num: 92, id: "DEU", country: "Alemania", city: "Berlín", tz: "Europe/Berlin", x: 48.7, y: 26.4, aliases: ["DE", "ALEMANIA", "GERMANY", "EDDF", "FRA", "FRANKFURT", "FRÁNCFORT", "EDDM", "MUC", "MUNICH", "BERLIN", "BERLÍN"] },
+      { num: 93, id: "POL", country: "Polonia", city: "Varsovia", tz: "Europe/Warsaw", x: 50.4, y: 26.2, aliases: ["PL", "POLONIA", "POLAND", "EPWA", "WAW", "VARSOVIA", "WARSAW"] },
+      { num: 94, id: "CZE", country: "Chequia", city: "Praga", tz: "Europe/Prague", x: 49.5, y: 27.1, aliases: ["CZ", "CHEQUIA", "REPUBLICA CHECA", "REPÚBLICA CHECA", "CZECHIA", "LKPR", "PRG", "PRAGA", "PRAGUE"] },
+      { num: 95, id: "HUN", country: "Hungría", city: "Budapest", tz: "Europe/Budapest", x: 50.3, y: 28.2, aliases: ["HU", "HUNGRIA", "HUNGRÍA", "HUNGARY", "LHBP", "BUD", "BUDAPEST"] },
+      { num: 96, id: "ROU", country: "Rumanía", city: "Bucarest", tz: "Europe/Bucharest", x: 51.6, y: 28.5, aliases: ["RO", "RUMANIA", "RUMANÍA", "ROMANIA", "LROP", "OTP", "BUCAREST", "BUCHAREST"] },
+      { num: 97, id: "BGR", country: "Bulgaria", city: "Sofía", tz: "Europe/Sofia", x: 51.5, y: 29.6, aliases: ["BG", "BULGARIA", "LBSF", "SOF", "SOFIA", "SOFÍA"] },
+      { num: 98, id: "GRC", country: "Grecia", city: "Atenas", tz: "Europe/Athens", x: 51.2, y: 31.4, aliases: ["GR", "GRECIA", "GREECE", "LGAV", "ATH", "ATENAS", "ATHENS"] },
+      { num: 99, id: "HRV", country: "Croacia", city: "Zagreb", tz: "Europe/Zagreb", x: 49.7, y: 29.1, aliases: ["HR", "CROACIA", "CROATIA", "ZAGREB"] },
+      { num: 100, id: "DNK", country: "Dinamarca", city: "Copenhague", tz: "Europe/Copenhagen", x: 48.7, y: 24.3, aliases: ["DK", "DINAMARCA", "DENMARK", "EKCH", "CPH", "COPENHAGUE", "COPENHAGEN"] },
+      { num: 101, id: "NOR", country: "Noruega", city: "Oslo", tz: "Europe/Oslo", x: 48.6, y: 21.1, aliases: ["NO", "NORUEGA", "NORWAY", "ENGM", "OSL", "OSLO"] },
+      { num: 102, id: "SWE", country: "Suecia", city: "Estocolmo", tz: "Europe/Stockholm", x: 49.9, y: 21.4, aliases: ["SE", "SUECIA", "SWEDEN", "ESSA", "ARN", "ESTOCOLMO", "STOCKHOLM"] },
+      { num: 103, id: "FIN", country: "Finlandia", city: "Helsinki", tz: "Europe/Helsinki", x: 52.1, y: 20.9, aliases: ["FI", "FINLANDIA", "FINLAND", "EFHK", "HEL", "HELSINKI"] },
+      { num: 104, id: "ISL", country: "Islandia", city: "Reikiavik", tz: "Atlantic/Reykjavik", x: 42.3, y: 20.4, aliases: ["IS", "ISLANDIA", "ICELAND", "BIKF", "KEF", "REIKIAVIK"] },
+      { num: 105, id: "EST", country: "Estonia", city: "Tallin", tz: "Europe/Tallinn", x: 51.8, y: 22.7, aliases: ["EE", "ESTONIA", "TALLIN", "TALLINN"] },
+      { num: 106, id: "LVA", country: "Letonia", city: "Riga", tz: "Europe/Riga", x: 51.6, y: 23.7, aliases: ["LV", "LETONIA", "LATVIA", "RIGA"] },
+      { num: 107, id: "LTU", country: "Lituania", city: "Vilna", tz: "Europe/Vilnius", x: 51.4, y: 24.6, aliases: ["LT", "LITUANIA", "LITHUANIA", "VILNA", "VILNIUS"] },
+      { num: 108, id: "UKR", country: "Ucrania", city: "Kiev", tz: "Europe/Kyiv", x: 53.0, y: 27.2, aliases: ["UA", "UCRANIA", "UKRAINE", "UKBB", "KBP", "KIEV", "KYIV"] },
+      { num: 109, id: "TUN", country: "Túnez", city: "Túnez", tz: "Africa/Tunis", x: 49.0, y: 34.3, aliases: ["TN", "TUNEZ", "TÚNEZ", "TUNISIA", "DTTA", "TUN"] },
+      { num: 110, id: "SEN", country: "Senegal", city: "Dakar", tz: "Africa/Dakar", x: 43.4, y: 42.5, aliases: ["SN", "SENEGAL", "GOOY", "DKR", "DAKAR"] },
+      { num: 111, id: "GHA", country: "Ghana", city: "Acra", tz: "Africa/Accra", x: 47.4, y: 45.9, aliases: ["GH", "GHANA", "DGAA", "ACC", "ACRA", "ACCRA"] },
+      { num: 112, id: "ETH", country: "Etiopía", city: "Adís Abeba", tz: "Africa/Addis_Ababa", x: 56.2, y: 45.5, aliases: ["ET", "ETIOPIA", "ETIOPÍA", "ETHIOPIA", "HAAB", "ADD", "ADIS ABEBA", "ADDIS ABABA"] },
+      { num: 113, id: "MDG", country: "Madagascar", city: "Antananarivo", tz: "Indian/Antananarivo", x: 57.6, y: 60.1, aliases: ["MG", "MADAGASCAR", "ANTANANARIVO"] },
+      { num: 114, id: "CUB", country: "Cuba", city: "La Habana", tz: "America/Havana", x: 25.6, y: 41.7, aliases: ["CU", "CUBA", "MUHA", "HAV", "LA HABANA", "HABANA"] },
+      { num: 115, id: "DOM", country: "República Dominicana", city: "Santo Domingo", tz: "America/Santo_Domingo", x: 27.6, y: 42.9, aliases: ["DO", "REPUBLICA DOMINICANA", "REPÚBLICA DOMINICANA", "DOMINICANA", "MDSD", "SDQ", "SANTO DOMINGO", "PUJ", "PUNTA CANA"] },
+      { num: 116, id: "CRI", country: "Costa Rica", city: "San José", tz: "America/Costa_Rica", x: 24.0, y: 48.0, aliases: ["CR", "COSTA RICA", "MROC", "SJO", "SAN JOSE", "SAN JOSÉ"] },
+      { num: 117, id: "PAN", country: "Panamá", city: "Ciudad de Panamá", tz: "America/Panama", x: 24.8, y: 48.8, aliases: ["PA", "PANAMA", "PANAMÁ", "MPTO", "PTY"] },
+      { num: 118, id: "VEN", country: "Venezuela", city: "Caracas", tz: "America/Caracas", x: 28.2, y: 49.4, aliases: ["VE", "VENEZUELA", "SVMI", "CCS", "CARACAS"] },
+      { num: 119, id: "ECU", country: "Ecuador", city: "Quito", tz: "America/Guayaquil", x: 25.1, y: 52.6, aliases: ["EC", "ECUADOR", "SEQM", "UIO", "QUITO", "GYE", "GUAYAQUIL"] },
+      { num: 120, id: "BOL", country: "Bolivia", city: "Sucre / La Paz", tz: "America/La_Paz", x: 28.6, y: 60.1, aliases: ["BO", "BOLIVIA", "LA PAZ", "SUCRE", "SANTA CRUZ"] },
+      { num: 121, id: "PRY", country: "Paraguay", city: "Asunción", tz: "America/Asuncion", x: 30.4, y: 63.4, aliases: ["PY", "PARAGUAY", "ASUNCION", "ASUNCIÓN"] },
+      { num: 122, id: "URY", country: "Uruguay", city: "Montevideo", tz: "America/Montevideo", x: 31.4, y: 68.1, aliases: ["UY", "URUGUAY", "SUMU", "MVD", "MONTEVIDEO"] },
+      { num: 123, id: "KOR", country: "Corea del Sur", city: "Seúl", tz: "Asia/Seoul", x: 79.2, y: 35.7, aliases: ["KR", "COREA DEL SUR", "SOUTH KOREA", "RKSI", "ICN", "SEUL", "SEÚL", "SEOUL"] },
+      { num: 124, id: "TWN", country: "Taiwán", city: "Taipéi", tz: "Asia/Taipei", x: 78.4, y: 41.6, aliases: ["TW", "TAIWAN", "TAIWÁN", "RCTP", "TPE", "TAIPEI", "TAIPÉI"] },
+      { num: 125, id: "PHL", country: "Filipinas", city: "Manila", tz: "Asia/Manila", x: 78.6, y: 46.8, aliases: ["PH", "FILIPINAS", "PHILIPPINES", "RPLL", "MNL", "MANILA"] },
+      { num: 126, id: "MYS", country: "Malasia", city: "Kuala Lumpur", tz: "Asia/Kuala_Lumpur", x: 74.4, y: 50.1, aliases: ["MY", "MALASIA", "MALAYSIA", "WMKK", "KUL", "KUALA LUMPUR"] },
+      { num: 127, id: "SGP", country: "Singapur", city: "Singapur", tz: "Asia/Singapore", x: 74.8, y: 51.7, aliases: ["SG", "SINGAPUR", "SINGAPORE", "WSSS", "SIN"] },
+      { num: 128, id: "NZL", country: "Nueva Zelanda", city: "Wellington / Auckland", tz: "Pacific/Auckland", x: 87.6, y: 75.3, aliases: ["NZ", "NUEVA ZELANDA", "NEW ZEALAND", "NZAA", "AKL", "AUCKLAND", "WELLINGTON"] }
+    ];
+
+    const ID_REGISTRY = {};
+    const NUM_TO_ID = {};
+    const ALIAS_TO_ID = {};
+    const AIRPORT_NAMES = {};
+    const AIRPORT_TZ = {};
+    const AIRPORT_COORDS = {};
+    const CITY_TO_ICAO = {};
+
     const NON_AIRPORT_4_LETTER_CODES = new Set([
       "HOTEL", "INFO", "ROMA", "LIMA", "CALI", "MALL", "FREE", "TIME", "DAYS", "DATE",
       "NAME", "TEXT", "NOTE", "AREA", "ZONE", "CITY", "TRIP", "DUTY", "REST", "CREW",
@@ -757,48 +744,54 @@
         .trim();
     }
 
-    const AIRPORT_ICAO = {};
-    const AIRPORT_NAMES = {};
-    const AIRPORT_TZ = {};
-    const AIRPORT_COORDS = {};
-    const CITY_TO_ICAO = {};
-    const ALIAS_TO_ICAO = {};
+    for (const entry of MAP_REFERENCE_ENTRIES) {
+      ID_REGISTRY[entry.id] = entry;
+      NUM_TO_ID[String(entry.num)] = entry.id;
 
-    for (const [code, info] of Object.entries(COUNTRY_COORDS)) {
-      AIRPORTS[code] = info;
-      AIRPORT_ICAO[code] = code;
-      AIRPORT_NAMES[code] = info.country;
-      AIRPORT_TZ[code] = info.tz || "Europe/Madrid";
-      AIRPORT_COORDS[code] = { x: info.x, y: info.y, country: info.country, city: info.city };
+      AIRPORT_NAMES[entry.id] = entry.country;
+      AIRPORT_TZ[entry.id] = entry.tz || "Europe/Madrid";
+      AIRPORT_COORDS[entry.id] = {
+        num: entry.num,
+        id: entry.id,
+        x: entry.x,
+        y: entry.y,
+        country: entry.country,
+        city: entry.city,
+      };
 
-      const normCountry = normalizeLookupKey(info.country);
-      const normCity = normalizeLookupKey(info.city);
-      if (normCountry) {
-        CITY_TO_ICAO[info.country.toLowerCase()] = code;
-        CITY_TO_ICAO[normCountry.toLowerCase()] = code;
-        ALIAS_TO_ICAO[normCountry] = code;
-      }
-      if (normCity) {
-        CITY_TO_ICAO[info.city.toLowerCase()] = code;
-        CITY_TO_ICAO[normCity.toLowerCase()] = code;
-        ALIAS_TO_ICAO[normCity] = code;
-      }
-      ALIAS_TO_ICAO[code] = code;
+      const normId = normalizeLookupKey(entry.id);
+      const normCountry = normalizeLookupKey(entry.country);
+      const normCity = normalizeLookupKey(entry.city);
 
-      for (const alias of info.aliases || []) {
+      ALIAS_TO_ID[normId] = entry.id;
+      if (normCountry && !ALIAS_TO_ID[normCountry]) ALIAS_TO_ID[normCountry] = entry.id;
+      if (normCity && !ALIAS_TO_ID[normCity]) ALIAS_TO_ID[normCity] = entry.id;
+
+      if (entry.country) CITY_TO_ICAO[normCountry.toLowerCase()] = entry.id;
+      if (entry.city) CITY_TO_ICAO[normCity.toLowerCase()] = entry.id;
+
+      for (const alias of entry.aliases || []) {
         const normAlias = normalizeLookupKey(alias);
         if (normAlias) {
-          ALIAS_TO_ICAO[normAlias] = code;
-          CITY_TO_ICAO[String(alias).toLowerCase()] = code;
-          CITY_TO_ICAO[normAlias.toLowerCase()] = code;
+          if (!ALIAS_TO_ID[normAlias]) ALIAS_TO_ID[normAlias] = entry.id;
+          CITY_TO_ICAO[normAlias.toLowerCase()] = entry.id;
           if (/^[A-Z]{4}$/.test(normAlias) && !AIRPORT_NAMES[normAlias]) {
-            AIRPORT_NAMES[normAlias] = info.country;
-            AIRPORT_TZ[normAlias] = info.tz || "Europe/Madrid";
-            AIRPORT_COORDS[normAlias] = { x: info.x, y: info.y, country: info.country, city: info.city };
+            AIRPORT_NAMES[normAlias] = entry.country;
+            AIRPORT_TZ[normAlias] = entry.tz || "Europe/Madrid";
+            AIRPORT_COORDS[normAlias] = {
+              num: entry.num,
+              id: entry.id,
+              x: entry.x,
+              y: entry.y,
+              country: entry.country,
+              city: entry.city,
+            };
           }
         }
       }
     }
+
+    const SPAIN_REF = ID_REGISTRY.ESP;
 
     function isValidIcaoCode(token) {
       const t = String(token || "").toUpperCase().trim();
@@ -810,7 +803,8 @@
     function resolveIcaoToken(token) {
       const norm = normalizeLookupKey(token);
       if (!norm) return "";
-      if (ALIAS_TO_ICAO[norm]) return ALIAS_TO_ICAO[norm];
+      if (NUM_TO_ID[norm]) return NUM_TO_ID[norm];
+      if (ALIAS_TO_ID[norm]) return ALIAS_TO_ID[norm];
       if (isValidIcaoCode(norm)) return norm;
       return "";
     }
@@ -860,7 +854,7 @@
         if (d === 1) {
           days[key] = {
             status: "away",
-            icao: "CO",
+            icao: "COL",
             tag: "Colombia",
             madTimeHint: "05:55+1",
             headline: "Fuera · Colombia (despegue 05:55 hora Madrid)",
@@ -869,7 +863,7 @@
         } else if (d === 2) {
           days[key] = {
             status: "away",
-            icao: "BR",
+            icao: "BRA",
             tag: "Brasil",
             madTimeHint: "23:55",
             headline: "Fuera · Brasil (despegue 23:55 hora Madrid)",
@@ -878,7 +872,7 @@
         } else if (d === 3) {
           days[key] = {
             status: "transit",
-            icao: "ES",
+            icao: "ESP",
             tag: "Llega 11:30",
             madTimeHint: "11:30",
             headline: "Llegas a España a las 11:30 (fin a las 11:40)",
@@ -887,7 +881,7 @@
         } else if (d === 4 || d === 5) {
           days[key] = {
             status: "home",
-            icao: "ES",
+            icao: "ESP",
             tag: "Libre",
             headline: "En casa libre",
             notes: "Día libre en España, sin turnos ni reservas.",
@@ -895,7 +889,7 @@
         } else if (d >= 6 && d <= 19) {
           days[key] = {
             status: "home",
-            icao: "ES",
+            icao: "ESP",
             tag: "Vacaciones",
             headline: "En casa · Vacaciones",
             notes: "Vacaciones en España (del 6 al 19 de diciembre).",
@@ -903,7 +897,7 @@
         } else if (d === 20) {
           days[key] = {
             status: "transit",
-            icao: "AE",
+            icao: "ARE",
             tag: "Sale 21:10",
             madTimeHint: "21:10",
             headline: "Sales de España a las 21:10 hacia Emiratos Árabes",
@@ -930,7 +924,7 @@
           }
           days[key] = {
             status: "away",
-            icao: "AE",
+            icao: "ARE",
             tag: "Emiratos Árabes",
             madTimeHint,
             headline: "Fuera de España · Emiratos Árabes",
@@ -957,7 +951,7 @@
           }
           days[key] = {
             status: "away",
-            icao: "IT",
+            icao: "ITA",
             tag: "Italia",
             madTimeHint,
             headline: "Fuera de España · Italia",
@@ -966,7 +960,7 @@
         } else if (d === 29) {
           days[key] = {
             status: "transit",
-            icao: "ES",
+            icao: "ESP",
             tag: "Vuelve 19:05",
             madTimeHint: "19:05",
             headline: "Vuelves a España a las 19:05 (fin a las 19:30)",
@@ -975,7 +969,7 @@
         } else {
           days[key] = {
             status: "home",
-            icao: "ES",
+            icao: "ESP",
             tag: "Libre",
             headline: "En casa libre",
             notes: "Día libre en España para cerrar el año.",
@@ -1081,7 +1075,7 @@
     }
 
     // =========================================================================
-    // MAPAMUNDI 2D CALIBRADO POR PAÍSES (CON MÁSTIL, SIN CHINCHETA)
+    // MAPAMUNDI 2D ANCLADO A LOS IDs DE LA TABLA INTERNA (MÁSTIL SIN CHINCHETA)
     // =========================================================================
     const USER_MAP_CANDIDATES = [
       "1000004333.jpg",
@@ -1144,6 +1138,29 @@
       if (banner) banner.classList.remove("hidden");
     }
 
+    function getMapEntryByIdOrCode(code) {
+      const resolved = resolveIcaoToken(code);
+      if (resolved && AIRPORT_COORDS[resolved]) {
+        const pin = AIRPORT_COORDS[resolved];
+        return {
+          num: pin.num,
+          id: pin.id,
+          country: pin.country,
+          city: pin.city,
+          x: pin.x,
+          y: pin.y,
+        };
+      }
+      return {
+        num: SPAIN_REF.num,
+        id: SPAIN_REF.id,
+        country: SPAIN_REF.country,
+        city: SPAIN_REF.city,
+        x: SPAIN_REF.x,
+        y: SPAIN_REF.y,
+      };
+    }
+
     function getDadMapLocation() {
       const monthKey = getMonthKey(currentYear, currentMonthIndex);
       const item = ensureMonthMap(monthKey)[selectedDateKey];
@@ -1151,38 +1168,47 @@
       if (code && AIRPORT_COORDS[code]) {
         const pin = AIRPORT_COORDS[code];
         return {
-          code,
+          num: pin.num,
+          id: pin.id,
           country: pin.country,
           city: pin.city,
           x: pin.x,
           y: pin.y,
-          isHome: code === "ES",
+          isHome: pin.id === "ESP",
         };
       }
 
       try {
         const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-        for (const [cCode, info] of Object.entries(COUNTRY_COORDS)) {
-          if (info.tz === tz) {
+        for (const entry of MAP_REFERENCE_ENTRIES) {
+          if (entry.tz === tz) {
             return {
-              code: cCode,
-              country: info.country,
-              city: info.city,
-              x: info.x,
-              y: info.y,
-              isHome: cCode === "ES",
+              num: entry.num,
+              id: entry.id,
+              country: entry.country,
+              city: entry.city,
+              x: entry.x,
+              y: entry.y,
+              isHome: entry.id === "ESP",
             };
           }
         }
       } catch (_) {}
 
-      const home = COUNTRY_COORDS.ES;
-      return { code: "ES", country: home.country, city: home.city, x: home.x, y: home.y, isHome: true };
+      return {
+        num: SPAIN_REF.num,
+        id: SPAIN_REF.id,
+        country: SPAIN_REF.country,
+        city: SPAIN_REF.city,
+        x: SPAIN_REF.x,
+        y: SPAIN_REF.y,
+        isHome: true,
+      };
     }
 
     function updateUserMapPins() {
       fitWorldMapBoxToImageAspect();
-      const spainPos = COUNTRY_COORDS.ES;
+      const spainPos = SPAIN_REF;
       const dad = getDadMapLocation();
 
       const subEl = document.getElementById("globeSubtitle");
@@ -1205,10 +1231,14 @@
         if (dadPin) dadPin.classList.add("hidden");
         if (arcPath) arcPath.classList.add("hidden");
       } else {
-        if (subEl) subEl.textContent = `Lucía en España · Papá en ${dad.country}`;
-        if (dadTextEl) dadTextEl.textContent = `Papá · ${dad.country}`;
+        const dadPlaceLabel = dad.id !== "ESP" && dad.city && dad.country !== dad.city
+          ? `${dad.country} · ${dad.city}`
+          : dad.country;
+
+        if (subEl) subEl.textContent = `Lucía en España · Papá en ${dadPlaceLabel}`;
+        if (dadTextEl) dadTextEl.textContent = `Papá · ${dadPlaceLabel}`;
         if (luciaLabel) luciaLabel.textContent = "Lucía";
-        if (dadLabel) dadLabel.textContent = `Papá · ${dad.country}`;
+        if (dadLabel) dadLabel.textContent = `Papá · ${dadPlaceLabel}`;
 
         if (dadPin) {
           dadPin.style.left = `${dad.x}%`;
@@ -1669,7 +1699,7 @@
       const inferredCode = resolveIcaoToken(tagVal) || resolveIcaoToken(headVal) || resolveIcaoToken(notesVal);
       monthMap[selectedDateKey] = {
         status: document.getElementById("editStatusSelect").value,
-        icao: inferredCode || (document.getElementById("editStatusSelect").value === "home" ? "ES" : ""),
+        icao: inferredCode || (document.getElementById("editStatusSelect").value === "home" ? "ESP" : ""),
         tag: tagVal,
         headline: headVal || "Actualizado",
         notes: notesVal,
@@ -1904,15 +1934,14 @@
           "Extrae TODOS los cambios mostrados en la imagen (altas, bajas/cancelaciones de vuelos, cambios de horario, días libres, vacaciones, reservas, imaginarias o estancias en destino).",
           "Reglas para cada día afectado:",
           "- Devuelve únicamente un JSON válido (sin markdown ni texto extra) con esta estructura exacta:",
-          '{"changes":[{"date":"YYYY-MM-DD","status":"home|transit|reserve|imaginaria|away","icao":"ES","tag":"texto corto <= 14 chars","headline":"titular claro en español","notes":"detalle con horas LT y hora Madrid"}]}',
+          '{"changes":[{"date":"YYYY-MM-DD","status":"home|transit|reserve|imaginaria|away","icao":"ESP","tag":"texto corto <= 14 chars","headline":"titular claro en español","notes":"detalle con horas LT y hora Madrid"}]}',
           "- status:",
           '  * "home": día libre, DAY OFF o vacaciones en España (tag: "Libre" o "Vacaciones").',
           '  * "transit": día que sale de España o llega/vuelve a España (tag: ej. "Sale 21:10" o "Llega 11:30").',
           '  * "reserve": día de reserva / SBY (tag: "Reservas").',
           '  * "imaginaria": día de imaginaria (tag: "Imaginaria").',
-          '  * "away": día fuera de España en destino/hotel (tag: nombre de país como "Emiratos Árabes", "Italia", "Colombia", "Brasil", "Chile", "México", "Reunión").',
-          "- Si en la captura se cancela o borra un vuelo/actividad en un día sin poner otra actividad, márcalo como status 'home', tag 'Libre', headline 'En casa libre'.",
-          "- Incluye el código de país o aeropuerto en 'icao'."
+          '  * "away": día fuera de España en destino/hotel (tag: nombre de país o ciudad como "Emiratos Árabes", "Italia", "Nueva York", "Colombia", "Brasil", "Chile", "México").',
+          "- Incluye el ID de referencia en 'icao' (ej. ESP, ITA, ARE, USA_NY_NYC, BRA, COL)."
         ].join("\n");
 
         const data = await callGeminiVisionWithFallback(apiKey, prompt, base64, mimeType);
@@ -1940,7 +1969,7 @@
 
           mMap[dk] = {
             status,
-            icao: resolveIcaoToken(ch.icao) || resolveIcaoToken(ch.tag) || (status === "home" ? "ES" : ""),
+            icao: resolveIcaoToken(ch.icao) || resolveIcaoToken(ch.tag) || (status === "home" ? "ESP" : ""),
             tag: String(ch.tag || "").trim() || (status === "home" ? "Libre" : "Cambio"),
             headline: String(ch.headline || "").trim() || "Actualizado desde captura",
             notes: notesStr,
@@ -1993,9 +2022,9 @@
       for (const c of codes) {
         if (AIRPORT_NAMES[c]) return AIRPORT_NAMES[c];
       }
-      for (const [aliasNorm, icaoCode] of Object.entries(ALIAS_TO_ICAO)) {
+      for (const [aliasNorm, idCode] of Object.entries(ALIAS_TO_ID)) {
         if (aliasNorm.length >= 3 && new RegExp(`\\b${aliasNorm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(normalized)) {
-          if (AIRPORT_NAMES[icaoCode]) return AIRPORT_NAMES[icaoCode];
+          if (AIRPORT_NAMES[idCode]) return AIRPORT_NAMES[idCode];
         }
       }
       return codes[0] || null;
@@ -2253,7 +2282,7 @@
             for (let d = sDay; d <= eDay; d++) {
               setDayIfHigherPriority(d, 10, {
                 status: "home",
-                icao: "ES",
+                icao: "ESP",
                 tag: "Vacaciones",
                 headline: "En casa · Vacaciones",
                 notes: "Periodo de vacaciones en España.",
@@ -2266,7 +2295,7 @@
             for (let d = sDay; d <= eDay; d++) {
               setDayIfHigherPriority(d, 10, {
                 status: "home",
-                icao: "ES",
+                icao: "ESP",
                 tag: "Libre",
                 headline: "En casa libre",
                 notes: "Día libre en España.",
@@ -2279,7 +2308,7 @@
             for (let d = sDay; d <= eDay; d++) {
               setDayIfHigherPriority(d, 20, {
                 status: "imaginaria",
-                icao: "ES",
+                icao: "ESP",
                 tag: "Imaginaria",
                 headline: "Imaginaria",
                 notes: "Día de imaginaria asignado.",
@@ -2292,7 +2321,7 @@
             for (let d = sDay; d <= eDay; d++) {
               setDayIfHigherPriority(d, 20, {
                 status: "reserve",
-                icao: "ES",
+                icao: "ESP",
                 tag: "Reservas",
                 headline: "Reservas",
                 notes: "Día de reserva asignado.",
@@ -2315,7 +2344,7 @@
               const isFirstDayOfStay = d === sDay && !isContinuationOfSameStay;
               setDayIfHigherPriority(d, 30, {
                 status: "away",
-                icao: resolveIcaoToken(e.origCode) || CITY_TO_ICAO[String(hotelCountry).toLowerCase()] || "ES",
+                icao: resolveIcaoToken(e.origCode) || CITY_TO_ICAO[String(hotelCountry).toLowerCase()] || "ESP",
                 tag: hotelCountry,
                 headline: isFirstDayOfStay
                   ? `${hInfo.name} · ${hotelCountry}`
@@ -2346,10 +2375,10 @@
           const endMadNote = destTz === "Europe/Madrid" ? `${e.endTime} MAD` : `${e.endTime} LT (${endMad} MAD)`;
 
           if (startInMonth) {
-            if (origCode === "ES") {
+            if (origCode === "ESP") {
               setDayIfHigherPriority(e.startDay, 60, {
                 status: "transit",
-                icao: destCode || "ES",
+                icao: destCode || "ESP",
                 tag: `Sale ${e.startTime}`,
                 madTimeHint: startMad,
                 headline: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${origCountry} → ${destCountry} · Llega ${endMadNote}`,
@@ -2359,7 +2388,7 @@
               const cellTag = destCountry && destCountry !== origCountry ? `${origCountry} → ${destCountry}` : origCountry;
               setDayIfHigherPriority(e.startDay, 40, {
                 status: "away",
-                icao: origCode || destCode || "ES",
+                icao: origCode || destCode || "ESP",
                 tag: cellTag,
                 madTimeHint: startMad,
                 headline: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${origCountry} → ${destCountry} · Sale ${startMadNote}`,
@@ -2369,10 +2398,10 @@
           }
 
           if (endInMonth) {
-            if (destCode === "ES") {
+            if (destCode === "ESP") {
               setDayIfHigherPriority(e.endDay, 65, {
                 status: "transit",
-                icao: "ES",
+                icao: "ESP",
                 tag: `Llega ${e.endTime}`,
                 madTimeHint: endMad,
                 headline: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${origCountry} → ${destCountry} · Llega ${endMadNote}`,
@@ -2381,7 +2410,7 @@
             } else if (e.endDay !== e.startDay || !startInMonth) {
               setDayIfHigherPriority(e.endDay, 35, {
                 status: "away",
-                icao: destCode || "ES",
+                icao: destCode || "ESP",
                 tag: destCountry,
                 madTimeHint: endMad,
                 headline: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${origCountry} → ${destCountry} · Llega ${endMadNote}`,
@@ -2515,7 +2544,7 @@
       if (location.protocol !== "https:" && location.protocol !== "http:") return;
       try {
         const swCode = [
-          'const CACHE_NAME = "turnos-familia-offline-v48";',
+          'const CACHE_NAME = "turnos-familia-offline-v49";',
           'const ASSETS = [',
           '  self.location.href,',
           '  "1000004333.jpg",',
@@ -2619,17 +2648,17 @@
     }
 
     function resolveIcaoFromItem(item) {
-      if (!item) return "ES";
+      if (!item) return "ESP";
       const direct = resolveIcaoToken(item.icao);
       if (direct && AIRPORT_COORDS[direct]) return direct;
-      if (item.status === "home") return "ES";
+      if (item.status === "home") return "ESP";
       const hay = normalizeLookupKey(`${item.tag || ""} ${item.headline || ""} ${item.notes || ""}`);
-      for (const [aliasNorm, code] of Object.entries(ALIAS_TO_ICAO)) {
+      for (const [aliasNorm, code] of Object.entries(ALIAS_TO_ID)) {
         if (aliasNorm.length >= 3 && new RegExp(`\\b${aliasNorm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(hay)) {
           return code;
         }
       }
-      return "ES";
+      return "ESP";
     }
 
     function getReferenceDateForDay(dateKey) {
@@ -2703,7 +2732,7 @@
 
       const icao = resolveIcaoFromItem(item);
       const destTz = getAirportTz(icao);
-      const cityLabel = AIRPORT_NAMES[icao] || (icao === "ES" ? "España" : item.tag || icao);
+      const cityLabel = AIRPORT_NAMES[icao] || (icao === "ESP" ? "España" : item.tag || icao);
       const refDate = getReferenceDateForDay(selectedDateKey);
       const diffLabel = formatDiffFromMadrid(destTz, refDate);
 
