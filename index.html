@@ -366,7 +366,7 @@
             <div>
               <label class="block text-sm font-semibold text-slate-800">1. Importar programación (PDF, RTF, TXT o XLS/XLSX de JetSched)</label>
               <p class="text-xs text-slate-500 mt-0.5">
-                Aplica la regla general de inicio del día, vuelos VS y transiciones, reloj superior y mapamundi por lugar.
+                Ignora TYPE, aplica salidas Madrid -> destino y llegadas donde estoy, reloj del inicio del día y mapamundi por lugar.
               </p>
             </div>
 
@@ -541,7 +541,7 @@
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Ciudad o trayecto</label>
           <div class="relative flex items-center">
-            <input id="editTagInput" type="text" placeholder="Ej: Bogotá -> Sao Paulo · Sao Paulo -> Madrid · Sao Paulo / Madrid" class="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <input id="editTagInput" type="text" placeholder="Ej: Bogotá -> Sao Paulo · Madrid -> Abu Dabi · Abu Dabi" class="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-300 text-sm" />
             <button type="button" onclick="clearField('editTagInput')" class="absolute right-2 w-6 h-6 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-600 hover:text-white text-xs font-bold flex items-center justify-center transition cursor-pointer" title="Borrar">✕</button>
           </div>
         </div>
@@ -576,7 +576,7 @@
     const DEFAULT_FIREBASE_PATH = "turnosFamilia";
     const GEMINI_KEY_STORAGE = "turnos_familia_gemini_key_v1";
     const GEMINI_MODEL_STORAGE = "turnos_familia_gemini_model_v1";
-    const STICKS_POS_STORAGE = "turnos_familia_sticks_places_v1";
+    const STICKS_POS_STORAGE = "turnos_familia_sticks_places_v2";
     const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite";
     const FALLBACK_GEMINI_MODELS = [
       "gemini-2.5-flash-lite",
@@ -591,7 +591,29 @@
     }
 
     // =========================================================================
-    // TABLA DE LUGARES CON IDENTIFICADOR ÚNICO (PLACE_ID), TZ Y COORDENADAS
+    // REGLA GENERAL: IGNORAR SIEMPRE "TYPE" (Y TOKENS BASURA)
+    // =========================================================================
+    function isIgnoredPlaceToken(val) {
+      const s = String(val || "").trim().toUpperCase();
+      if (!s) return true;
+      return /^(TYPE|AIRCRAFT|AIRCRAFT\s*TYPE|NONE|NULL|N\/A|UNDEFINED|UNKNOWN)$/.test(s);
+    }
+
+    function stripIgnoredType(text, fallback = "") {
+      let s = String(text || "");
+      s = s
+        .replace(/\bAIRCRAFT\s*TYPE\s*:?\s*[A-Z0-9-]*\b/gi, "")
+        .replace(/\s*(?:->|→|\/)\s*\bTYPE\b/gi, "")
+        .replace(/\bTYPE\b\s*(?:->|→|\/)\s*/gi, "")
+        .replace(/\bTYPE\b/gi, "")
+        .replace(/\s{2,}/g, " ")
+        .trim();
+      if (!s || s === "->" || s === "→" || s === "/") return fallback;
+      return s;
+    }
+
+    // =========================================================================
+    // CATÁLOGO DE LUGARES CON IDENTIFICADOR ÚNICO, HUSO HORARIO Y COORDENADAS
     // =========================================================================
     const PLACE_CATALOG = [
       { id: "MADRID", name: "Madrid", tz: "Europe/Madrid", x: 45.6, y: 33.4, aliases: ["ESP", "ES", "ESPANA", "ESPAÑA", "SPAIN", "LEMD", "MAD", "MADRID"] },
@@ -689,9 +711,10 @@
     }
 
     function resolvePlaceId(rawInput) {
-      const cleaned = normalizeKey(rawInput)
+      if (isIgnoredPlaceToken(rawInput)) return "MADRID";
+      const cleaned = normalizeKey(stripIgnoredType(rawInput, ""))
         .replace(/[^A-Z0-9\s]/g, " ")
-        .replace(/\b(EN|CASA|LIBRE|VACACIONES|FUERA|DE|SALE|LLEGA|VUELVE|HACIA|A|EL|LA|LOS|LAS|DEL|AL|RESERVA|RESERVAS|IMAGINARIA|LIBRES)\b/g, " ")
+        .replace(/\b(TYPE|AIRCRAFT|EN|CASA|LIBRE|VACACIONES|FUERA|DE|SALE|LLEGA|VUELVE|HACIA|A|EL|LA|LOS|LAS|DEL|AL|RESERVA|RESERVAS|IMAGINARIA|LIBRES)\b/g, " ")
         .replace(/\s+/g, " ")
         .trim();
 
@@ -712,7 +735,7 @@
       if (!PLACES_BY_ID[fallbackSlug]) {
         PLACES_BY_ID[fallbackSlug] = {
           id: fallbackSlug,
-          name: String(rawInput || fallbackSlug).trim(),
+          name: stripIgnoredType(rawInput, "Madrid"),
           tz: "Europe/Madrid",
           x: 45.6,
           y: 33.4,
@@ -735,7 +758,8 @@
     }
 
     function extractAllAirportCodesFromText(text) {
-      const matches = [...String(text || "").toUpperCase().matchAll(/\b[A-Z]{4}\b/g)];
+      const cleaned = stripIgnoredType(text, "");
+      const matches = [...String(cleaned).toUpperCase().matchAll(/\b[A-Z]{4}\b/g)];
       const found = [];
       for (const m of matches) {
         if (isValidIcaoCode(m[0])) {
@@ -746,12 +770,12 @@
     }
 
     function parseRouteParts(text) {
-      const m = String(text || "").match(/(.+?)\s*(?:->|→)\s*(.+)/);
+      const cleaned = stripIgnoredType(text, "");
+      const m = cleaned.match(/(.+?)\s*(?:->|→)\s*(.+)/);
       if (!m) return null;
-      return {
-        orig: m[1].trim(),
-        dest: m[2].trim()
-      };
+      const orig = isIgnoredPlaceToken(m[1]) ? "" : stripIgnoredType(m[1], "");
+      const dest = isIgnoredPlaceToken(m[2]) ? "" : stripIgnoredType(m[2], "");
+      return { orig, dest };
     }
 
     function formatFlightDisplayName(code) {
@@ -764,6 +788,35 @@
         year: "numeric",
       });
       return raw.replace(/\s+de\s+/i, " ");
+    }
+
+    function sanitizeItemInPlace(item) {
+      if (!item || typeof item !== "object") return false;
+      let changed = false;
+      const cleanTag = stripIgnoredType(item.tag, item.status === "home" ? "Libre" : "");
+      const cleanHeadline = stripIgnoredType(item.headline, cleanTag || "Actualizado");
+      const cleanNotes = stripIgnoredType(item.notes, "");
+      const cleanExtra = stripIgnoredType(item.extraInfo, "");
+      if (cleanTag !== item.tag || cleanHeadline !== item.headline || cleanNotes !== item.notes || cleanExtra !== item.extraInfo) {
+        item.tag = cleanTag;
+        item.headline = cleanHeadline;
+        item.notes = cleanNotes;
+        item.extraInfo = cleanExtra;
+        changed = true;
+      }
+      return changed;
+    }
+
+    function sanitizeRosterDataInPlace() {
+      if (!rosterData || typeof rosterData !== "object") return false;
+      let changed = false;
+      for (const mMap of Object.values(rosterData)) {
+        if (!mMap || typeof mMap !== "object") continue;
+        for (const item of Object.values(mMap)) {
+          if (sanitizeItemInPlace(item)) changed = true;
+        }
+      }
+      return changed;
     }
 
     // =========================================================================
@@ -796,7 +849,7 @@
             status: "transit",
             startPlaceId: "SAO_PAULO",
             placeId: "MADRID",
-            tag: "Sao Paulo / Madrid",
+            tag: "Madrid",
             headline: "Sao Paulo / Madrid · Llega 13:40 LT",
             notes: "Día de llegada a Madrid a las 13:40 LT procedente de Sao Paulo.",
           };
@@ -863,7 +916,7 @@
             status: "transit",
             startPlaceId: "ABU_DABI",
             placeId: "MADRID",
-            tag: "Abu Dabi / Madrid",
+            tag: "Madrid",
             headline: "Abu Dabi / Madrid · Llega 19:05 LT",
             notes: "Vuelo ETD103 sale de Abu Dabi a las 14:05 LT y llega a Madrid a las 19:05 LT.",
           };
@@ -881,7 +934,7 @@
       return { "2026-12": days };
     }
 
-    const STORAGE_KEY = "turnos_familia_roster_v6";
+    const STORAGE_KEY = "turnos_familia_roster_v7";
     const FB_CFG_KEY = "turnos_familia_fb_cfg_v1";
 
     let rosterData = loadInitialRoster();
@@ -904,6 +957,7 @@
     }
 
     function persistLocalRoster() {
+      sanitizeRosterDataInPlace();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(rosterData));
       markOfflineReady();
     }
@@ -939,18 +993,20 @@
 
     function resolveStartPlaceId(item) {
       if (!item || item.status === "home") return "MADRID";
-      if (item.startPlaceId && PLACES_BY_ID[item.startPlaceId]) return item.startPlaceId;
-      if (item.startPlaceId) return resolvePlaceId(item.startPlaceId);
-
+      if (item.startPlaceId && !isIgnoredPlaceToken(item.startPlaceId)) {
+        return resolvePlaceId(item.startPlaceId);
+      }
       const route = parseRouteParts(item.tag) || parseRouteParts(item.headline);
       if (route && route.orig) {
         return resolvePlaceId(route.orig);
       }
       if (String(item.tag || "").includes("/")) {
-        const firstPart = String(item.tag).split("/")[0].trim();
+        const firstPart = stripIgnoredType(String(item.tag).split("/")[0].trim(), "");
         if (firstPart) return resolvePlaceId(firstPart);
       }
-      if (item.placeId) return resolvePlaceId(item.placeId);
+      if (item.placeId && !isIgnoredPlaceToken(item.placeId)) {
+        return resolvePlaceId(item.placeId);
+      }
       return "MADRID";
     }
 
@@ -978,15 +1034,15 @@
         year: "numeric",
       });
 
-      const rawDetail = String(item.extraInfo || item.notes || "").trim();
+      const rawDetail = stripIgnoredType(item.extraInfo || item.notes || "", "");
       const formattedDetail = rawDetail
         .split(/\s*\|\s*/)
         .map((part) => part.trim())
         .filter(Boolean)
         .join("\n• ");
 
-      document.getElementById("extraInfoTitle").textContent = item.headline || item.tag || "Información del día";
-      document.getElementById("extraInfoSubtitle").textContent = `${dateStr}${item.tag ? ` · ${item.tag}` : ""}`;
+      document.getElementById("extraInfoTitle").textContent = stripIgnoredType(item.headline || item.tag || "Información del día", "Información del día");
+      document.getElementById("extraInfoSubtitle").textContent = `${dateStr}${item.tag ? ` · ${stripIgnoredType(item.tag, "")}` : ""}`;
       document.getElementById("extraInfoBody").textContent = formattedDetail ? `• ${formattedDetail}` : "Sin información adicional.";
       document.getElementById("extraInfoModal").classList.remove("hidden");
     }
@@ -1352,6 +1408,7 @@
       for (let d = 1; d <= daysInMonth; d++) {
         const dk = `${monthKey}-${String(d).padStart(2, "0")}`;
         const item = monthMap[dk] || { status: "home", startPlaceId: "MADRID", placeId: "MADRID", tag: "Libre", headline: "En casa libre", notes: "" };
+        sanitizeItemInPlace(item);
         const isSelected = dk === selectedDateKey;
         const showCellInfoBtn = hasExtraDetail(item);
 
@@ -1385,12 +1442,14 @@
           ? "MAD"
           : formatDiffFromMadrid(startPlace.tz, refDate).replace(" vs MAD", "").replace(/h$/i, "");
 
+        const cellTagText = stripIgnoredType(item.tag, fallbackTag);
+
         btn.innerHTML = `
           <div class="flex items-center justify-between leading-none">
             <span class="text-[11px] sm:text-xs font-bold">${d}</span>
             <span class="text-[8px] sm:text-[9px] font-semibold opacity-75 tabular-nums">${rawDiff}</span>
           </div>
-          <span class="text-[9px] sm:text-[11px] font-bold leading-[1.1] line-clamp-1 mt-0.5 ${showCellInfoBtn ? "pr-8" : ""}">${item.tag || fallbackTag}</span>
+          <span class="text-[9px] sm:text-[11px] font-bold leading-[1.1] line-clamp-1 mt-0.5 ${showCellInfoBtn ? "pr-8" : ""}">${cellTagText}</span>
         `;
         cellWrap.appendChild(btn);
 
@@ -1433,8 +1492,10 @@
         headline: "En casa libre",
         notes: "",
       };
+      sanitizeItemInPlace(item);
       const [y, m, d] = selectedDateKey.split("-").map(Number);
       const dt = new Date(y, m - 1, d);
+      const cleanTag = stripIgnoredType(item.tag, "");
 
       const badge = document.getElementById("detailBadge");
       if (item.status === "home") {
@@ -1451,7 +1512,7 @@
         badge.textContent = "🔵 Imaginaria";
       } else {
         badge.className = "inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800";
-        badge.textContent = `🔴 Fuera · ${item.tag || "Destino"}`;
+        badge.textContent = `🔴 Fuera · ${cleanTag || "Destino"}`;
       }
 
       document.getElementById("detailDateTitle").textContent = dt.toLocaleDateString("es-ES", {
@@ -1459,8 +1520,8 @@
         day: "numeric",
         month: "long",
       });
-      document.getElementById("detailHeadline").textContent = item.headline;
-      document.getElementById("detailNotes").textContent = item.notes || "";
+      document.getElementById("detailHeadline").textContent = stripIgnoredType(item.headline, "Actualizado");
+      document.getElementById("detailNotes").textContent = stripIgnoredType(item.notes || "", "");
 
       const extraBtn = document.getElementById("extraInfoBtn");
       if (extraBtn) {
@@ -1714,9 +1775,9 @@
       const item = ensureMonthMap(monthKey)[selectedDateKey];
       document.getElementById("modalDayTitle").textContent = `Editar ${selectedDateKey}`;
       document.getElementById("editStatusSelect").value = item.status;
-      document.getElementById("editTagInput").value = item.tag || "";
-      document.getElementById("editHeadlineInput").value = item.headline;
-      document.getElementById("editNotesInput").value = item.extraInfo || item.notes || "";
+      document.getElementById("editTagInput").value = stripIgnoredType(item.tag || "", "");
+      document.getElementById("editHeadlineInput").value = stripIgnoredType(item.headline || "", "");
+      document.getElementById("editNotesInput").value = stripIgnoredType(item.extraInfo || item.notes || "", "");
       document.getElementById("editDayModal").classList.remove("hidden");
     }
 
@@ -1737,9 +1798,9 @@
       const monthKey = getMonthKey(currentYear, currentMonthIndex);
       const monthMap = ensureMonthMap(monthKey);
       const statusVal = document.getElementById("editStatusSelect").value;
-      const notesVal = document.getElementById("editNotesInput").value.trim();
-      const tagVal = document.getElementById("editTagInput").value.trim();
-      const headVal = document.getElementById("editHeadlineInput").value.trim();
+      const notesVal = stripIgnoredType(document.getElementById("editNotesInput").value.trim(), "");
+      const tagVal = stripIgnoredType(document.getElementById("editTagInput").value.trim(), "");
+      const headVal = stripIgnoredType(document.getElementById("editHeadlineInput").value.trim(), "");
 
       const routeParts = parseRouteParts(tagVal) || parseRouteParts(headVal);
       const startPlaceId = statusVal === "home"
@@ -1987,11 +2048,11 @@
           "Extrae TODOS los cambios mostrados en la imagen y devuelve únicamente un JSON válido (sin markdown):",
           '{"changes":[{"date":"YYYY-MM-DD","status":"home|transit|reserve|imaginaria|away","startPlace":"ciudad donde empieza el día","destPlace":"ciudad destino o llegada","tag":"texto corto","headline":"titular claro","notes":"detalle con horas LT"}]}',
           "Reglas:",
-          "- Vuelos VS (Transport:Aircraft) cuentan como salida/llegada (transit) cuando el movimiento de salida o llegada a Madrid ocurre ese día.",
-          "- Si un vuelo sale hoy y llega mañana a Madrid, hoy va en 'away' con 'Origen -> Madrid' y mañana en 'transit' con 'Origen / Madrid'.",
-          "- Si un vuelo sale hoy de Origen hacia Destino y llega mañana, hoy va en 'away' con 'Origen -> Destino' y 'startPlace' = Origen.",
-          "- 'startPlace' es SIEMPRE la ciudad donde empieza el día (ej. 'Bogotá', 'Sao Paulo', 'Madrid').",
-          "- No inventes ciudades ni datos que no aparezcan en la captura."
+          "- Ignora por completo la palabra TYPE o 'Aircraft type': nunca es un lugar ni destino.",
+          "- En salidas desde Madrid, usa 'Madrid -> Destino'. Al día siguiente donde llegas, usa solo el lugar donde estás (ej. 'Abu Dabi').",
+          "- Vuelos VS (Transport:Aircraft) cuentan como salida/llegada (transit) cuando el movimiento de llegada o salida a Madrid ocurre ese día.",
+          "- Si un vuelo sale hoy y llega mañana a Madrid, hoy va en 'away' con 'Origen -> Madrid' y mañana en 'transit' con 'Madrid'.",
+          "- 'startPlace' es SIEMPRE la ciudad donde empieza el día (ej. 'Bogotá', 'Sao Paulo', 'Madrid')."
         ].join("\n");
 
         const data = await callGeminiVisionWithFallback(apiKey, prompt, base64, mimeType);
@@ -2015,9 +2076,10 @@
           const mKey = dk.slice(0, 7);
           const mMap = ensureMonthMap(mKey);
           const status = validStatuses.has(ch.status) ? ch.status : "home";
-          const notesStr = String(ch.notes || "").trim();
-          const tagStr = String(ch.tag || "").trim();
-          const route = parseRouteParts(tagStr) || parseRouteParts(ch.headline);
+          const notesStr = stripIgnoredType(String(ch.notes || "").trim(), "");
+          const tagStr = stripIgnoredType(String(ch.tag || "").trim(), "");
+          const headStr = stripIgnoredType(String(ch.headline || "").trim(), "");
+          const route = parseRouteParts(tagStr) || parseRouteParts(headStr);
 
           const startPlaceId = status === "home"
             ? "MADRID"
@@ -2030,8 +2092,8 @@
             status,
             startPlaceId,
             placeId,
-            tag: tagStr || (status === "home" ? "Libre" : "Cambio"),
-            headline: String(ch.headline || "").trim() || "Actualizado desde captura",
+            tag: tagStr || (status === "home" ? "Libre" : getPlaceInfo(placeId).name),
+            headline: headStr || "Actualizado desde captura",
             notes: notesStr,
             extraInfo: notesStr.includes("|") || notesStr.length >= 115 ? notesStr : "",
           };
@@ -2301,6 +2363,7 @@
           if (prio >= prevPrio) {
             dayPriority[dayNum] = prio;
             const dk = `${mKey}-${String(dayNum).padStart(2, "0")}`;
+            sanitizeItemInPlace(entryObj);
             newMonth[dk] = entryObj;
           }
         }
@@ -2444,7 +2507,7 @@
                 status: "transit",
                 startPlaceId: origPlaceId,
                 placeId: "MADRID",
-                tag: routeSlash,
+                tag: "Madrid",
                 headline: `${flightLabel ? `${isVs ? "VS " : ""}${flightLabel} · ` : ""}${routeSlash} · Llega ${endMadNote}`,
                 notes: `${routeArrow} · Sale ${startMadNote} · Llega ${endMadNote}.`,
               });
@@ -2466,7 +2529,7 @@
                 status: "transit",
                 startPlaceId: origPlaceId,
                 placeId: "MADRID",
-                tag: routeSlash,
+                tag: "Madrid",
                 headline: `${flightLabel ? `${isVs ? "VS " : ""}${flightLabel} · ` : ""}${routeSlash} · Llega ${endMadNote}`,
                 notes: `${routeArrow} · Sale ${startMadNote} · Llega ${endMadNote}.`,
               });
@@ -2475,8 +2538,8 @@
                 status: "away",
                 startPlaceId: origPlaceId,
                 placeId: destPlaceId,
-                tag: routeArrow,
-                headline: `${flightLabel ? `${isVs ? "VS " : ""}${flightLabel} · ` : ""}${routeArrow} · Llega ${endMadNote}`,
+                tag: destPlace.name,
+                headline: `${flightLabel ? `${isVs ? "VS " : ""}${flightLabel} · ` : ""}${routeSlash} · Llega ${endMadNote}`,
                 notes: `${routeArrow} · Sale ${startMadNote} · Llega ${endMadNote}.`,
               });
             }
@@ -2507,11 +2570,11 @@
     }
 
     function extractHotelDetails(rawText, hotelCity) {
-      const text = String(rawText || "").replace(/\r\n/g, "\n");
+      const text = stripIgnoredType(String(rawText || "").replace(/\r\n/g, "\n"), "");
       const pick = (label) => {
         const re = new RegExp("(?:^|[|\\n\"\\s])" + label + ":\\s*([^\\n|]+)", "i");
         const m = text.match(re);
-        return m ? m[1].replace(/"/g, "").trim() : "";
+        return m ? stripIgnoredType(m[1].replace(/"/g, "").trim(), "") : "";
       };
 
       const name = pick("NAME") || `Hotel en ${hotelCity}`;
@@ -2526,10 +2589,13 @@
       let remarks = "";
       const remMatch = text.match(/REMARKS:\s*([\s\S]*?)$/i);
       if (remMatch) {
-        remarks = remMatch[1]
-          .replace(/^"+|"+$/g, "")
-          .replace(/\s+/g, " ")
-          .trim();
+        remarks = stripIgnoredType(
+          remMatch[1]
+            .replace(/^"+|"+$/g, "")
+            .replace(/\s+/g, " ")
+            .trim(),
+          ""
+        );
       }
 
       const compactParts = [name];
@@ -2607,7 +2673,7 @@
       if (location.protocol !== "https:" && location.protocol !== "http:") return;
       try {
         const swCode = [
-          'const CACHE_NAME = "turnos-familia-offline-v60";',
+          'const CACHE_NAME = "turnos-familia-offline-v61";',
           'const ASSETS = [',
           '  self.location.href,',
           '  "1000004333.jpg",',
