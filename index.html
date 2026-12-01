@@ -103,7 +103,6 @@
 
   <!-- Modal Mapamundi 2D a pantalla completa sobre la foto en español -->
   <div id="globeModal" class="hidden fixed inset-0 z-50 w-screen h-screen bg-[#8fd0f5] flex flex-col select-none overflow-hidden">
-    <!-- Botón cerrar arriba a la derecha -->
     <button
       type="button"
       onclick="closeGlobeModal()"
@@ -113,11 +112,10 @@
       ✕
     </button>
 
-    <!-- Cabecera flotante arriba a la izquierda + Juntar / Separar / Mover / Guardar -->
     <div class="fixed top-3 left-3 z-40 max-w-[85vw] flex flex-wrap items-center gap-1.5 sm:gap-2">
       <div class="px-3 py-1.5 rounded-xl bg-white/90 backdrop-blur-xs border border-sky-200 shadow-sm pointer-events-none">
-        <p id="globeSubtitle" class="text-xs sm:text-sm font-bold text-slate-900 truncate">Lucía en Madrid · Papá en Bogotá</p>
-        <p id="globeDadText" class="text-[11px] font-semibold text-indigo-800 truncate">Día seleccionado · Sin aprender</p>
+        <p id="globeSubtitle" class="text-xs sm:text-sm font-bold text-slate-900 truncate">Lucía y papá · Madrid</p>
+        <p id="globeDadText" class="text-[11px] font-semibold text-indigo-800 truncate">Día seleccionado · 🕐 --:--</p>
       </div>
 
       <button
@@ -150,7 +148,6 @@
       <span id="sticksSaveStatus" class="text-[11px] font-bold text-slate-900 bg-white/90 px-2.5 py-1 rounded-xl border border-sky-200 shadow-xs hidden"></span>
     </div>
 
-    <!-- Escenario del mapamundi a pantalla completa con marco sincronizado al rectángulo real de la imagen -->
     <div id="worldMapStage" class="relative flex-1 w-full h-full flex items-center justify-center overflow-hidden">
       <div id="worldMapCanvasBox" class="relative">
         <img
@@ -166,7 +163,6 @@
           No se encontró la imagen del mapamundi en la carpeta de la web. Asegúrate de que esté junto a <strong>index.html</strong>.
         </div>
 
-        <!-- Capa SVG para el arco entre Lucía y Papá cuando están separados -->
         <svg id="worldMapFlightArcSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 w-full h-full z-10">
           <path
             id="worldMapFlightArcPath"
@@ -180,7 +176,6 @@
           />
         </svg>
 
-        <!-- Palito 1: Cara + nombre de Lucía (o "Lucía y papá" cuando están juntos) -->
         <div
           id="pinLucia"
           style="left: 45.6%; top: 33.4%;"
@@ -194,10 +189,9 @@
           <div id="pinLuciaDot" class="w-2.5 h-2.5 rounded-full bg-rose-600 ring-2 ring-white -mt-0.5 pointer-events-none"></div>
         </div>
 
-        <!-- Palito 2: Cara + nombre de Papá (siempre disponible al separar) -->
         <div
           id="pinDad"
-          style="left: 26.3%; top: 50.2%;"
+          style="left: 34.2%; top: 60.6%;"
           class="absolute -translate-x-1/2 -translate-y-full z-30 flex flex-col items-center touch-none pointer-events-none"
         >
           <div id="pinDadPill" class="pointer-events-auto cursor-grab active:cursor-grabbing flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50/95 border-2 border-indigo-600 text-indigo-950 text-[10px] sm:text-xs font-extrabold shadow-sm whitespace-nowrap">
@@ -214,7 +208,6 @@
   <div id="app" class="max-w-3xl lg:max-w-6xl mx-auto px-2.5 sm:px-6 py-2 pb-8">
     <span id="syncBadge" class="sr-only">Modo local · Listo para Firebase</span>
 
-    <!-- Cabecera superior visible solo cuando está desbloqueado -->
     <header id="unlockedHeader" class="hidden items-center justify-end gap-2 mb-2">
       <div class="flex items-center gap-1.5 shrink-0">
         <button
@@ -239,10 +232,8 @@
       </div>
     </header>
 
-    <!-- Espacio de trabajo -->
     <div id="workspaceGrid" class="grid grid-cols-1 gap-2">
       <div id="leftColumn" class="min-w-0">
-        <!-- Selector de mes y controles integrados en modo bloqueado -->
         <section id="monthCardSection" class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-2 sm:p-3 mb-2">
           <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-1.5 md:gap-3 mb-1.5">
             <div class="flex items-center justify-between md:justify-start gap-2 min-w-0">
@@ -319,7 +310,6 @@
           </div>
         </section>
 
-        <!-- Calendario mensual -->
         <section id="calendarSection" class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-2 sm:p-3 mb-2">
           <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-slate-400 uppercase mb-1">
             <div>Lun</div>
@@ -333,7 +323,6 @@
           <div id="calendarGrid" class="grid grid-cols-7 gap-1"></div>
         </section>
 
-        <!-- Detalle del día seleccionado -->
         <section id="dayDetailCard" class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-2.5 sm:p-3">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0 flex-1">
@@ -369,7 +358,6 @@
       </div>
 
       <div id="rightColumn" class="hidden min-w-0">
-        <!-- Panel de Administración -->
         <section id="editPanel" class="hidden bg-white rounded-2xl border-2 border-purple-200 shadow-md p-3.5 sm:p-4 space-y-3">
           <div class="bg-slate-50 rounded-xl p-3.5 border border-slate-200/80 space-y-2.5">
             <div>
@@ -520,7 +508,6 @@
       </div>
     </div>
 
-    <!-- Modal para editar un día -->
     <div id="editDayModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
       <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
         <div class="flex items-center justify-between">
@@ -550,7 +537,7 @@
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Ciudad o trayecto (ID de referencia)</label>
           <div class="relative flex items-center">
-            <input id="editTagInput" type="text" placeholder="Ej: Bogotá -> Sao Paulo · Madrid · Roma · Abu Dabi" class="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-300 text-sm" />
+            <input id="editTagInput" type="text" placeholder="Ej: Bogotá · São Paulo · Abu Dabi · Roma · Yeda" class="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-300 text-sm" />
             <button type="button" onclick="clearField('editTagInput')" class="absolute right-2 w-6 h-6 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-600 hover:text-white text-xs font-bold flex items-center justify-center transition cursor-pointer" title="Borrar">✕</button>
           </div>
         </div>
@@ -593,16 +580,12 @@
       "gemini-3.8-flash",
       "gemini-2.0-flash"
     ];
-    const SAO_PAULO_TZ = "America/Sao_Paulo";
 
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc =
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
     }
 
-    // =========================================================================
-    // TABLA INTERNA DE REFERENCIA POR ID (#, ID, PAÍS/ESTADO/CIUDAD, X%, Y%)
-    // =========================================================================
     const MAP_REFERENCE_ENTRIES = [
       { num: 1, id: "ESP", country: "España", city: "Madrid", tz: "Europe/Madrid", x: 45.6, y: 33.4, aliases: ["ES", "ESPANA", "ESPAÑA", "SPAIN", "LEMD", "MAD", "LEBL", "BCN", "BARCELONA", "LEPA", "PMI", "PALMA", "LEAL", "ALC", "ALICANTE", "LEMG", "AGP", "MALAGA", "MÁLAGA", "LEZL", "SVQ", "SEVILLA", "LEVC", "VLC", "VALENCIA", "LEBB", "BIO", "BILBAO", "GCTS", "TFS", "TENERIFE", "GCLP", "LPA", "GRAN CANARIA"] },
       { num: 2, id: "ESP_MAD", country: "España", city: "Madrid", tz: "Europe/Madrid", x: 45.8, y: 32.5, aliases: ["MADRID"] },
@@ -646,8 +629,8 @@
       { num: 32, id: "AUS_SYD", country: "Australia", city: "Sídney", tz: "Australia/Sydney", x: 82.2, y: 69.9, aliases: ["SIDNEY", "SÍDNEY", "SYDNEY"] },
       { num: 33, id: "AUS_PER", country: "Australia", city: "Perth", tz: "Australia/Perth", x: 76.1, y: 69.2, aliases: ["PERTH"] },
 
-      { num: 34, id: "BRA", country: "Brasil", city: "Sao Paulo", tz: "America/Sao_Paulo", x: 34.2, y: 60.6, aliases: ["BR", "BRASIL", "BRAZIL", "SBGR", "GRU", "SAO PAULO", "SÃO PAULO", "SBGL", "GIG", "RIO DE JANEIRO", "RIO"] },
-      { num: 35, id: "BRA_GRU", country: "Brasil", city: "Sao Paulo", tz: "America/Sao_Paulo", x: 34.2, y: 60.6, aliases: ["SAO PAULO", "SÃO PAULO"] },
+      { num: 34, id: "BRA", country: "Brasil", city: "São Paulo", tz: "America/Sao_Paulo", x: 34.2, y: 60.6, aliases: ["BR", "BRASIL", "BRAZIL", "SBGR", "GRU", "SAO PAULO", "SÃO PAULO", "SBGL", "GIG", "RIO DE JANEIRO", "RIO"] },
+      { num: 35, id: "BRA_GRU", country: "Brasil", city: "São Paulo", tz: "America/Sao_Paulo", x: 34.2, y: 60.6, aliases: ["SAO PAULO", "SÃO PAULO"] },
       { num: 36, id: "BRA_GIG", country: "Brasil", city: "Río de Janeiro", tz: "America/Sao_Paulo", x: 34.8, y: 59.8, aliases: ["RIO DE JANEIRO", "RIO"] },
       { num: 37, id: "BRA_MAO", country: "Brasil", city: "Manaos", tz: "America/Manaus", x: 30.4, y: 54.8, aliases: ["MANAOS", "MANAUS"] },
 
@@ -683,7 +666,7 @@
 
       { num: 63, id: "SAU", country: "Arabia Saudita", city: "Riad", tz: "Asia/Riyadh", x: 57.4, y: 40.2, aliases: ["SA", "ARABIA SAUDI", "ARABIA SAUDÍ", "SAUDI ARABIA", "OERK", "RUH", "RIAD", "RIYADH"] },
       { num: 64, id: "SAU_RUH", country: "Arabia Saudita", city: "Riad", tz: "Asia/Riyadh", x: 57.6, y: 40.5, aliases: ["RIAD", "RIYADH"] },
-      { num: 65, id: "SAU_JED", country: "Arabia Saudita", city: "Yeda / La Meca", tz: "Asia/Riyadh", x: 56.4, y: 41.2, aliases: ["YEDA", "JEDDAH", "OEJN", "JED", "LA MECA"] },
+      { num: 65, id: "SAU_JED", country: "Arabia Saudita", city: "Yeda", tz: "Asia/Riyadh", x: 56.4, y: 41.2, aliases: ["YEDA", "JEDDAH", "OEJN", "JED", "LA MECA"] },
 
       { num: 66, id: "EGY", country: "Egipto", city: "El Cairo", tz: "Africa/Cairo", x: 53.6, y: 37.7, aliases: ["EG", "EGIPTO", "EGYPT", "HECA", "CAI", "EL CAIRO", "CAIRO"] },
       { num: 67, id: "EGY_CAI", country: "Egipto", city: "El Cairo", tz: "Africa/Cairo", x: 53.7, y: 37.2, aliases: ["EL CAIRO", "CAIRO"] },
@@ -915,69 +898,69 @@
             icao: "COL",
             tag: "Bogotá",
             madTimeHint: "05:55+1",
-            headline: "Papá en Bogotá · Lucía en Madrid",
-            notes: "Papá en Bogotá y Lucía en Madrid; despegue hacia Sao Paulo a las 23:55 LT (05:55 del día 2 en Madrid).",
+            headline: "Bogotá",
+            notes: "En Bogotá; despegas a las 23:55 LT (05:55 del día 2 en Madrid) hacia São Paulo.",
           };
         } else if (d === 2) {
           days[key] = {
             status: "away",
             icao: "BRA",
-            tag: "Sao Paulo",
+            tag: "Bogotá -> São Paulo",
             madTimeHint: "23:55",
-            headline: "Papá en Sao Paulo · Lucía en Madrid",
-            notes: "Papá en Sao Paulo y Lucía en Madrid; trayecto desde Bogotá a las 19:55 LT (23:55 en Madrid).",
+            headline: "Bogotá -> São Paulo",
+            notes: "Trayecto Bogotá -> São Paulo; despegue a las 19:55 LT (23:55 en Madrid).",
           };
         } else if (d === 3) {
           days[key] = {
             status: "transit",
             icao: "ESP",
-            tag: "Madrid",
+            tag: "São Paulo -> Madrid",
             madTimeHint: "11:30",
-            headline: "Papá en Madrid · Lucía en Madrid (llegada 11:30)",
-            notes: "Aterrizaje en Madrid a las 11:30 hora Madrid. Papá y Lucía en Madrid.",
+            headline: "São Paulo -> Madrid",
+            notes: "Aterrizaje en Madrid a las 11:30 hora Madrid (fin a las 11:40).",
           };
         } else if (d === 4 || d === 5) {
           days[key] = {
             status: "home",
             icao: "ESP",
             tag: "Madrid",
-            headline: "Papá en Madrid · Lucía en Madrid (Libre)",
-            notes: "Día libre en Madrid para Papá y Lucía.",
+            headline: "Madrid",
+            notes: "Día libre en Madrid.",
           };
         } else if (d >= 6 && d <= 19) {
           days[key] = {
             status: "home",
             icao: "ESP",
-            tag: "Madrid",
-            headline: "Papá en Madrid · Lucía en Madrid (Vacaciones)",
+            tag: "Madrid VAC",
+            headline: "Madrid VAC",
             notes: "Vacaciones en Madrid (del 6 al 19 de diciembre).",
           };
         } else if (d === 20) {
           days[key] = {
             status: "transit",
             icao: "ARE",
-            tag: "Abu Dabi",
+            tag: "Madrid -> Abu Dabi",
             madTimeHint: "21:10",
-            headline: "Papá sale hacia Abu Dabi (21:10) · Lucía en Madrid",
-            notes: "Firma en Madrid a las 19:40 y despegue a las 21:10 hora Madrid hacia Abu Dabi. Lucía en Madrid.",
+            headline: "Madrid -> Abu Dabi",
+            notes: "Firma en Madrid a las 19:40 y despegue a las 21:10 hora Madrid hacia Abu Dabi.",
           };
         } else if (d === 21 || d === 24 || d === 25 || d === 28) {
-          let notes = "Papá en Abu Dabi y Lucía en Madrid.";
+          let notes = "Estancia en Abu Dabi.";
           let madTimeHint = "";
           if (d === 21) {
-            notes = "Papá en Abu Dabi (llegada 07:20 LT / 04:20 Madrid) · Lucía en Madrid.";
+            notes = "Aterrizas en Abu Dabi a las 07:20 LT (04:20 hora Madrid) y descanso en hotel.";
             madTimeHint = "04:20";
           }
           if (d === 24) {
-            notes = "Papá en Abu Dabi (llegada 07:05 LT / 04:05 Madrid) · Lucía en Madrid.";
+            notes = "Regresas desde Roma y aterrizas en Abu Dabi a las 07:05 LT (04:05 hora Madrid).";
             madTimeHint = "04:05";
           }
           if (d === 25) {
-            notes = "Hotel: Grand Hyatt Abu Dhabi | Tel: +971 2 510 1234 | Dir: West Corniche Road, Abu Dabi | Desayuno: Incluido 06:30-10:30 | Lavanderia: Incluida (3 pzs/dia) | Transfer: Recogida hotel 2h30 antes del despegue | Notas: Briefing en lobby 45 min antes del transfer.";
+            notes = "Hotel: Grand Hyatt Abu Dhabi | Tel: +971 2 510 1234 | Dir: West Corniche Road, Abu Dabi | Desayuno: Incluido 06:30-10:30 | Lavandería: Incluida (3 pzs/día) | Transfer: Recogida hotel 2h30 antes del despegue | Notas: Briefing en lobby 45 min antes del transfer.";
             madTimeHint = "";
           }
           if (d === 28) {
-            notes = "Papá en Abu Dabi (llegada 07:05 LT / 04:05 Madrid) · Lucía en Madrid.";
+            notes = "Regresas desde Roma y aterrizas en Abu Dabi a las 07:05 LT (04:05 hora Madrid).";
             madTimeHint = "04:05";
           }
           days[key] = {
@@ -985,26 +968,26 @@
             icao: "ARE",
             tag: "Abu Dabi",
             madTimeHint,
-            headline: "Papá en Abu Dabi · Lucía en Madrid",
+            headline: "Abu Dabi",
             notes,
           };
         } else if (d === 22 || d === 23 || d === 26 || d === 27) {
-          let notes = "Papá en Roma · Lucía en Madrid.";
+          let notes = "Estancia en Roma.";
           let madTimeHint = "";
           if (d === 22) {
-            notes = "Papá en Roma (llegada 17:40 Madrid desde Abu Dabi) · Lucía en Madrid.";
+            notes = "Vuelo de Abu Dabi (14:15 LT / 11:15 Madrid) a Roma (llegada 17:40 hora Madrid). Noche en Roma.";
             madTimeHint = "11:15";
           }
           if (d === 23) {
-            notes = "Papá en Roma · Lucía en Madrid.";
+            notes = "Día en Roma; sales hacia Abu Dabi a las 22:00 hora Madrid.";
             madTimeHint = "22:00";
           }
           if (d === 26) {
-            notes = "Papá en Roma (llegada 17:40 Madrid desde Abu Dabi) · Lucía en Madrid.";
+            notes = "Vuelo de Abu Dabi (14:15 LT / 11:15 Madrid) a Roma (llegada 17:40 hora Madrid). Noche en Roma.";
             madTimeHint = "11:15";
           }
           if (d === 27) {
-            notes = "Papá en Roma · Lucía en Madrid.";
+            notes = "Día en Roma; sales hacia Abu Dabi a las 22:00 hora Madrid.";
             madTimeHint = "22:00";
           }
           days[key] = {
@@ -1012,25 +995,25 @@
             icao: "ITA",
             tag: "Roma",
             madTimeHint,
-            headline: "Papá en Roma · Lucía en Madrid",
+            headline: "Roma",
             notes,
           };
         } else if (d === 29) {
           days[key] = {
             status: "transit",
             icao: "ESP",
-            tag: "Madrid",
+            tag: "Abu Dabi -> Madrid",
             madTimeHint: "19:05",
-            headline: "Papá en Madrid · Lucía en Madrid (llegada 19:05)",
-            notes: "Papá regresa a Madrid a las 19:05 hora Madrid. Lucía en Madrid.",
+            headline: "Abu Dabi -> Madrid",
+            notes: "Sales de Abu Dabi a las 14:05 LT (11:05 hora Madrid) y aterrizas en Madrid a las 19:05 hora Madrid.",
           };
         } else {
           days[key] = {
             status: "home",
             icao: "ESP",
             tag: "Madrid",
-            headline: "Papá en Madrid · Lucía en Madrid (Libre)",
-            notes: "Día libre en Madrid para cerrar el año.",
+            headline: "Madrid",
+            notes: "Día libre en Madrid.",
           };
         }
       }
@@ -1042,7 +1025,7 @@
 
     let rosterData = loadInitialRoster();
     let currentYear = 2026;
-    let currentMonthIndex = 11; // 11 = Diciembre
+    let currentMonthIndex = 11;
     let selectedDateKey = "2026-12-01";
     let isUnlocked = false;
     let dbRef = null;
@@ -1053,24 +1036,13 @@
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
-          if (parsed && typeof parsed === "object" && Object.keys(parsed).length > 0) {
-            const cleaned = {};
-            for (const [mk, mObj] of Object.entries(parsed)) {
-              if (mObj && typeof mObj === "object" && Object.keys(mObj).length > 0) {
-                cleaned[mk] = mObj;
-              }
-            }
-            if (Object.keys(cleaned).length > 0) return cleaned;
-          }
+          if (parsed && Object.keys(parsed).length > 0) return parsed;
         }
       } catch (_) {}
       return buildDecember2026();
     }
 
     function persistLocalRoster() {
-      if (!rosterData || typeof rosterData !== "object" || Object.keys(rosterData).length === 0) {
-        return;
-      }
       localStorage.setItem(STORAGE_KEY, JSON.stringify(rosterData));
       markOfflineReady();
     }
@@ -1089,16 +1061,16 @@
           status: "home",
           icao: "ESP",
           tag: "Madrid",
-          headline: "Papá en Madrid · Lucía en Madrid",
-          notes: "Sin datos adicionales.",
+          headline: "Madrid",
+          notes: "Día libre en Madrid.",
         };
       }
       return map;
     }
 
     function ensureMonthMap(monthKey) {
-      if (!rosterData[monthKey] || typeof rosterData[monthKey] !== "object" || Object.keys(rosterData[monthKey]).length === 0) {
-        rosterData[monthKey] = monthKey === "2026-12" ? buildDecember2026()["2026-12"] : buildEmptyMonthMap(monthKey);
+      if (!rosterData[monthKey]) {
+        rosterData[monthKey] = buildEmptyMonthMap(monthKey);
       }
       return rosterData[monthKey];
     }
@@ -1145,9 +1117,6 @@
       document.getElementById("extraInfoModal").classList.add("hidden");
     }
 
-    // =========================================================================
-    // MAPAMUNDI 2D CON MEMORIA POR LUGAR + JUNTAR/SEPARAR + FIREBASE
-    // =========================================================================
     const USER_MAP_CANDIDATES = [
       "1000004333.jpg",
       "mapa%20mundi.jpg",
@@ -1197,12 +1166,27 @@
       } catch (_) {}
     }
 
-    function resolveDadPlaceInfo(item) {
+    function getPlaceDescriptorForItem(item) {
       if (!item) {
-        return { key: DEFAULT_LUCIA_PLACE_KEY, label: DEFAULT_LUCIA_LABEL, tz: "Europe/Madrid" };
+        return { key: DEFAULT_LUCIA_PLACE_KEY, label: DEFAULT_LUCIA_LABEL, isHome: true, isTravel: false };
       }
 
+      const isHome = item.status === "home";
+      const isTravel = item.status === "transit";
       const routeDest = parseRouteParts(item.tag).dest || parseRouteParts(item.headline).dest;
+
+      if (isHome) {
+        const homeSlug = normalizePlaceSlug(item.icao) || DEFAULT_LUCIA_PLACE_KEY;
+        const ref = ID_REGISTRY[homeSlug];
+        const label = ref ? (ref.city || ref.country) : DEFAULT_LUCIA_LABEL;
+        return {
+          key: homeSlug || DEFAULT_LUCIA_PLACE_KEY,
+          label: label || DEFAULT_LUCIA_LABEL,
+          isHome: true,
+          isTravel: false,
+        };
+      }
+
       const candidates = [
         routeDest,
         item.tag,
@@ -1214,53 +1198,23 @@
         const slug = normalizePlaceSlug(cand);
         if (slug) {
           const ref = ID_REGISTRY[slug];
-          if (ref) {
-            return {
-              key: ref.id,
-              label: ref.city || ref.country || DEFAULT_LUCIA_LABEL,
-              tz: ref.tz || "Europe/Madrid",
-            };
-          }
-          const resolvedCode = resolveIcaoToken(cand);
-          if (resolvedCode && ID_REGISTRY[resolvedCode]) {
-            const r2 = ID_REGISTRY[resolvedCode];
-            return {
-              key: r2.id,
-              label: r2.city || r2.country || DEFAULT_LUCIA_LABEL,
-              tz: r2.tz || "Europe/Madrid",
-            };
-          }
-          const cleanLabel = String(cand).trim();
-          if (cleanLabel && !/^(LIBRE|VACACIONES|RESERVAS?|IMAGINARIA|SALE|LLEGA|VUELVE)/i.test(cleanLabel)) {
-            return {
-              key: slug,
-              label: cleanLabel,
-              tz: AIRPORT_TZ[slug] || "Europe/Madrid",
-            };
-          }
+          const label = ref ? (ref.city || ref.country) : String(cand).trim();
+          return {
+            key: slug,
+            label: label || slug,
+            isHome: slug === "ESP" || slug === "ESP_MAD",
+            isTravel,
+          };
         }
       }
 
-      if (item.status === "home") {
-        return { key: DEFAULT_LUCIA_PLACE_KEY, label: DEFAULT_LUCIA_LABEL, tz: "Europe/Madrid" };
-      }
-
-      const fallbackRaw = String(item.tag || item.headline || DEFAULT_LUCIA_LABEL).trim();
-      const fallbackSlug = normalizeLookupKey(fallbackRaw).replace(/[^A-Z0-9]+/g, "_").replace(/^_|_$/g, "") || DEFAULT_LUCIA_PLACE_KEY;
+      const fallbackRaw = String(item.tag || item.headline || "Madrid").trim();
+      const fallbackSlug = normalizeLookupKey(fallbackRaw).replace(/[^A-Z0-9]+/g, "_").replace(/^_|_$/g, "") || "ESP";
       return {
         key: fallbackSlug,
-        label: fallbackRaw || DEFAULT_LUCIA_LABEL,
-        tz: AIRPORT_TZ[fallbackSlug] || "Europe/Madrid",
-      };
-    }
-
-    function getPlaceDescriptorForItem(item) {
-      const info = resolveDadPlaceInfo(item);
-      return {
-        key: info.key,
-        label: info.label,
-        isHome: info.key === "ESP" || info.key === "ESP_MAD",
-        isTravel: item?.status === "transit",
+        label: fallbackRaw || fallbackSlug,
+        isHome: false,
+        isTravel,
       };
     }
 
@@ -1531,8 +1485,12 @@
       const item = ensureMonthMap(monthKey)[selectedDateKey];
       const dadPlace = getPlaceDescriptorForItem(item);
 
-      const luciaLearned = getLearnedCoords(DEFAULT_LUCIA_PLACE_KEY) || { x: SPAIN_REF.x, y: SPAIN_REF.y };
-      const dadLearned = getLearnedCoords(dadPlace.key) || { x: SPAIN_REF.x, y: SPAIN_REF.y };
+      const luciaLearned = getLearnedCoords(DEFAULT_LUCIA_PLACE_KEY);
+      const dadLearned = getLearnedCoords(dadPlace.key);
+
+      const selectedPlaceKey = getSelectedPlaceKey(item);
+      const selectedTz = getAirportTz(selectedPlaceKey);
+      const localNow = formatTimeInZone(selectedTz, new Date());
 
       const luciaPin = document.getElementById("pinLucia");
       const luciaPill = document.getElementById("pinLuciaPill");
@@ -1545,7 +1503,7 @@
       const dadTextEl = document.getElementById("globeDadText");
 
       if (sticksState.joined) {
-        const pos = draftLuciaPos || dadLearned;
+        const pos = draftLuciaPos || dadLearned || luciaLearned || { x: SPAIN_REF.x, y: SPAIN_REF.y };
         if (luciaPin) {
           luciaPin.style.left = `${pos.x}%`;
           luciaPin.style.top = `${pos.y}%`;
@@ -1561,12 +1519,17 @@
 
         if (subEl) subEl.textContent = `Lucía y papá · ${dadPlace.label}`;
         if (dadTextEl) {
-          const learnedMark = isPlaceLearnedByUser(dadPlace.key) ? "Punto guardado" : "Sin guardar aún";
-          dadTextEl.textContent = `Juntos · ${dadPlace.label} (${learnedMark})`;
+          dadTextEl.textContent = `${dadPlace.label} · 🕐 ${localNow}`;
         }
       } else {
-        const lPos = draftLuciaPos || luciaLearned;
-        const dPos = draftDadPos || dadLearned;
+        const lPos = draftLuciaPos || luciaLearned || {
+          x: parseFloat(luciaPin?.style.left) || SPAIN_REF.x,
+          y: parseFloat(luciaPin?.style.top) || SPAIN_REF.y,
+        };
+        const dPos = draftDadPos || dadLearned || {
+          x: parseFloat(dadPin?.style.left) || 34.2,
+          y: parseFloat(dadPin?.style.top) || 60.6,
+        };
 
         if (luciaPin) {
           luciaPin.style.left = `${lPos.x}%`;
@@ -1589,8 +1552,7 @@
 
         if (subEl) subEl.textContent = `Lucía en ${DEFAULT_LUCIA_LABEL} · Papá en ${dadPlace.label}`;
         if (dadTextEl) {
-          const learnedMark = isPlaceLearnedByUser(dadPlace.key) ? "Punto guardado" : "Sin guardar aún";
-          dadTextEl.textContent = `Separados · Lucía: ${DEFAULT_LUCIA_LABEL} · Papá: ${dadPlace.label} (${learnedMark})`;
+          dadTextEl.textContent = `${dadPlace.label} · 🕐 ${localNow}`;
         }
       }
 
@@ -1617,16 +1579,6 @@
         btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-white/95 text-slate-900 border border-slate-300 hover:bg-slate-100 shadow-sm cursor-pointer";
       }
       document.getElementById("globeModal").classList.add("hidden");
-    }
-
-    function formatDiffFromSaoPaulo(placeTz, dateObj = new Date()) {
-      const targetTz = placeTz || SAO_PAULO_TZ;
-      const spMin = getTimezoneOffsetMinutes(SAO_PAULO_TZ, dateObj);
-      const dstMin = getTimezoneOffsetMinutes(targetTz, dateObj);
-      const diffHours = (dstMin - spMin) / 60;
-      if (diffHours === 0) return "0h";
-      const sign = diffHours > 0 ? "+" : "";
-      return Number.isInteger(diffHours) ? `${sign}${diffHours}h` : `${sign}${diffHours.toFixed(1)}h`;
     }
 
     function renderAll() {
@@ -1667,7 +1619,7 @@
 
       for (let d = 1; d <= daysInMonth; d++) {
         const dk = `${monthKey}-${String(d).padStart(2, "0")}`;
-        const item = monthMap[dk] || { status: "home", icao: "ESP", tag: "Madrid", headline: "Papá en Madrid · Lucía en Madrid", notes: "" };
+        const item = monthMap[dk] || { status: "home", tag: "Madrid", headline: "Madrid", notes: "" };
         const isSelected = dk === selectedDateKey;
         const showCellInfoBtn = hasExtraDetail(item);
 
@@ -1686,17 +1638,28 @@
           styleMap[item.status] || styleMap.home
         } ${isSelected ? "ring-2 ring-slate-900 shadow-sm" : ""}`;
 
-        const dadInfo = resolveDadPlaceInfo(item);
+        const fallbackTag =
+          item.status === "home"
+            ? "Madrid"
+            : item.status === "transit"
+            ? "Salida/Llegada"
+            : item.status === "reserve"
+            ? "Reserva"
+            : item.status === "imaginaria"
+            ? "Imaginaria"
+            : "Fuera";
+
+        const cellPlaceKey = getSelectedPlaceKey(item);
+        const cellTz = getAirportTz(cellPlaceKey);
         const refDate = getReferenceDateForDay(dk);
-        const spDiffLabel = formatDiffFromSaoPaulo(dadInfo.tz, refDate);
-        const cellLabel = dadInfo.label || item.tag || "Madrid";
+        const diffCompact = getCompactOffsetVsMadrid(cellTz, refDate);
 
         btn.innerHTML = `
-          <div class="flex items-center justify-between leading-none gap-1">
+          <div class="flex items-center justify-between leading-none">
             <span class="text-[11px] sm:text-xs font-bold">${d}</span>
-            <span class="text-[9px] sm:text-[10px] font-bold opacity-85 tabular-nums">${spDiffLabel}</span>
+            <span class="text-[8px] sm:text-[9px] font-semibold opacity-75 tabular-nums">${diffCompact}</span>
           </div>
-          <span class="text-[9px] sm:text-[11px] font-bold leading-[1.1] line-clamp-1 mt-0.5 ${showCellInfoBtn ? "pr-8" : ""}">${cellLabel}</span>
+          <span class="text-[9px] sm:text-[11px] font-bold leading-[1.1] line-clamp-1 mt-0.5 ${showCellInfoBtn ? "pr-8" : ""}">${item.tag || fallbackTag}</span>
         `;
         cellWrap.appendChild(btn);
 
@@ -1735,31 +1698,29 @@
       }
       const item = monthMap[selectedDateKey] || {
         status: "home",
-        icao: "ESP",
         tag: "Madrid",
-        headline: "Papá en Madrid · Lucía en Madrid",
+        headline: "Madrid",
         notes: "",
       };
       const [y, m, d] = selectedDateKey.split("-").map(Number);
       const dt = new Date(y, m - 1, d);
-      const dadInfo = resolveDadPlaceInfo(item);
 
       const badge = document.getElementById("detailBadge");
       if (item.status === "home") {
         badge.className = "inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800";
-        badge.textContent = `🟢 Papá en ${dadInfo.label} · Lucía en Madrid`;
+        badge.textContent = `🟢 ${item.tag || "Madrid"}`;
       } else if (item.status === "transit") {
         badge.className = "inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-100 text-orange-800";
-        badge.textContent = `🟠 Papá en ${dadInfo.label} · Lucía en Madrid`;
+        badge.textContent = `🟠 ${item.tag || "Salida / Llegada"}`;
       } else if (item.status === "reserve") {
         badge.className = "inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-purple-100 text-purple-800";
-        badge.textContent = `🟣 Papá en ${dadInfo.label} · Lucía en Madrid`;
+        badge.textContent = "🟣 Reservas";
       } else if (item.status === "imaginaria") {
         badge.className = "inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800";
-        badge.textContent = `🔵 Papá en ${dadInfo.label} · Lucía en Madrid`;
+        badge.textContent = "🔵 Imaginaria";
       } else {
         badge.className = "inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800";
-        badge.textContent = `🔴 Papá en ${dadInfo.label} · Lucía en Madrid`;
+        badge.textContent = `🔴 ${item.tag || "Fuera"}`;
       }
 
       document.getElementById("detailDateTitle").textContent = dt.toLocaleDateString("es-ES", {
@@ -2038,8 +1999,8 @@
     function quickSetDayFree() {
       document.getElementById("editStatusSelect").value = "home";
       document.getElementById("editTagInput").value = "Madrid";
-      document.getElementById("editHeadlineInput").value = "Papá en Madrid · Lucía en Madrid";
-      document.getElementById("editNotesInput").value = "Día libre en Madrid para Papá y Lucía.";
+      document.getElementById("editHeadlineInput").value = "Madrid";
+      document.getElementById("editNotesInput").value = "Día libre en Madrid.";
       saveDayEdit();
     }
 
@@ -2059,7 +2020,7 @@
         status: document.getElementById("editStatusSelect").value,
         icao: inferredCode || (document.getElementById("editStatusSelect").value === "home" ? "ESP" : ""),
         tag: tagVal,
-        headline: headVal || "Actualizado",
+        headline: headVal || tagVal || "Madrid",
         notes: notesVal,
         extraInfo: notesVal.includes("|") || notesVal.length >= 115 ? notesVal : "",
       };
@@ -2296,12 +2257,11 @@
           "- Devuelve únicamente un JSON válido (sin markdown ni texto extra) con esta estructura exacta:",
           '{"changes":[{"date":"YYYY-MM-DD","status":"home|transit|reserve|imaginaria|away","icao":"ESP","tag":"texto corto","headline":"titular claro en español","notes":"detalle con horas LT y hora Madrid"}]}',
           "- status:",
-          '  * "home": día libre, DAY OFF o vacaciones en Madrid (tag: "Madrid").',
-          '  * "transit": día que sale de Madrid o llega/vuelve a Madrid (tag: ciudad de destino o "Madrid").',
-          '  * "reserve": día de reserva / SBY (tag: "Madrid").',
-          '  * "imaginaria": día de imaginaria (tag: "Madrid").',
-          '  * "away": día fuera de Madrid en destino/hotel (tag: nombre de ciudad de Papá, ej. "Bogotá", "Sao Paulo", "Abu Dabi", "Roma", "Nueva York").',
-          "- No inventes ciudades que no aparezcan en la captura.",
+          '  * "home": día libre, DAY OFF o vacaciones en Madrid (tag: "Madrid" para libre, "Madrid VAC" para vacaciones).',
+          '  * "transit": día de salida o llegada (tag: ej. "Madrid -> Abu Dabi" o "Abu Dabi -> Madrid").',
+          '  * "reserve": día de reserva / SBY (tag: "Reservas").',
+          '  * "imaginaria": día de imaginaria (tag: "Imaginaria").',
+          '  * "away": día fuera de Madrid en destino/hotel o salida nocturna hacia otro día (tag: solo ciudad como "Bogotá", "São Paulo", "Abu Dabi", "Roma", "Yeda", o "Origen -> Destino").',
           "- Incluye el ID de referencia en 'icao' (ej. ESP, ITA, ARE, USA_NY_NYC, BRA, COL)."
         ].join("\n");
 
@@ -2338,7 +2298,7 @@
               resolveIcaoToken(tagStr) ||
               (status === "home" ? "ESP" : ""),
             tag: tagStr || (status === "home" ? "Madrid" : "Cambio"),
-            headline: String(ch.headline || "").trim() || "Actualizado desde captura",
+            headline: String(ch.headline || "").trim() || tagStr || "Actualizado",
             notes: notesStr,
             extraInfo: notesStr.includes("|") || notesStr.length >= 115 ? notesStr : "",
           };
@@ -2366,10 +2326,7 @@
           isSyncingToFirebase = true;
           try {
             for (const mk of touchedMonths) {
-              const safeMonth = ensureMonthMap(mk);
-              if (Object.keys(safeMonth).length > 0) {
-                await dbRef.child(mk).set(safeMonth);
-              }
+              await dbRef.child(mk).set(ensureMonthMap(mk));
             }
           } finally {
             isSyncingToFirebase = false;
@@ -2633,8 +2590,8 @@
             status: "home",
             icao: "ESP",
             tag: "Madrid",
-            headline: "Papá en Madrid · Lucía en Madrid",
-            notes: "Sin actividad programada.",
+            headline: "Madrid",
+            notes: "Día libre en Madrid.",
           };
         }
 
@@ -2669,8 +2626,8 @@
               setDayIfHigherPriority(d, 10, {
                 status: "home",
                 icao: "ESP",
-                tag: "Madrid",
-                headline: "Papá en Madrid · Lucía en Madrid (Vacaciones)",
+                tag: "Madrid VAC",
+                headline: "Madrid VAC",
                 notes: "Periodo de vacaciones en Madrid.",
               });
             }
@@ -2683,7 +2640,7 @@
                 status: "home",
                 icao: "ESP",
                 tag: "Madrid",
-                headline: "Papá en Madrid · Lucía en Madrid",
+                headline: "Madrid",
                 notes: "Día libre en Madrid.",
               });
             }
@@ -2695,8 +2652,8 @@
               setDayIfHigherPriority(d, 20, {
                 status: "imaginaria",
                 icao: "ESP",
-                tag: "Madrid",
-                headline: "Papá en Madrid · Lucía en Madrid (Imaginaria)",
+                tag: "Imaginaria",
+                headline: "Imaginaria",
                 notes: "Día de imaginaria asignado.",
               });
             }
@@ -2708,8 +2665,8 @@
               setDayIfHigherPriority(d, 20, {
                 status: "reserve",
                 icao: "ESP",
-                tag: "Madrid",
-                headline: "Papá en Madrid · Lucía en Madrid (Reservas)",
+                tag: "Reservas",
+                headline: "Reservas",
                 notes: "Día de reserva asignado.",
               });
             }
@@ -2717,27 +2674,16 @@
           }
 
           if (isHotel) {
-            const hotelCity = getAirportDisplayName(e.origCode) || detectCityFromText(r) || "Madrid";
+            const hotelCity = getAirportDisplayName(e.origCode) || detectCityFromText(r) || "Fuera";
             const hInfo = extractHotelDetails(r, hotelCity);
-            const stayKey = `${hotelCity}|${hInfo.name}`;
-            const prevDayItem = sDay > 1 ? newMonth[`${mKey}-${String(sDay - 1).padStart(2, "0")}`] : null;
-            const isContinuationOfSameStay =
-              prevDayItem &&
-              prevDayItem.status === "away" &&
-              prevDayItem._hotelStayKey === stayKey;
-
             for (let d = sDay; d <= eDay; d++) {
-              const isFirstDayOfStay = d === sDay && !isContinuationOfSameStay;
               setDayIfHigherPriority(d, 30, {
                 status: "away",
                 icao: resolveIcaoToken(e.origCode) || CITY_TO_ICAO[String(hotelCity).toLowerCase()] || "ESP",
                 tag: hotelCity,
-                headline: isFirstDayOfStay
-                  ? `Papá en ${hotelCity} · Lucía en Madrid (${hInfo.name})`
-                  : `Papá en ${hotelCity} · Lucía en Madrid`,
+                headline: hotelCity,
                 notes: hInfo.fullSummary,
                 extraInfo: hInfo.fullSummary,
-                _hotelStayKey: stayKey,
               });
             }
             continue;
@@ -2748,9 +2694,6 @@
           const origCode = resolveIcaoToken(e.origCode) || e.origCode || "---";
           const destCode = resolveIcaoToken(e.destCode) || e.destCode || "---";
           const routeLabel = origCity && destCity && origCity !== destCity ? `${origCity} -> ${destCity}` : (destCity || origCity);
-          const flightMatch = r.match(/\b([A-Z]{2,3}\d{2,4})\b/);
-          const flightCode = flightMatch ? flightMatch[1] : "";
-          const flightLabel = formatFlightDisplayName(flightCode);
 
           const origTz = getAirportTz(origCode);
           const destTz = getAirportTz(destCode);
@@ -2760,47 +2703,48 @@
           const endMad = convertLocalToMadridTime(endDateKey, e.endTime, destTz);
           const startMadNote = origTz === "Europe/Madrid" ? `${e.startTime} MAD` : `${e.startTime} LT (${startMad} MAD)`;
           const endMadNote = destTz === "Europe/Madrid" ? `${e.endTime} MAD` : `${e.endTime} LT (${endMad} MAD)`;
+          const crossesDay = e.startDay !== e.endDay || e.startMon !== e.endMon;
 
           if (startInMonth) {
-            if (origCode === "ESP") {
-              setDayIfHigherPriority(e.startDay, 60, {
-                status: "transit",
-                icao: destCode || "ESP",
-                tag: destCity || origCity || "Madrid",
+            if (crossesDay) {
+              setDayIfHigherPriority(e.startDay, 45, {
+                status: "away",
+                icao: origCode || "ESP",
+                tag: origCity || routeLabel,
                 madTimeHint: startMad,
-                headline: `Papá hacia ${destCity || "destino"} · Lucía en Madrid (${routeLabel})`,
-                notes: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${routeLabel} · Sale ${startMadNote} · Llega ${endMadNote}${e.checkinTime ? ` · Firma ${e.checkinTime} MAD` : ""}.`,
+                headline: origCity || routeLabel,
+                notes: `Salida ${routeLabel} a las ${startMadNote} (llega ${endMadNote}).`,
               });
             } else {
-              setDayIfHigherPriority(e.startDay, 40, {
-                status: "away",
+              setDayIfHigherPriority(e.startDay, 60, {
+                status: "transit",
                 icao: destCode || origCode || "ESP",
-                tag: destCity || origCity || "Madrid",
+                tag: routeLabel,
                 madTimeHint: startMad,
-                headline: `Papá en ${destCity || origCity} · Lucía en Madrid`,
-                notes: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${routeLabel} · Sale ${startMadNote} · Llega ${endMadNote}${e.checkinTime ? ` · Firma ${e.checkinTime} LT` : ""}.`,
+                headline: routeLabel,
+                notes: `${routeLabel} · Sale ${startMadNote} · Llega ${endMadNote}.`,
               });
             }
           }
 
           if (endInMonth) {
-            if (destCode === "ESP") {
+            if (crossesDay) {
               setDayIfHigherPriority(e.endDay, 65, {
                 status: "transit",
-                icao: "ESP",
-                tag: "Madrid",
-                madTimeHint: endMad,
-                headline: `Papá en Madrid · Lucía en Madrid (${routeLabel})`,
-                notes: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${routeLabel} · Llega ${endMadNote} · Sale ${startMadNote}.`,
-              });
-            } else if (e.endDay !== e.startDay || !startInMonth) {
-              setDayIfHigherPriority(e.endDay, 35, {
-                status: "away",
                 icao: destCode || "ESP",
-                tag: destCity || "Madrid",
+                tag: routeLabel,
                 madTimeHint: endMad,
-                headline: `Papá en ${destCity} · Lucía en Madrid`,
-                notes: `${flightLabel ? `Vuelo ${flightLabel} · ` : ""}${routeLabel} · Llega ${endMadNote} · Sale ${startMadNote}.`,
+                headline: routeLabel,
+                notes: `Llegada ${routeLabel} a las ${endMadNote} (salida ${startMadNote}).`,
+              });
+            } else if (origCode === "ESP" || destCode === "ESP") {
+              setDayIfHigherPriority(e.endDay, 65, {
+                status: "transit",
+                icao: destCode || "ESP",
+                tag: routeLabel,
+                madTimeHint: endMad,
+                headline: routeLabel,
+                notes: `${routeLabel} · Sale ${startMadNote} · Llega ${endMadNote}.`,
               });
             }
           }
@@ -2861,7 +2805,7 @@
       if (breakfast) compactParts.push(`Desayuno: ${breakfast}`);
 
       const laundryText = laundry
-        ? `Lavanderia: ${laundry}${laundryPcs && laundryPcs !== "0" ? ` (${laundryPcs} pzs/dia)` : ""}`
+        ? `Lavandería: ${laundry}${laundryPcs && laundryPcs !== "0" ? ` (${laundryPcs} pzs/día)` : ""}`
         : "";
       if (laundryText) compactParts.push(laundryText);
 
@@ -2875,7 +2819,7 @@
       return {
         name,
         fullSummary: compactParts.join(" | "),
-        shortSummary: `${name}${transfer ? ` · Transfer: ${transfer}` : ""}${laundry ? ` · Lavanderia: ${laundry}` : ""}`,
+        shortSummary: `${name}${transfer ? ` · Transfer: ${transfer}` : ""}${laundry ? ` · Lavandería: ${laundry}` : ""}`,
       };
     }
 
@@ -3009,15 +2953,20 @@
       }).format(dateObj);
     }
 
-    function formatDiffFromMadrid(destTz, dateObj = new Date()) {
-      if (!destTz || destTz === "Europe/Madrid") return "Misma hora";
+    function getCompactOffsetVsMadrid(destTz, dateObj = new Date()) {
+      if (!destTz || destTz === "Europe/Madrid") return "0h";
       const madMin = getTimezoneOffsetMinutes("Europe/Madrid", dateObj);
       const dstMin = getTimezoneOffsetMinutes(destTz, dateObj);
       const diffHours = (dstMin - madMin) / 60;
-      if (diffHours === 0) return "Misma hora";
+      if (diffHours === 0) return "0h";
       const sign = diffHours > 0 ? "+" : "";
-      const formatted = Number.isInteger(diffHours) ? `${sign}${diffHours}h` : `${sign}${diffHours.toFixed(1)}h`;
-      return `${formatted} vs MAD`;
+      return Number.isInteger(diffHours) ? `${sign}${diffHours}h` : `${sign}${diffHours.toFixed(1)}h`;
+    }
+
+    function formatDiffFromMadrid(destTz, dateObj = new Date()) {
+      const comp = getCompactOffsetVsMadrid(destTz, dateObj);
+      if (comp === "0h") return "Misma hora";
+      return `${comp} vs MAD`;
     }
 
     function convertLocalToMadridTime(dateKey, hhmm, sourceTz) {
@@ -3033,21 +2982,40 @@
       return formatTimeInZone("Europe/Madrid", actualUtc);
     }
 
+    function getSelectedPlaceKey(item) {
+      if (!item) return "ESP";
+      if (item.status === "home") return "ESP";
+      const routeDest = parseRouteParts(item.tag).dest || parseRouteParts(item.headline).dest;
+      if (routeDest) {
+        const destCode = resolveIcaoToken(routeDest);
+        if (destCode) return destCode;
+      }
+      const direct = resolveIcaoToken(item.icao);
+      if (direct) return direct;
+      const hay = normalizeLookupKey(`${item.tag || ""} ${item.headline || ""}`);
+      for (const [aliasNorm, code] of Object.entries(ALIAS_TO_ID)) {
+        if (aliasNorm.length >= 3 && new RegExp(`\\b${aliasNorm.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}\\b`).test(hay)) {
+          return code;
+        }
+      }
+      return "ESP";
+    }
+
     function getReferenceDateForDay(dateKey) {
       const m = String(dateKey || "").match(/^(\d{4})-(\d{2})-(\d{2})$/);
       if (!m) return new Date();
       return new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]), 12, 0, 0));
     }
 
-    function getTopBarPlaceInfo(item) {
-      if (!item) {
-        return { label: DEFAULT_LUCIA_LABEL, tz: "Europe/Madrid" };
+    function getSelectedDayPlaceName(item) {
+      if (!item) return DEFAULT_LUCIA_LABEL;
+      if (item.status === "home") return DEFAULT_LUCIA_LABEL;
+      const routeDest = parseRouteParts(item.tag).dest || parseRouteParts(item.headline).dest;
+      if (routeDest) {
+        return getAirportDisplayName(routeDest) || routeDest;
       }
-      const dadInfo = resolveDadPlaceInfo(item);
-      return {
-        label: dadInfo.label || DEFAULT_LUCIA_LABEL,
-        tz: dadInfo.tz || "Europe/Madrid",
-      };
+      const placeKey = getSelectedPlaceKey(item);
+      return getAirportDisplayName(placeKey) || item.tag || DEFAULT_LUCIA_LABEL;
     }
 
     function updateMadridClocks() {
@@ -3058,9 +3026,11 @@
       const monthMap = ensureMonthMap(monthKey);
       const item = monthMap[selectedDateKey];
 
-      const topPlaceInfo = getTopBarPlaceInfo(item);
-      const topTime = formatTimeInZone(topPlaceInfo.tz, now);
-      const clockText = `🕐 ${topPlaceInfo.label} ${topTime}`;
+      const selectedPlace = getSelectedDayPlaceName(item);
+      const selectedKey = getSelectedPlaceKey(item);
+      const selectedTz = getAirportTz(selectedKey);
+      const selectedLocalTime = formatTimeInZone(selectedTz, now);
+      const clockText = `🕐 ${selectedPlace} ${selectedLocalTime}`;
 
       const headerClock = document.getElementById("headerLocalClock");
       if (headerClock) headerClock.textContent = clockText;
@@ -3071,18 +3041,13 @@
       const bar = document.getElementById("detailMadridBar");
       if (!bar || !item) return;
 
-      const dadInfo = resolveDadPlaceInfo(item);
-      const destTz = dadInfo.tz || "Europe/Madrid";
-      const cityLabel = dadInfo.label || DEFAULT_LUCIA_LABEL;
       const refDate = getReferenceDateForDay(selectedDateKey);
-      const diffLabel = formatDiffFromMadrid(destTz, refDate);
-      const spDiffLabel = formatDiffFromSaoPaulo(destTz, refDate);
+      const diffLabel = formatDiffFromMadrid(selectedTz, refDate);
 
-      if (destTz === "Europe/Madrid") {
-        bar.textContent = `🕐 Papá en Madrid: ${madNow} · Lucía en Madrid: ${madNow} · vs São Paulo: ${spDiffLabel}`;
+      if (selectedTz === "Europe/Madrid") {
+        bar.textContent = `🕐 Hora en Madrid ahora: ${madNow} (0h)`;
       } else {
-        const destNow = formatTimeInZone(destTz, now);
-        bar.textContent = `🕐 Papá en ${cityLabel}: ${destNow} (${diffLabel}) · Lucía en Madrid: ${madNow} · vs São Paulo: ${spDiffLabel}`;
+        bar.textContent = `🕐 En ${selectedPlace} ahora: ${selectedLocalTime} (${diffLabel}) · Madrid: ${madNow}`;
       }
     }
 
@@ -3250,14 +3215,6 @@
         return false;
       }
       const mKey = getMonthKey(currentYear, currentMonthIndex);
-      const currentMonthMap = ensureMonthMap(mKey);
-      if (!currentMonthMap || typeof currentMonthMap !== "object" || Object.keys(currentMonthMap).length === 0) {
-        const msg = `⚠️ No se subió ${mKey}: el mes está vacío y se ha protegido para no borrar datos.`;
-        if (fbStatus) fbStatus.textContent = msg;
-        if (parseStatus) parseStatus.textContent = msg;
-        return false;
-      }
-
       persistLocalRoster();
       persistLocalSticksState();
       isSyncingToFirebase = true;
@@ -3266,7 +3223,7 @@
         topBtn.textContent = "Guardando y subiendo...";
       }
       try {
-        await dbRef.child(mKey).set(currentMonthMap);
+        await dbRef.child(mKey).set(ensureMonthMap(mKey));
         await dbRef.child("_mapSticks").set({
           joined: Boolean(sticksState.joined),
           places: sticksState.places || {},
