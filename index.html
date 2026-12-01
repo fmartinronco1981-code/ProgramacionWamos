@@ -113,12 +113,21 @@
       ✕
     </button>
 
-    <!-- Cabecera flotante discreta arriba a la izquierda + Guardar / Mover -->
-    <div class="fixed top-3 left-3 z-40 max-w-[82vw] flex flex-wrap items-center gap-2">
+    <!-- Cabecera flotante arriba a la izquierda + Juntar / Separar / Mover / Guardar -->
+    <div class="fixed top-3 left-3 z-40 max-w-[85vw] flex flex-wrap items-center gap-1.5 sm:gap-2">
       <div class="px-3 py-1.5 rounded-xl bg-white/90 backdrop-blur-xs border border-sky-200 shadow-sm pointer-events-none">
-        <p id="globeSubtitle" class="text-xs sm:text-sm font-bold text-slate-900 truncate">Lucía en Madrid · Papá</p>
-        <p id="globeDadText" class="text-[11px] font-semibold text-indigo-800 truncate">Papá · Madrid</p>
+        <p id="globeSubtitle" class="text-xs sm:text-sm font-bold text-slate-900 truncate">Lucía y papá · Madrid</p>
+        <p id="globeDadText" class="text-[11px] font-semibold text-indigo-800 truncate">Día seleccionado · Sin aprender</p>
       </div>
+
+      <button
+        id="btnToggleJoinSticks"
+        type="button"
+        onclick="toggleJoinSticksMode()"
+        class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm cursor-pointer"
+      >
+        🤝 Juntar palitos
+      </button>
 
       <button
         id="btnToggleMoveSticks"
@@ -157,7 +166,7 @@
           No se encontró la imagen del mapamundi en la carpeta de la web. Asegúrate de que esté junto a <strong>index.html</strong>.
         </div>
 
-        <!-- Capa SVG para el arco entre Madrid y el punto del ID de Papá -->
+        <!-- Capa SVG para el arco entre Lucía y Papá cuando están separados -->
         <svg id="worldMapFlightArcSvg" viewBox="0 0 1000 1000" preserveAspectRatio="none" class="pointer-events-none absolute inset-0 w-full h-full z-10">
           <path
             id="worldMapFlightArcPath"
@@ -171,25 +180,25 @@
           />
         </svg>
 
-        <!-- Palito 1: Cara + nombre de Lucía (arrastrable, sin chincheta) -->
+        <!-- Palito 1: Cara + nombre de Lucía (o "Lucía y papá" cuando están juntos) -->
         <div
           id="pinLucia"
           style="left: 45.6%; top: 33.4%;"
           class="absolute -translate-x-1/2 -translate-y-full z-20 flex flex-col items-center touch-none cursor-grab active:cursor-grabbing"
         >
-          <div class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50/95 border-2 border-rose-500 text-rose-950 text-[10px] sm:text-xs font-extrabold shadow-sm whitespace-nowrap">
+          <div id="pinLuciaPill" class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50/95 border-2 border-rose-500 text-rose-950 text-[10px] sm:text-xs font-extrabold shadow-sm whitespace-nowrap">
             <span>👧</span>
             <span id="pinLuciaLabel">Lucía</span>
           </div>
-          <div class="w-1 h-5 sm:h-6 bg-rose-600"></div>
-          <div class="w-2.5 h-2.5 rounded-full bg-rose-600 ring-2 ring-white -mt-0.5"></div>
+          <div id="pinLuciaStem" class="w-1 h-5 sm:h-6 bg-rose-600"></div>
+          <div id="pinLuciaDot" class="w-2.5 h-2.5 rounded-full bg-rose-600 ring-2 ring-white -mt-0.5"></div>
         </div>
 
-        <!-- Palito 2: Cara + nombre de Papá (arrastrable, sin chincheta) -->
+        <!-- Palito 2: Cara + nombre de Papá (siempre disponible al separar) -->
         <div
           id="pinDad"
           style="left: 34.2%; top: 60.6%;"
-          class="hidden absolute -translate-x-1/2 -translate-y-full z-30 flex flex-col items-center touch-none cursor-grab active:cursor-grabbing"
+          class="absolute -translate-x-1/2 -translate-y-full z-30 flex flex-col items-center touch-none cursor-grab active:cursor-grabbing"
         >
           <div class="flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-indigo-50/95 border-2 border-indigo-600 text-indigo-950 text-[10px] sm:text-xs font-extrabold shadow-sm whitespace-nowrap">
             <span>🧔‍♂️</span>
@@ -576,7 +585,7 @@
     const DEFAULT_FIREBASE_PATH = "turnosFamilia";
     const GEMINI_KEY_STORAGE = "turnos_familia_gemini_key_v1";
     const GEMINI_MODEL_STORAGE = "turnos_familia_gemini_model_v1";
-    const STICKS_POS_STORAGE = "turnos_familia_sticks_pos_v1";
+    const STICKS_POS_STORAGE = "turnos_familia_sticks_pos_v2";
     const DEFAULT_GEMINI_MODEL = "gemini-2.5-flash-lite";
     const FALLBACK_GEMINI_MODELS = [
       "gemini-2.5-flash-lite",
@@ -765,11 +774,30 @@
         .trim();
     }
 
+    function normalizePlaceSlug(str) {
+      const cleaned = normalizeLookupKey(str)
+        .replace(/[^A-Z0-9\s]/g, " ")
+        .replace(/\b(EN|CASA|LIBRE|VACACIONES|FUERA|DE|EN|SALE|LLEGA|VUELVE|HACIA|A|EL|LA|LOS|LAS|DEL|AL)\b/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+      if (!cleaned) return "";
+      if (ALIAS_TO_ID[cleaned]) return ALIAS_TO_ID[cleaned];
+      const tokens = cleaned.split(" ");
+      for (let len = tokens.length; len >= 1; len--) {
+        for (let i = 0; i + len <= tokens.length; i++) {
+          const sub = tokens.slice(i, i + len).join(" ");
+          if (sub.length >= 3 && ALIAS_TO_ID[sub]) {
+            return ALIAS_TO_ID[sub];
+          }
+        }
+      }
+      return cleaned.replace(/\s+/g, "_");
+    }
+
     for (const entry of MAP_REFERENCE_ENTRIES) {
       ID_REGISTRY[entry.id] = entry;
       NUM_TO_ID[String(entry.num)] = entry.id;
 
-      // Priorizamos siempre la ciudad cuando exista; si no hay ciudad, usamos el país.
       const displayPlace = entry.city || entry.country;
       AIRPORT_NAMES[entry.id] = displayPlace;
       AIRPORT_TZ[entry.id] = entry.tz || "Europe/Madrid";
@@ -1105,7 +1133,7 @@
     }
 
     // =========================================================================
-    // MAPAMUNDI 2D CON LOS 2 PALITOS (LUCÍA Y PAPÁ) ARRASTRABLES + GUARDAR
+    // MAPAMUNDI 2D CON MEMORIA POR LUGAR + JUNTAR/SEPARAR + FIREBASE
     // =========================================================================
     const USER_MAP_CANDIDATES = [
       "1000004333.jpg",
@@ -1116,33 +1144,102 @@
     ];
     let userMapCandidateIdx = 0;
 
+    const DEFAULT_LUCIA_PLACE_KEY = "ESP";
+    const DEFAULT_LUCIA_LABEL = "Madrid";
+
     let moveSticksEnabled = false;
-    let activeDadId = "ESP";
-    let customSticksPos = loadCustomSticksPos();
+    let sticksState = loadSticksState();
     let draftLuciaPos = null;
     let draftDadPos = null;
     let draggingStick = null;
 
-    function loadCustomSticksPos() {
+    function createDefaultSticksState() {
+      return {
+        joined: false,
+        places: {},
+        updatedAt: 0,
+      };
+    }
+
+    function loadSticksState() {
       try {
         const raw = localStorage.getItem(STICKS_POS_STORAGE);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && typeof parsed === "object") {
             return {
-              lucia: parsed.lucia || null,
-              dadById: parsed.dadById || {},
+              joined: Boolean(parsed.joined),
+              places: parsed.places && typeof parsed.places === "object" ? parsed.places : {},
+              updatedAt: Number(parsed.updatedAt || 0),
             };
           }
         }
       } catch (_) {}
-      return { lucia: null, dadById: {} };
+      return createDefaultSticksState();
     }
 
-    function persistCustomSticksPos() {
+    function persistLocalSticksState() {
       try {
-        localStorage.setItem(STICKS_POS_STORAGE, JSON.stringify(customSticksPos));
+        localStorage.setItem(STICKS_POS_STORAGE, JSON.stringify(sticksState));
       } catch (_) {}
+    }
+
+    function getPlaceDescriptorForItem(item) {
+      if (!item) {
+        return { key: DEFAULT_LUCIA_PLACE_KEY, label: DEFAULT_LUCIA_LABEL, isHome: true };
+      }
+
+      const routeDest = parseRouteParts(item.tag).dest || parseRouteParts(item.headline).dest;
+      const candidates = [
+        routeDest,
+        item.tag,
+        item.headline,
+        item.icao,
+        item.notes,
+      ].filter(Boolean);
+
+      for (const cand of candidates) {
+        const slug = normalizePlaceSlug(cand);
+        if (slug) {
+          const ref = ID_REGISTRY[slug];
+          const label = ref ? (ref.city || ref.country) : String(cand).trim();
+          return {
+            key: slug,
+            label: label || slug,
+            isHome: slug === "ESP" || slug === "ESP_MAD",
+          };
+        }
+      }
+
+      if (item.status === "home") {
+        return { key: DEFAULT_LUCIA_PLACE_KEY, label: DEFAULT_LUCIA_LABEL, isHome: true };
+      }
+
+      const fallbackRaw = String(item.tag || item.headline || "Destino").trim();
+      const fallbackSlug = normalizeLookupKey(fallbackRaw).replace(/[^A-Z0-9]+/g, "_").replace(/^_|_$/g, "") || "DESTINO";
+      return {
+        key: fallbackSlug,
+        label: fallbackRaw || fallbackSlug,
+        isHome: false,
+      };
+    }
+
+    function getLearnedCoords(placeKey) {
+      if (!placeKey) return null;
+      const p = sticksState.places?.[placeKey];
+      if (p && typeof p.x === "number" && typeof p.y === "number" && isFinite(p.x) && isFinite(p.y)) {
+        return { x: Number(p.x), y: Number(p.y) };
+      }
+      if (ID_REGISTRY[placeKey]) {
+        return { x: ID_REGISTRY[placeKey].x, y: ID_REGISTRY[placeKey].y };
+      }
+      return null;
+    }
+
+    function isPlaceLearnedByUser(placeKey) {
+      if (!placeKey) return false;
+      const p = sticksState.places?.[placeKey];
+      return Boolean(p && typeof p.x === "number" && typeof p.y === "number" && isFinite(p.x) && isFinite(p.y));
     }
 
     function showSticksStatus(msg) {
@@ -1153,7 +1250,33 @@
       clearTimeout(showSticksStatus._t);
       showSticksStatus._t = setTimeout(() => {
         el.classList.add("hidden");
-      }, 2200);
+      }, 2600);
+    }
+
+    function syncJoinButtonUi() {
+      const btn = document.getElementById("btnToggleJoinSticks");
+      if (!btn) return;
+      if (sticksState.joined) {
+        btn.textContent = "↔️ Separar palitos";
+        btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-rose-600 text-white hover:bg-rose-700 shadow-sm cursor-pointer";
+      } else {
+        btn.textContent = "🤝 Juntar palitos";
+        btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm cursor-pointer";
+      }
+    }
+
+    function toggleJoinSticksMode() {
+      sticksState.joined = !sticksState.joined;
+      sticksState.updatedAt = Date.now();
+      draftLuciaPos = null;
+      draftDadPos = null;
+      persistLocalSticksState();
+      syncJoinButtonUi();
+      updateUserMapPins();
+      showSticksStatus(sticksState.joined ? "Palitos juntos (Lucía y papá)" : "Palitos separados (Lucía y Papá)");
+      if (dbRef) {
+        syncMapSticksToFirebase();
+      }
     }
 
     function toggleMoveSticksMode() {
@@ -1164,39 +1287,76 @@
           ? "px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950 border border-amber-600 shadow-sm cursor-pointer"
           : "px-3 py-1.5 rounded-xl text-xs font-bold bg-white/95 text-slate-900 border border-slate-300 hover:bg-slate-100 shadow-sm cursor-pointer";
       }
-      showSticksStatus(moveSticksEnabled ? "Arrastra Lucía y Papá y pulsa Guardar" : "Modo arrastre desactivado");
+      showSticksStatus(moveSticksEnabled ? "Arrastra al lugar y pulsa Guardar" : "Modo arrastre desactivado");
     }
 
-    function saveSticksPositions() {
+    async function saveSticksPositions() {
+      const monthKey = getMonthKey(currentYear, currentMonthIndex);
+      const item = ensureMonthMap(monthKey)[selectedDateKey];
+      const dadPlace = getPlaceDescriptorForItem(item);
+
       const luciaEl = document.getElementById("pinLucia");
       const dadEl = document.getElementById("pinDad");
 
-      if (luciaEl) {
-        const lx = parseFloat(luciaEl.style.left);
-        const ly = parseFloat(luciaEl.style.top);
+      const lx = luciaEl ? parseFloat(luciaEl.style.left) : NaN;
+      const ly = luciaEl ? parseFloat(luciaEl.style.top) : NaN;
+      const dx = dadEl ? parseFloat(dadEl.style.left) : NaN;
+      const dy = dadEl ? parseFloat(dadEl.style.top) : NaN;
+
+      const savedNames = [];
+
+      if (sticksState.joined) {
         if (isFinite(lx) && isFinite(ly)) {
-          customSticksPos.lucia = { x: Number(lx.toFixed(2)), y: Number(ly.toFixed(2)) };
-          draftLuciaPos = { ...customSticksPos.lucia };
+          const targetKey = dadPlace.key || DEFAULT_LUCIA_PLACE_KEY;
+          sticksState.places[targetKey] = {
+            label: dadPlace.label || DEFAULT_LUCIA_LABEL,
+            x: Number(lx.toFixed(2)),
+            y: Number(ly.toFixed(2)),
+          };
+          draftLuciaPos = { x: Number(lx.toFixed(2)), y: Number(ly.toFixed(2)) };
+          savedNames.push(dadPlace.label || targetKey);
+        }
+      } else {
+        if (isFinite(lx) && isFinite(ly)) {
+          sticksState.places[DEFAULT_LUCIA_PLACE_KEY] = {
+            label: DEFAULT_LUCIA_LABEL,
+            x: Number(lx.toFixed(2)),
+            y: Number(ly.toFixed(2)),
+          };
+          draftLuciaPos = { x: Number(lx.toFixed(2)), y: Number(ly.toFixed(2)) };
+          savedNames.push(`${DEFAULT_LUCIA_LABEL} (Lucía)`);
+        }
+        if (isFinite(dx) && isFinite(dy) && dadPlace.key) {
+          sticksState.places[dadPlace.key] = {
+            label: dadPlace.label || dadPlace.key,
+            x: Number(dx.toFixed(2)),
+            y: Number(dy.toFixed(2)),
+          };
+          draftDadPos = { x: Number(dx.toFixed(2)), y: Number(dy.toFixed(2)) };
+          savedNames.push(`${dadPlace.label || dadPlace.key} (Papá)`);
         }
       }
 
-      if (dadEl && !dadEl.classList.contains("hidden")) {
-        const dx = parseFloat(dadEl.style.left);
-        const dy = parseFloat(dadEl.style.top);
-        if (isFinite(dx) && isFinite(dy)) {
-          const targetId = activeDadId || "ESP";
-          customSticksPos.dadById[targetId] = { x: Number(dx.toFixed(2)), y: Number(dy.toFixed(2)) };
-          draftDadPos = { ...customSticksPos.dadById[targetId] };
-        }
-      }
+      sticksState.updatedAt = Date.now();
+      persistLocalSticksState();
 
-      persistCustomSticksPos();
       moveSticksEnabled = false;
+      draggingStick = null;
       const btn = document.getElementById("btnToggleMoveSticks");
       if (btn) {
         btn.className = "px-3 py-1.5 rounded-xl text-xs font-bold bg-white/95 text-slate-900 border border-slate-300 hover:bg-slate-100 shadow-sm cursor-pointer";
       }
-      showSticksStatus("✅ Guardado");
+
+      updateUserMapPins();
+
+      const uniqueNames = [...new Set(savedNames)];
+      const baseMsg = uniqueNames.length ? `✅ Guardado ${uniqueNames.join(" + ")}` : "✅ Guardado";
+      showSticksStatus(baseMsg);
+
+      if (dbRef) {
+        const ok = await syncMapSticksToFirebase();
+        showSticksStatus(ok ? `${baseMsg} · Firebase` : `${baseMsg} · Solo local`);
+      }
     }
 
     function bindStickDragEvents(el, which) {
@@ -1245,7 +1405,7 @@
       const dadEl = document.getElementById("pinDad");
       const arcPath = document.getElementById("worldMapFlightArcPath");
       if (!luciaEl || !dadEl || !arcPath) return;
-      if (dadEl.classList.contains("hidden")) {
+      if (sticksState.joined || dadEl.classList.contains("hidden")) {
         arcPath.classList.add("hidden");
         return;
       }
@@ -1254,6 +1414,10 @@
       const x2 = parseFloat(dadEl.style.left) * 10;
       const y2 = parseFloat(dadEl.style.top) * 10;
       if (![x1, y1, x2, y2].every(Number.isFinite)) return;
+      if (Math.hypot(x2 - x1, y2 - y1) < 12) {
+        arcPath.classList.add("hidden");
+        return;
+      }
       const cx = (x1 + x2) / 2;
       const cy = Math.min(y1, y2) - Math.max(55, Math.abs(x2 - x1) * 0.2);
       arcPath.setAttribute("d", `M ${x1.toFixed(1)} ${y1.toFixed(1)} Q ${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}`);
@@ -1312,95 +1476,80 @@
       if (banner) banner.classList.remove("hidden");
     }
 
-    function getDadMapLocation() {
-      const monthKey = getMonthKey(currentYear, currentMonthIndex);
-      const item = ensureMonthMap(monthKey)[selectedDateKey];
-      const code = resolveIcaoFromItem(item);
-      if (code && AIRPORT_COORDS[code]) {
-        const pin = AIRPORT_COORDS[code];
-        return {
-          num: pin.num,
-          id: pin.id,
-          country: pin.country,
-          city: pin.city,
-          placeName: pin.city || pin.country,
-          x: pin.x,
-          y: pin.y,
-          isHome: pin.id === "ESP",
-        };
-      }
-
-      try {
-        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
-        for (const entry of MAP_REFERENCE_ENTRIES) {
-          if (entry.tz === tz) {
-            return {
-              num: entry.num,
-              id: entry.id,
-              country: entry.country,
-              city: entry.city,
-              placeName: entry.city || entry.country,
-              x: entry.x,
-              y: entry.y,
-              isHome: entry.id === "ESP",
-            };
-          }
-        }
-      } catch (_) {}
-
-      return {
-        num: SPAIN_REF.num,
-        id: SPAIN_REF.id,
-        country: SPAIN_REF.country,
-        city: SPAIN_REF.city,
-        placeName: SPAIN_REF.city || SPAIN_REF.country,
-        x: SPAIN_REF.x,
-        y: SPAIN_REF.y,
-        isHome: true,
-      };
-    }
-
     function updateUserMapPins() {
       fitWorldMapBoxToImageAspect();
-      const dad = getDadMapLocation();
-      activeDadId = dad.id || "ESP";
+      syncJoinButtonUi();
 
-      const savedLucia = customSticksPos.lucia || { x: SPAIN_REF.x, y: SPAIN_REF.y };
-      const luciaPos = draftLuciaPos || savedLucia;
+      const monthKey = getMonthKey(currentYear, currentMonthIndex);
+      const item = ensureMonthMap(monthKey)[selectedDateKey];
+      const dadPlace = getPlaceDescriptorForItem(item);
 
-      const savedDad = customSticksPos.dadById?.[activeDadId] || { x: dad.x, y: dad.y };
-      const dadPos = draftDadPos || savedDad;
+      const luciaLearned = getLearnedCoords(DEFAULT_LUCIA_PLACE_KEY);
+      const dadLearned = getLearnedCoords(dadPlace.key);
 
-      const subEl = document.getElementById("globeSubtitle");
-      const dadTextEl = document.getElementById("globeDadText");
       const luciaPin = document.getElementById("pinLucia");
+      const luciaPill = document.getElementById("pinLuciaPill");
       const luciaLabel = document.getElementById("pinLuciaLabel");
+      const luciaStem = document.getElementById("pinLuciaStem");
+      const luciaDot = document.getElementById("pinLuciaDot");
       const dadPin = document.getElementById("pinDad");
       const dadLabel = document.getElementById("pinDadLabel");
-      const homeCity = SPAIN_REF.city || "Madrid";
+      const subEl = document.getElementById("globeSubtitle");
+      const dadTextEl = document.getElementById("globeDadText");
 
-      if (luciaPin) {
-        luciaPin.style.left = `${luciaPos.x}%`;
-        luciaPin.style.top = `${luciaPos.y}%`;
-      }
-
-      if (dad.isHome) {
-        if (subEl) subEl.textContent = `Lucía y Papá en ${homeCity}`;
-        if (dadTextEl) dadTextEl.textContent = `Papá · ${homeCity}`;
-        if (luciaLabel) luciaLabel.textContent = `Lucía y Papá`;
+      if (sticksState.joined) {
+        const pos = draftLuciaPos || dadLearned || luciaLearned || { x: SPAIN_REF.x, y: SPAIN_REF.y };
+        if (luciaPin) {
+          luciaPin.style.left = `${pos.x}%`;
+          luciaPin.style.top = `${pos.y}%`;
+          luciaPin.classList.remove("hidden");
+        }
+        if (luciaPill) {
+          luciaPill.className = "flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-violet-100/95 border-2 border-violet-600 text-violet-950 text-[10px] sm:text-xs font-extrabold shadow-sm whitespace-nowrap";
+        }
+        if (luciaStem) luciaStem.className = "w-1 h-5 sm:h-6 bg-violet-700";
+        if (luciaDot) luciaDot.className = "w-2.5 h-2.5 rounded-full bg-violet-700 ring-2 ring-white -mt-0.5";
+        if (luciaLabel) luciaLabel.textContent = `Lucía y papá · ${dadPlace.label}`;
         if (dadPin) dadPin.classList.add("hidden");
-      } else {
-        const dadPlaceLabel = dad.city || dad.country;
 
-        if (subEl) subEl.textContent = `Lucía en ${homeCity} · Papá en ${dadPlaceLabel}`;
-        if (dadTextEl) dadTextEl.textContent = `Papá · ${dadPlaceLabel}`;
-        if (luciaLabel) luciaLabel.textContent = "Lucía";
-        if (dadLabel) dadLabel.textContent = `Papá · ${dadPlaceLabel}`;
+        if (subEl) subEl.textContent = `Lucía y papá · ${dadPlace.label}`;
+        if (dadTextEl) {
+          const learnedMark = isPlaceLearnedByUser(dadPlace.key) ? "Punto guardado" : "Sin guardar aún";
+          dadTextEl.textContent = `Juntos · ${dadPlace.label} (${learnedMark})`;
+        }
+      } else {
+        const lPos = draftLuciaPos || luciaLearned || {
+          x: parseFloat(luciaPin?.style.left) || SPAIN_REF.x,
+          y: parseFloat(luciaPin?.style.top) || SPAIN_REF.y,
+        };
+        const dPos = draftDadPos || dadLearned || {
+          x: parseFloat(dadPin?.style.left) || 34.2,
+          y: parseFloat(dadPin?.style.top) || 60.6,
+        };
+
+        if (luciaPin) {
+          luciaPin.style.left = `${lPos.x}%`;
+          luciaPin.style.top = `${lPos.y}%`;
+          luciaPin.classList.remove("hidden");
+        }
+        if (luciaPill) {
+          luciaPill.className = "flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50/95 border-2 border-rose-500 text-rose-950 text-[10px] sm:text-xs font-extrabold shadow-sm whitespace-nowrap";
+        }
+        if (luciaStem) luciaStem.className = "w-1 h-5 sm:h-6 bg-rose-600";
+        if (luciaDot) luciaDot.className = "w-2.5 h-2.5 rounded-full bg-rose-600 ring-2 ring-white -mt-0.5";
+        if (luciaLabel) luciaLabel.textContent = `Lucía · ${DEFAULT_LUCIA_LABEL}`;
 
         if (dadPin) {
-          dadPin.style.left = `${dadPos.x}%`;
-          dadPin.style.top = `${dadPos.y}%`;
+          dadPin.style.left = `${dPos.x}%`;
+          dadPin.style.top = `${dPos.y}%`;
           dadPin.classList.remove("hidden");
+        }
+        if (dadLabel) dadLabel.textContent = `Papá · ${dadPlace.label}`;
+
+        if (subEl) subEl.textContent = `Lucía en ${DEFAULT_LUCIA_LABEL} · Papá en ${dadPlace.label}`;
+        if (dadTextEl) {
+          const learnedMark = isPlaceLearnedByUser(dadPlace.key) ? "Punto guardado" : "Sin guardar aún";
+          dadTextEl.textContent = `Separados · ${dadPlace.label} (${learnedMark})`;
         }
       }
 
@@ -1478,6 +1627,8 @@
         btn.type = "button";
         btn.onclick = () => {
           selectedDateKey = dk;
+          draftLuciaPos = null;
+          draftDadPos = null;
           renderAll();
         };
         btn.className = `w-full h-full day-cell rounded-xl border p-1.5 sm:p-2 text-left flex flex-col justify-between cursor-pointer ${
@@ -1517,6 +1668,8 @@
           infoChip.onclick = (ev) => {
             ev.stopPropagation();
             selectedDateKey = dk;
+            draftLuciaPos = null;
+            draftDadPos = null;
             renderAll();
             openExtraInfoModalForKey(dk);
           };
@@ -1532,7 +1685,6 @@
       renderDayDetail(monthMap);
       document.getElementById("editDayBtn").classList.toggle("hidden", !isUnlocked);
       if (!document.getElementById("globeModal")?.classList.contains("hidden")) {
-        draftDadPos = null;
         updateUserMapPins();
       }
     }
@@ -1589,6 +1741,8 @@
       currentYear = d.getFullYear();
       currentMonthIndex = d.getMonth();
       selectedDateKey = `${getMonthKey(currentYear, currentMonthIndex)}-01`;
+      draftLuciaPos = null;
+      draftDadPos = null;
       renderAll();
     }
 
@@ -1867,6 +2021,8 @@
         notes: notesVal,
         extraInfo: notesVal.includes("|") || notesVal.length >= 115 ? notesVal : "",
       };
+      draftLuciaPos = null;
+      draftDadPos = null;
       persistLocalRoster();
       closeDayEditor();
       renderAll();
@@ -2728,7 +2884,7 @@
       if (location.protocol !== "https:" && location.protocol !== "http:") return;
       try {
         const swCode = [
-          'const CACHE_NAME = "turnos-familia-offline-v53";',
+          'const CACHE_NAME = "turnos-familia-offline-v54";',
           'const ASSETS = [',
           '  self.location.href,',
           '  "1000004333.jpg",',
@@ -2953,6 +3109,63 @@
       if (pathInp) pathInp.value = saved.path || DEFAULT_FIREBASE_PATH;
     }
 
+    function applyRemoteFirebasePayload(val) {
+      if (!val || typeof val !== "object") return false;
+      let changed = false;
+
+      if (val._mapSticks && typeof val._mapSticks === "object") {
+        const remoteUpdated = Number(val._mapSticks.updatedAt || 0);
+        const localUpdated = Number(sticksState.updatedAt || 0);
+        if (remoteUpdated >= localUpdated) {
+          sticksState = {
+            joined: Boolean(val._mapSticks.joined),
+            places: val._mapSticks.places && typeof val._mapSticks.places === "object" ? val._mapSticks.places : {},
+            updatedAt: remoteUpdated,
+          };
+          draftLuciaPos = null;
+          draftDadPos = null;
+          persistLocalSticksState();
+          changed = true;
+        }
+      }
+
+      const sanitizedMonths = {};
+      for (const [k, mVal] of Object.entries(val)) {
+        if (k.startsWith("_")) continue;
+        if (mVal && typeof mVal === "object" && Object.keys(mVal).length > 0) {
+          sanitizedMonths[k] = mVal;
+        }
+      }
+      if (Object.keys(sanitizedMonths).length > 0) {
+        rosterData = { ...rosterData, ...sanitizedMonths };
+        persistLocalRoster();
+        changed = true;
+      }
+
+      return changed;
+    }
+
+    async function syncMapSticksToFirebase() {
+      const saved = getSavedFirebaseConfig();
+      if (!dbRef && (saved.databaseURL || DEFAULT_FIREBASE_URL)) {
+        initFirebaseFromConfig();
+      }
+      if (!dbRef) return false;
+      isSyncingToFirebase = true;
+      try {
+        await dbRef.child("_mapSticks").set({
+          joined: Boolean(sticksState.joined),
+          places: sticksState.places || {},
+          updatedAt: Number(sticksState.updatedAt || Date.now()),
+        });
+        return true;
+      } catch (_) {
+        return false;
+      } finally {
+        isSyncingToFirebase = false;
+      }
+    }
+
     function initFirebaseFromConfig() {
       const saved = getSavedFirebaseConfig();
       const url = (saved.databaseURL || DEFAULT_FIREBASE_URL).trim();
@@ -2973,18 +3186,8 @@
           dbRef.on("value", (snap) => {
             if (isSyncingToFirebase) return;
             const val = snap.val();
-            if (val && typeof val === "object") {
-              const sanitized = {};
-              for (const [k, mVal] of Object.entries(val)) {
-                if (mVal && typeof mVal === "object" && Object.keys(mVal).length > 0) {
-                  sanitized[k] = mVal;
-                }
-              }
-              if (Object.keys(sanitized).length > 0) {
-                rosterData = { ...rosterData, ...sanitized };
-                persistLocalRoster();
-                renderAll();
-              }
+            if (applyRemoteFirebasePayload(val)) {
+              renderAll();
             }
           });
         }
@@ -3003,20 +3206,10 @@
       try {
         const snap = await dbRef.get();
         const val = snap.val();
-        if (val && typeof val === "object") {
-          const sanitized = {};
-          for (const [k, mVal] of Object.entries(val)) {
-            if (mVal && typeof mVal === "object" && Object.keys(mVal).length > 0) {
-              sanitized[k] = mVal;
-            }
-          }
-          if (Object.keys(sanitized).length > 0) {
-            rosterData = { ...rosterData, ...sanitized };
-            persistLocalRoster();
-            renderAll();
-            if (fbStatus) fbStatus.textContent = "Datos actualizados desde Firebase.";
-            return;
-          }
+        if (applyRemoteFirebasePayload(val)) {
+          renderAll();
+          if (fbStatus) fbStatus.textContent = "Datos y puntos del mapamundi actualizados desde Firebase.";
+          return;
         }
         if (fbStatus) {
           fbStatus.textContent = "Firebase está conectado pero aún no hay datos guardados en esa ruta.";
@@ -3037,6 +3230,7 @@
       const path = (pathInp && pathInp.value.trim() ? pathInp.value.trim() : saved.path || DEFAULT_FIREBASE_PATH).trim() || "turnosFamilia";
       localStorage.setItem(FB_CFG_KEY, JSON.stringify({ databaseURL, path }));
       persistLocalRoster();
+      persistLocalSticksState();
 
       if (!databaseURL) {
         const msg = "Pon la URL de tu Realtime Database en el apartado 2 para subir a Firebase.";
@@ -3064,6 +3258,7 @@
       }
       const mKey = getMonthKey(currentYear, currentMonthIndex);
       persistLocalRoster();
+      persistLocalSticksState();
       isSyncingToFirebase = true;
       if (topBtn) {
         topBtn.disabled = true;
@@ -3071,7 +3266,12 @@
       }
       try {
         await dbRef.child(mKey).set(ensureMonthMap(mKey));
-        const okMsg = `✅ Mes ${mKey} guardado y sincronizado en Firebase.`;
+        await dbRef.child("_mapSticks").set({
+          joined: Boolean(sticksState.joined),
+          places: sticksState.places || {},
+          updatedAt: Number(sticksState.updatedAt || Date.now()),
+        });
+        const okMsg = `✅ Mes ${mKey} y mapamundi guardados y sincronizados en Firebase.`;
         if (fbStatus) fbStatus.textContent = okMsg;
         if (parseStatus) parseStatus.textContent = okMsg;
         return true;
