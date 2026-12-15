@@ -7,8 +7,6 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
     tailwind.config = {
@@ -35,8 +33,114 @@
       transform: scale(0.97);
     }
   </style>
+
+  <!-- ============================================================
+       CONFIGURACIÓN FIREBASE DE ProgramacionWamos
+       Pega aquí la apiKey de tu proyecto desde Firebase Console:
+       Configuración del proyecto > Tus apps > app web > firebaseConfig.
+       Solo falta la apiKey; el resto ya está puesto.
+       ============================================================ -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <script>
+    const FIREBASE_CONFIG = {
+      apiKey: "PEGA_AQUI_TU_API_KEY",
+      authDomain: "programacionwamos.firebaseapp.com",
+      databaseURL: "https://programacionwamos-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "programacionwamos"
+    };
+    window.__authUser = null;
+    window.__authReady = false;
+  </script>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+  <!-- Pantalla de acceso: sin sesión no se ve ni se usa la app -->
+  <div id="authGate" style="position:fixed;inset:0;z-index:99999;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif">
+    <div style="background:#fff;border-radius:20px;padding:28px;max-width:380px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.4)">
+      <h1 style="font-size:22px;font-weight:800;margin:0 0 4px;color:#0f172a">ProgramacionWamos</h1>
+      <p style="font-size:14px;color:#64748b;margin:0 0 18px">Entra con tu correo y contraseña. La sesión se queda guardada en este aparato.</p>
+      <label style="display:block;font-size:13px;font-weight:600;color:#334155;margin-bottom:4px">Correo</label>
+      <input id="authEmail" type="email" autocomplete="username" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cbd5e1;border-radius:12px;margin-bottom:12px;font-size:15px">
+      <label style="display:block;font-size:13px;font-weight:600;color:#334155;margin-bottom:4px">Contraseña</label>
+      <input id="authPass" type="password" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cbd5e1;border-radius:12px;margin-bottom:14px;font-size:15px">
+      <button id="authLoginBtn" style="width:100%;padding:12px;border:0;border-radius:12px;background:#7c3aed;color:#fff;font-weight:700;font-size:15px;cursor:pointer">Entrar</button>
+      <button id="authCreateBtn" style="width:100%;padding:11px;border:1px solid #cbd5e1;border-radius:12px;background:#fff;color:#334155;font-weight:600;font-size:14px;cursor:pointer;margin-top:10px">Crear cuenta (solo la primera vez)</button>
+      <p id="authMsg" style="font-size:13px;color:#dc2626;min-height:18px;margin:12px 0 0"></p>
+    </div>
+  </div>
+  <button id="authLogoutBtn" style="display:none;position:fixed;top:10px;right:10px;z-index:99998;padding:8px 14px;border:0;border-radius:999px;background:#0f172a;color:#fff;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)">Cerrar sesión</button>
+  <script>
+    (function () {
+      const gate = document.getElementById('authGate');
+      const msg = document.getElementById('authMsg');
+      const emailInp = document.getElementById('authEmail');
+      const passInp = document.getElementById('authPass');
+      const logoutBtn = document.getElementById('authLogoutBtn');
+      document.body.style.overflow = 'hidden';
+      try { emailInp.value = localStorage.getItem('wamos_auth_email_v1') || ''; } catch (e) {}
+      const configured = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith('PEGA_AQUI');
+      if (!configured) {
+        msg.textContent = 'Falta pegar la apiKey de Firebase en el bloque de configuración al principio del código.';
+        return;
+      }
+      if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+      const auth = firebase.auth();
+      auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function () {});
+      function showError(err) {
+        const code = (err && err.code) || '';
+        const texts = {
+          'auth/invalid-credential': 'Correo o contraseña incorrectos.',
+          'auth/wrong-password': 'Contraseña incorrecta.',
+          'auth/user-not-found': 'No existe cuenta con ese correo. Créala la primera vez.',
+          'auth/email-already-in-use': 'Esa cuenta ya existe: pulsa Entrar.',
+          'auth/weak-password': 'La contraseña debe tener al menos 6 caracteres.',
+          'auth/invalid-email': 'El correo no es válido.',
+          'auth/operation-not-allowed': 'Activa Correo/contraseña en Firebase Console > Authentication.',
+          'auth/network-request-failed': 'Sin conexión. Revisa internet e inténtalo otra vez.'
+        };
+        msg.textContent = texts[code] || ('Error: ' + ((err && err.message) || code));
+      }
+      function credentials() {
+        const email = emailInp.value.trim();
+        const pass = passInp.value;
+        if (!email || !pass) { msg.textContent = 'Escribe correo y contraseña.'; return null; }
+        try { localStorage.setItem('wamos_auth_email_v1', email); } catch (e) {}
+        return { email: email, pass: pass };
+      }
+      document.getElementById('authLoginBtn').addEventListener('click', function () {
+        const c = credentials(); if (!c) return;
+        msg.textContent = 'Entrando...';
+        auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(function(){ return auth.signInWithEmailAndPassword(c.email, c.pass); }).catch(showError);
+      });
+      document.getElementById('authCreateBtn').addEventListener('click', function () {
+        const c = credentials(); if (!c) return;
+        msg.textContent = 'Creando cuenta...';
+        auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL).then(function(){ return auth.createUserWithEmailAndPassword(c.email, c.pass); }).catch(showError);
+      });
+      passInp.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') document.getElementById('authLoginBtn').click();
+      });
+      logoutBtn.addEventListener('click', function () { auth.signOut(); });
+      auth.onAuthStateChanged(function (user) {
+        window.__authUser = user || null;
+        window.__authReady = true;
+        if (user) {
+          gate.style.display = 'none';
+          logoutBtn.style.display = 'block';
+          document.body.style.overflow = '';
+          passInp.value = '';
+          if (typeof initFirebaseFromConfig === 'function') initFirebaseFromConfig();
+        } else {
+          gate.style.display = 'flex';
+          logoutBtn.style.display = 'none';
+          document.body.style.overflow = 'hidden';
+          if (typeof dbRef !== 'undefined' && dbRef) { try { dbRef.off('value'); } catch(e){} dbRef = null; }
+        }
+      });
+    })();
+  </script>
+
   <!-- Modal PIN para desbloquear sin dejar teclado colgado -->
   <div id="pinModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl space-y-3">
@@ -572,7 +676,7 @@
 
   <script>
     const ADMIN_PIN = "1234";
-    const DEFAULT_FIREBASE_URL = "";
+    const DEFAULT_FIREBASE_URL = "https://programacionwamos-default-rtdb.europe-west1.firebasedatabase.app";
     const DEFAULT_FIREBASE_PATH = "turnosFamilia";
     const GEMINI_KEY_STORAGE = "turnos_familia_gemini_key_v1";
     const GEMINI_MODEL_STORAGE = "turnos_familia_gemini_model_v1";
@@ -2789,7 +2893,8 @@
           '  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",',
           '  "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",',
           '  "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",',
-          '  "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"',
+          '  "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js",',
+          '  "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"',
           '];',
           'self.addEventListener("install", (event) => {',
           '  event.waitUntil(',
@@ -2996,6 +3101,7 @@
     }
 
     function initFirebaseFromConfig() {
+      if (!window.__authUser) return; // sin sesión no se toca Firebase
       const saved = getSavedFirebaseConfig();
       const url = (saved.databaseURL || DEFAULT_FIREBASE_URL).trim();
       const path = (saved.path || DEFAULT_FIREBASE_PATH).trim() || "turnosFamilia";
@@ -3003,7 +3109,7 @@
 
       try {
         if (!firebase.apps.length) {
-          firebase.initializeApp({ databaseURL: url });
+          firebase.initializeApp(Object.assign({}, FIREBASE_CONFIG, { databaseURL: url }));
         }
         const nextRef = firebase.database().ref(path);
         const isSameRef = dbRef && dbRef.toString() === nextRef.toString();
