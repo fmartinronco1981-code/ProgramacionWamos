@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Donde está Papa</title>
+  <title>¿Dónde está papá? v1.2 · Turnos en Familia</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -206,7 +206,7 @@
   </div>
 
   <div id="app" class="max-w-3xl lg:max-w-6xl mx-auto px-2.5 sm:px-6 py-2 pb-8">
-    <div class="flex items-center justify-between gap-2 mb-2"><span id="syncBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border border-slate-200 bg-white text-slate-700" role="status" aria-live="polite">💾 Guardado local</span><button type="button" onclick="goToday()" class="px-3 py-1 rounded-xl text-xs font-bold bg-slate-900 text-white cursor-pointer">Hoy</button></div>
+    <div class="flex items-center justify-between gap-2 mb-2"><h1 class="text-base sm:text-lg font-extrabold text-slate-900 mr-auto">¿Dónde está papá?</h1><span id="syncBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border border-slate-200 bg-white text-slate-700" role="status" aria-live="polite">💾 Guardado local</span><button type="button" onclick="goToday()" class="px-3 py-1 rounded-xl text-xs font-bold bg-slate-900 text-white cursor-pointer">Hoy</button></div>
 
     <!-- Cabecera superior visible solo cuando está desbloqueado -->
     <header id="unlockedHeader" class="hidden items-center justify-end gap-2 mb-2">
@@ -319,6 +319,15 @@
 
         <!-- Calendario mensual -->
         <section id="calendarSection" class="bg-white rounded-xl border border-slate-200/80 shadow-sm p-2 sm:p-3 mb-2">
+          <div id="multiSelectBar" class="hidden mb-2 rounded-xl border border-purple-300 bg-purple-50 p-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <strong id="multiSelectCount" class="text-xs text-purple-950 mr-auto">0 días seleccionados</strong>
+              <button type="button" id="btnApplyMultiSelection" onclick="openMultiDayEditor()" class="min-h-11 px-3 py-2 rounded-xl text-xs font-bold bg-purple-600 text-white hover:bg-purple-700 disabled:opacity-40 cursor-pointer">Aplicar cambio</button>
+              <button type="button" onclick="clearMultiSelection()" class="min-h-11 px-3 py-2 rounded-xl text-xs font-semibold bg-white border border-purple-300 text-purple-800 cursor-pointer">Limpiar</button>
+              <button type="button" onclick="toggleMultiSelectMode(false)" class="min-h-11 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">Salir</button>
+            </div>
+            <p class="text-[11px] text-purple-800 mt-1">Toca varios días, también cambiando de mes. Después pulsa «Aplicar cambio» y el mismo cambio se guardará en todos.</p>
+          </div>
           <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-slate-400 uppercase mb-1">
             <div>Lun</div>
             <div>Mar</div>
@@ -360,6 +369,14 @@
                 class="hidden px-2 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer"
               >
                 ✏️ Editar
+              </button>
+              <button
+                id="multiSelectBtn"
+                type="button"
+                onclick="toggleMultiSelectMode()"
+                class="hidden min-h-11 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-purple-100 text-purple-800 hover:bg-purple-200 cursor-pointer"
+              >
+                ☑️ Varios días
               </button>
             </div>
           </div>
@@ -554,9 +571,10 @@
           onclick="quickSetDayFree()"
           class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 cursor-pointer"
         >
-          🟢 Marcar este día como En casa libre
+          🟢 Marcar como En casa libre
         </button>
 
+        <p id="editTargetSummary" class="hidden text-xs font-semibold text-purple-800 bg-purple-50 border border-purple-200 rounded-xl px-3 py-2"></p>
         <div>
           <label class="block text-xs font-semibold text-slate-600 mb-1">Color / Estado</label>
           <select id="editStatusSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white">
@@ -595,15 +613,15 @@
 
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" onclick="closeDayEditor()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">Cancelar</button>
-          <button type="button" onclick="saveDayEdit()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white hover:bg-purple-700 cursor-pointer">Guardar día</button>
+          <button type="button" id="btnSaveDayEdit" onclick="saveDayEdit()" class="min-h-11 px-4 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white hover:bg-purple-700 cursor-pointer">Guardar día</button>
         </div>
       </div>
     </div>
   </div>
 
-  <footer class="text-center text-[11px] text-slate-400 py-3">ProgramacionWamos · v1.1</footer>
+  <footer class="text-center text-[11px] text-slate-400 py-3">¿Dónde está papá? · v1.2</footer>
   <script>
-    const APP_VERSION = "v1.1";
+    const APP_VERSION = "v1.2";
     const ADMIN_PIN = "1234";
     const DEFAULT_FIREBASE_URL = "";
     const DEFAULT_FIREBASE_PATH = "turnosFamilia";
@@ -1034,6 +1052,9 @@
     let currentMonthIndex = _today.getMonth();
     let selectedDateKey = `${currentYear}-${String(currentMonthIndex + 1).padStart(2, "0")}-${String(_today.getDate()).padStart(2, "0")}`;
     let isUnlocked = false;
+    let multiSelectMode = false;
+    let multiSelectedDateKeys = new Set();
+    let editorTargetDateKeys = null;
     let dbRef = null;
     let isSyncingToFirebase = false;
 
@@ -1517,7 +1538,8 @@
         const item = monthMap[dk] || { status: "home", startPlaceId: "MADRID", placeId: "MADRID", tag: "Libre", headline: "En casa libre", notes: "" };
         sanitizeItemInPlace(item);
         const isSelected = dk === selectedDateKey;
-        const showCellInfoBtn = hasExtraDetail(item);
+        const isMultiSelected = multiSelectedDateKeys.has(dk);
+        const showCellInfoBtn = !multiSelectMode && hasExtraDetail(item);
 
         const cellWrap = document.createElement("div");
         cellWrap.className = "relative";
@@ -1526,8 +1548,14 @@
         btn.type = "button";
         btn.onclick = () => {
           selectedDateKey = dk;
+          if (multiSelectMode) {
+            if (multiSelectedDateKeys.has(dk)) multiSelectedDateKeys.delete(dk);
+            else multiSelectedDateKeys.add(dk);
+          }
           renderAll();
         };
+        btn.setAttribute("aria-pressed", String(multiSelectMode ? isMultiSelected : isSelected));
+        if (isMultiSelected) btn.style.boxShadow = "inset 0 0 0 3px #7c3aed";
         btn.className = `w-full h-full day-cell rounded-xl border p-1.5 sm:p-2 text-left flex flex-col justify-between cursor-pointer ${
           styleMap[item.status] || styleMap.home
         } ${isSelected ? "ring-2 ring-slate-900 shadow-sm" : ""}`;
@@ -1558,7 +1586,7 @@
         btn.innerHTML = `
           <div class="flex items-center justify-between leading-none">
             <span class="text-[11px] sm:text-xs font-bold">${d}</span>
-            <span class="text-[8px] sm:text-[9px] font-semibold opacity-75 tabular-nums">${escapeHtml(rawDiff)}</span>
+            <span class="text-[8px] sm:text-[9px] font-semibold opacity-75 tabular-nums">${isMultiSelected ? "☑️ " : ""}${escapeHtml(rawDiff)}</span>
           </div>
           <span class="text-[9px] sm:text-[11px] font-bold leading-[1.1] line-clamp-1 mt-0.5 ${showCellInfoBtn ? "pr-8" : ""}">${escapeHtml(cellTagText)}</span>
         `;
@@ -1586,6 +1614,8 @@
 
       renderDayDetail(monthMap);
       document.getElementById("editDayBtn").classList.toggle("hidden", !isUnlocked);
+      document.getElementById("multiSelectBtn")?.classList.toggle("hidden", !isUnlocked);
+      updateMultiSelectBar();
       if (!document.getElementById("globeModal")?.classList.contains("hidden")) {
         updateUserMapPins();
       }
@@ -1861,6 +1891,8 @@
       }
       if (isUnlocked) {
         isUnlocked = false;
+        multiSelectMode = false;
+        multiSelectedDateKeys.clear();
         syncWorkspaceLayout();
         renderAll();
         try { history.pushState({ appKeep: true }, ""); } catch (_) {}
@@ -1872,6 +1904,8 @@
     function lockApp() {
       dismissKeyboard();
       isUnlocked = false;
+      multiSelectMode = false;
+      multiSelectedDateKeys.clear();
       document.getElementById("editDayModal").classList.add("hidden");
       document.getElementById("geminiKeyModal").classList.add("hidden");
       document.getElementById("extraInfoModal").classList.add("hidden");
@@ -1898,12 +1932,69 @@
       }
     }
 
-    function openDayEditor() {
+    function formatDateKeyShort(dateKey) {
+      const [y, m, d] = String(dateKey).split("-").map(Number);
+      return new Date(y, m - 1, d).toLocaleDateString("es-ES", { day: "numeric", month: "short", year: "numeric" });
+    }
+
+    function updateMultiSelectBar() {
+      const bar = document.getElementById("multiSelectBar");
+      const count = document.getElementById("multiSelectCount");
+      const applyBtn = document.getElementById("btnApplyMultiSelection");
+      const toggleBtn = document.getElementById("multiSelectBtn");
+      if (!bar || !count || !applyBtn) return;
+      const n = multiSelectedDateKeys.size;
+      bar.classList.toggle("hidden", !(isUnlocked && multiSelectMode));
+      count.textContent = n === 1 ? "1 día seleccionado" : `${n} días seleccionados`;
+      applyBtn.disabled = n === 0;
+      applyBtn.textContent = n > 1 ? `Aplicar a ${n} días` : "Aplicar cambio";
+      if (toggleBtn) toggleBtn.textContent = multiSelectMode ? "☑️ Seleccionando" : "☑️ Varios días";
+    }
+
+    function toggleMultiSelectMode(force) {
+      if (!isUnlocked) return;
+      multiSelectMode = typeof force === "boolean" ? force : !multiSelectMode;
+      if (multiSelectMode && multiSelectedDateKeys.size === 0 && selectedDateKey) {
+        multiSelectedDateKeys.add(selectedDateKey);
+      }
+      if (!multiSelectMode) multiSelectedDateKeys.clear();
+      renderAll();
+    }
+
+    function clearMultiSelection() {
+      multiSelectedDateKeys.clear();
+      renderAll();
+    }
+
+    function openMultiDayEditor() {
+      const targets = [...multiSelectedDateKeys].sort();
+      if (!targets.length) return;
+      selectedDateKey = targets[0];
+      const [y, m] = selectedDateKey.split("-").map(Number);
+      currentYear = y;
+      currentMonthIndex = m - 1;
+      openDayEditor(targets);
+    }
+
+    function openDayEditor(targetDateKeys = null) {
       dismissKeyboard();
-      const monthKey = getMonthKey(currentYear, currentMonthIndex);
+      editorTargetDateKeys = Array.isArray(targetDateKeys) && targetDateKeys.length ? [...targetDateKeys].sort() : null;
+      const monthKey = selectedDateKey.slice(0, 7);
       const item = ensureMonthMap(monthKey)[selectedDateKey];
       sanitizeItemInPlace(item);
-      document.getElementById("modalDayTitle").textContent = `Editar ${selectedDateKey}`;
+      const targets = editorTargetDateKeys || [selectedDateKey];
+      document.getElementById("modalDayTitle").textContent = targets.length > 1
+        ? `Aplicar cambio a ${targets.length} días`
+        : `Editar ${selectedDateKey}`;
+      const summary = document.getElementById("editTargetSummary");
+      if (summary) {
+        summary.classList.toggle("hidden", targets.length < 2);
+        summary.textContent = targets.length > 1
+          ? `El mismo cambio se aplicará a: ${targets.map(formatDateKeyShort).join(", ")}.`
+          : "";
+      }
+      const saveBtn = document.getElementById("btnSaveDayEdit");
+      if (saveBtn) saveBtn.textContent = targets.length > 1 ? `Guardar en ${targets.length} días` : "Guardar día";
       document.getElementById("editStatusSelect").value = item.status;
       document.getElementById("editTagInput").value = stripIgnoredType(item.tag || "", "");
       document.getElementById("editHeadlineInput").value = stripIgnoredType(item.headline || "", "");
@@ -1913,6 +2004,7 @@
 
     function closeDayEditor() {
       dismissKeyboard();
+      editorTargetDateKeys = null;
       document.getElementById("editDayModal").classList.add("hidden");
     }
 
@@ -1924,9 +2016,8 @@
       saveDayEdit();
     }
 
-    function saveDayEdit() {
-      const monthKey = getMonthKey(currentYear, currentMonthIndex);
-      const monthMap = ensureMonthMap(monthKey);
+    async function saveDayEdit() {
+      const targetDateKeys = editorTargetDateKeys?.length ? [...editorTargetDateKeys].sort() : [selectedDateKey];
       const statusVal = document.getElementById("editStatusSelect").value;
       const disallowMad = statusVal === "away";
 
@@ -1953,7 +2044,7 @@
         notesVal = stripMadridFromAwayText(notesVal, "");
       }
 
-      monthMap[selectedDateKey] = {
+      const changedDay = {
         status: statusVal,
         startPlaceId,
         placeId: destPlaceId,
@@ -1962,10 +2053,36 @@
         notes: notesVal,
         extraInfo: notesVal.includes("|") || notesVal.length >= 115 ? notesVal : "",
       };
+      const touchedMonths = new Set();
+      for (const dateKey of targetDateKeys) {
+        const mk = dateKey.slice(0, 7);
+        ensureMonthMap(mk)[dateKey] = { ...changedDay };
+        touchedMonths.add(mk);
+      }
       persistLocalRoster();
+      const wasMulti = targetDateKeys.length > 1;
       closeDayEditor();
+      if (wasMulti) {
+        multiSelectMode = false;
+        multiSelectedDateKeys.clear();
+      }
       renderAll();
-      if (dbRef) syncCurrentMonthToFirebase();
+      if (dbRef) {
+        if (touchedMonths.size === 1 && touchedMonths.has(getMonthKey(currentYear, currentMonthIndex))) {
+          syncCurrentMonthToFirebase();
+        } else {
+          isSyncingToFirebase = true;
+          updateSyncState("uploading");
+          try {
+            for (const mk of touchedMonths) await dbRef.child(mk).set(ensureMonthMap(mk));
+            updateSyncState("synced");
+          } catch (err) {
+            updateSyncState("error", err.message);
+          } finally {
+            isSyncingToFirebase = false;
+          }
+        }
+      }
     }
 
     function restoreCurrentMonth() {
@@ -2170,7 +2287,7 @@
       const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), version: APP_VERSION, rosterData }, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = `programacionwamos-copia-${new Date().toISOString().slice(0,10)}.json`;
+      a.download = `donde-esta-papa-copia-${new Date().toISOString().slice(0,10)}.json`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     }
