@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Calendario · Turnos en Familia</title>
+  <title>ProgramacionWamos v1.1 · Turnos en Familia</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -34,6 +34,9 @@
     .day-cell:active {
       transform: scale(0.97);
     }
+    button { min-height: 44px; }
+    button:not(.day-cell) { min-width: 44px; }
+    .info-chip { min-width: 44px; min-height: 44px; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
@@ -108,7 +111,7 @@
       type="button"
       onclick="closeGlobeModal()"
       aria-label="Cerrar mapamundi"
-      class="fixed top-3 right-3 z-50 w-10 h-10 rounded-full bg-slate-900/85 text-white hover:bg-slate-900 text-lg font-bold flex items-center justify-center shadow-lg cursor-pointer"
+      class="fixed top-3 right-3 z-50 w-11 h-11 rounded-full bg-slate-900/85 text-white hover:bg-slate-900 text-lg font-bold flex items-center justify-center shadow-lg cursor-pointer"
     >
       ✕
     </button>
@@ -203,7 +206,7 @@
   </div>
 
   <div id="app" class="max-w-3xl lg:max-w-6xl mx-auto px-2.5 sm:px-6 py-2 pb-8">
-    <span id="syncBadge" class="sr-only">Modo local · Listo para Firebase</span>
+    <div class="flex items-center justify-between gap-2 mb-2"><span id="syncBadge" class="px-2.5 py-1 rounded-full text-[11px] font-semibold border border-slate-200 bg-white text-slate-700" role="status" aria-live="polite">💾 Guardado local</span><button type="button" onclick="goToday()" class="px-3 py-1 rounded-xl text-xs font-bold bg-slate-900 text-white cursor-pointer">Hoy</button></div>
 
     <!-- Cabecera superior visible solo cuando está desbloqueado -->
     <header id="unlockedHeader" class="hidden items-center justify-end gap-2 mb-2">
@@ -213,7 +216,7 @@
           onclick="openGlobeModal()"
           title="Ver mapamundi de Lucía y Papá"
           aria-label="Abrir mapamundi"
-          class="w-6 h-6 rounded-full border border-sky-200 bg-sky-50 hover:bg-sky-100 text-xs flex items-center justify-center shadow-xs cursor-pointer shrink-0"
+          class="w-11 h-11 rounded-full border border-sky-200 bg-sky-50 hover:bg-sky-100 text-xs flex items-center justify-center shadow-xs cursor-pointer shrink-0"
         >
           🌐
         </button>
@@ -241,7 +244,7 @@
                 id="prevMonthBtn"
                 type="button"
                 onclick="changeMonth(-1)"
-                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 text-sm shrink-0 cursor-pointer"
+                class="w-11 h-11 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 text-sm shrink-0 cursor-pointer"
                 aria-label="Mes anterior"
               >
                 ‹
@@ -256,7 +259,7 @@
                 id="nextMonthBtn"
                 type="button"
                 onclick="changeMonth(1)"
-                class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 text-sm shrink-0 cursor-pointer"
+                class="w-11 h-11 rounded-lg border border-slate-200 flex items-center justify-center text-slate-600 hover:bg-slate-100 text-sm shrink-0 cursor-pointer"
                 aria-label="Mes siguiente"
               >
                 ›
@@ -269,7 +272,7 @@
                 onclick="openGlobeModal()"
                 title="Ver mapamundi de Lucía y Papá"
                 aria-label="Abrir mapamundi"
-                class="w-5 h-5 rounded-full border border-sky-200 bg-sky-50 hover:bg-sky-100 text-[10px] flex items-center justify-center cursor-pointer shrink-0"
+                class="w-11 h-11 rounded-full border border-sky-200 bg-sky-50 hover:bg-sky-100 text-[10px] flex items-center justify-center cursor-pointer shrink-0"
               >
                 🌐
               </button>
@@ -286,7 +289,7 @@
             </div>
           </div>
 
-          <div class="grid grid-cols-5 gap-1 text-[9px] sm:text-xs font-medium">
+          <div class="grid grid-cols-6 gap-1 text-[9px] sm:text-xs font-medium">
             <div class="flex items-center justify-center sm:justify-start gap-1 bg-emerald-50 text-emerald-900 border border-emerald-200/80 rounded-lg px-1 py-1 truncate">
               <span class="w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
               <span class="truncate">Libre</span>
@@ -306,6 +309,10 @@
             <div class="flex items-center justify-center sm:justify-start gap-1 bg-rose-50 text-rose-900 border border-rose-200/80 rounded-lg px-1 py-1 truncate">
               <span class="w-2 h-2 rounded-full bg-rose-500 shrink-0"></span>
               <span class="truncate">Fuera</span>
+            </div>
+            <div class="flex items-center justify-center sm:justify-start gap-1 bg-yellow-100 text-yellow-950 border border-yellow-400 rounded-lg px-1 py-1 truncate">
+              <span class="w-2 h-2 rounded-full bg-yellow-500 shrink-0"></span>
+              <span class="truncate">SIMU</span>
             </div>
           </div>
         </section>
@@ -420,6 +427,10 @@
               class="hidden"
             />
             <p id="parseStatus" class="text-xs font-medium text-purple-700"></p>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" id="btnUndoImport" onclick="undoLastImport()" class="hidden px-3.5 py-2 rounded-xl text-xs font-semibold bg-amber-100 text-amber-900 border border-amber-300 cursor-pointer">Deshacer importación</button>
+              <button type="button" onclick="exportRosterBackup()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-white border border-slate-300 text-slate-700 cursor-pointer">Exportar copia</button>
+            </div>
           </div>
 
           <div class="bg-slate-50 rounded-xl border border-slate-200/80 overflow-hidden">
@@ -511,6 +522,25 @@
       </div>
     </div>
 
+    <!-- Vista previa editable de importación -->
+    <div id="importPreviewModal" class="hidden fixed inset-0 z-[60] bg-slate-900/55 flex items-center justify-center p-3">
+      <div class="bg-white rounded-2xl max-w-3xl w-full p-4 sm:p-5 shadow-xl space-y-3 max-h-[92vh] flex flex-col">
+        <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2">
+          <div>
+            <h4 id="importPreviewTitle" class="font-bold text-slate-900 text-sm sm:text-base">Vista previa de importación</h4>
+            <p id="importPreviewSubtitle" class="text-xs text-slate-500 mt-0.5">Revisa antes → después. Puedes desmarcar días y modificar estado, etiqueta, titular y notas antes de aplicar.</p>
+          </div>
+          <button type="button" onclick="closeImportPreview()" class="w-11 h-11 rounded-xl text-slate-500 hover:bg-slate-100 text-lg cursor-pointer" aria-label="Cerrar vista previa">✕</button>
+        </div>
+        <div id="importPreviewList" class="overflow-y-auto pr-1 space-y-2 flex-1"></div>
+        <p id="importPreviewStatus" class="text-xs font-medium text-purple-700"></p>
+        <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeImportPreview()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 cursor-pointer">Cancelar</button>
+          <button type="button" id="btnApplyImportPreview" onclick="applyImportPreview()" class="px-4 py-2 rounded-xl text-xs font-semibold bg-purple-600 text-white hover:bg-purple-700 cursor-pointer">Aplicar cambios</button>
+        </div>
+      </div>
+    </div>
+
     <!-- Modal para editar un día -->
     <div id="editDayModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
       <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
@@ -535,6 +565,7 @@
             <option value="reserve">🟣 Reservas</option>
             <option value="imaginaria">🔵 Imaginaria</option>
             <option value="away">🔴 Fuera (con destino)</option>
+            <option value="simu">🟡 SIMU</option>
           </select>
         </div>
 
@@ -542,7 +573,7 @@
           <label class="block text-xs font-semibold text-slate-600 mb-1">Ciudad o trayecto</label>
           <div class="relative flex items-center">
             <input id="editTagInput" type="text" placeholder="Ej: Bogotá -> Sao Paulo · Madrid -> Abu Dabi · Abu Dabi" class="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            <button type="button" onclick="clearField('editTagInput')" class="absolute right-2 w-6 h-6 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-600 hover:text-white text-xs font-bold flex items-center justify-center transition cursor-pointer" title="Borrar">✕</button>
+            <button type="button" onclick="clearField('editTagInput')" class="absolute right-2 w-11 h-11 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-600 hover:text-white text-xs font-bold flex items-center justify-center transition cursor-pointer" title="Borrar">✕</button>
           </div>
         </div>
 
@@ -550,7 +581,7 @@
           <label class="block text-xs font-semibold text-slate-600 mb-1">Titular claro para ella</label>
           <div class="relative flex items-center">
             <input id="editHeadlineInput" type="text" class="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-300 text-sm" />
-            <button type="button" onclick="clearField('editHeadlineInput')" class="absolute right-2 w-6 h-6 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-600 hover:text-white text-xs font-bold flex items-center justify-center transition cursor-pointer" title="Borrar">✕</button>
+            <button type="button" onclick="clearField('editHeadlineInput')" class="absolute right-2 w-11 h-11 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-600 hover:text-white text-xs font-bold flex items-center justify-center transition cursor-pointer" title="Borrar">✕</button>
           </div>
         </div>
 
@@ -558,7 +589,7 @@
           <label class="block text-xs font-semibold text-slate-600 mb-1">Detalle de horas / ciudad / notas</label>
           <div class="relative">
             <textarea id="editNotesInput" rows="3" class="w-full pr-9 pl-3 py-2 rounded-xl border border-slate-300 text-sm"></textarea>
-            <button type="button" onclick="clearField('editNotesInput')" class="absolute top-2 right-2 w-6 h-6 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-600 hover:text-white text-xs font-bold flex items-center justify-center transition cursor-pointer" title="Borrar">✕</button>
+            <button type="button" onclick="clearField('editNotesInput')" class="absolute top-2 right-2 w-11 h-11 rounded-lg bg-rose-100 text-rose-700 hover:bg-rose-600 hover:text-white text-xs font-bold flex items-center justify-center transition cursor-pointer" title="Borrar">✕</button>
           </div>
         </div>
 
@@ -570,7 +601,9 @@
     </div>
   </div>
 
+  <footer class="text-center text-[11px] text-slate-400 py-3">ProgramacionWamos · v1.1</footer>
   <script>
+    const APP_VERSION = "v1.1";
     const ADMIN_PIN = "1234";
     const DEFAULT_FIREBASE_URL = "";
     const DEFAULT_FIREBASE_PATH = "turnosFamilia";
@@ -584,6 +617,10 @@
       "gemini-3.8-flash",
       "gemini-2.0-flash"
     ];
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
 
     if (window.pdfjsLib) {
       pdfjsLib.GlobalWorkerOptions.workerSrc =
@@ -992,9 +1029,10 @@
     const FB_CFG_KEY = "turnos_familia_fb_cfg_v1";
 
     let rosterData = loadInitialRoster();
-    let currentYear = 2026;
-    let currentMonthIndex = 11;
-    let selectedDateKey = "2026-12-01";
+    const _today = new Date();
+    let currentYear = _today.getFullYear();
+    let currentMonthIndex = _today.getMonth();
+    let selectedDateKey = `${currentYear}-${String(currentMonthIndex + 1).padStart(2, "0")}-${String(_today.getDate()).padStart(2, "0")}`;
     let isUnlocked = false;
     let dbRef = null;
     let isSyncingToFirebase = false;
@@ -1050,7 +1088,7 @@
       sanitizeItemInPlace(item);
       const disallowMad = item.status === "away";
 
-      if (item.status === "home") return "MADRID";
+      if (item.status === "home" || item.status === "simu") return "MADRID";
 
       if (item.status === "transit") {
         const route = parseRouteParts(item.tag) || parseRouteParts(item.headline);
@@ -1449,8 +1487,9 @@
       const reserveCount = values.filter((x) => x.status === "reserve").length;
       const imaginariaCount = values.filter((x) => x.status === "imaginaria").length;
       const awayCount = values.filter((x) => x.status === "away").length;
+      const simuCount = values.filter((x) => x.status === "simu").length;
       document.getElementById("monthStats").textContent =
-        `${homeCount} libre · ${transitCount} sal/lleg · ${reserveCount} res · ${imaginariaCount} imag · ${awayCount} fuera`;
+        `${homeCount} libre · ${transitCount} sal/lleg · ${reserveCount} res · ${imaginariaCount} imag · ${awayCount} fuera · ${simuCount} SIMU`;
 
       const firstDayMondayIdx = (dateObj.getDay() + 6) % 7;
       const daysInMonth = new Date(currentYear, currentMonthIndex + 1, 0).getDate();
@@ -1470,6 +1509,7 @@
         reserve: "bg-purple-50/95 border-purple-300 text-purple-950 hover:bg-purple-100/80",
         imaginaria: "bg-sky-50/95 border-sky-300 text-sky-950 hover:bg-sky-100/80",
         away: "bg-rose-50/95 border-rose-200 text-rose-950 hover:bg-rose-100/80",
+        simu: "bg-yellow-100 border-yellow-400 text-yellow-950 hover:bg-yellow-200/80",
       };
 
       for (let d = 1; d <= daysInMonth; d++) {
@@ -1502,6 +1542,8 @@
             ? "Reserva"
             : item.status === "imaginaria"
             ? "Imaginaria"
+            : item.status === "simu"
+            ? "SIMU"
             : startPlace.name;
 
         const refDate = getReferenceDateForDay(dk);
@@ -1516,9 +1558,9 @@
         btn.innerHTML = `
           <div class="flex items-center justify-between leading-none">
             <span class="text-[11px] sm:text-xs font-bold">${d}</span>
-            <span class="text-[8px] sm:text-[9px] font-semibold opacity-75 tabular-nums">${rawDiff}</span>
+            <span class="text-[8px] sm:text-[9px] font-semibold opacity-75 tabular-nums">${escapeHtml(rawDiff)}</span>
           </div>
-          <span class="text-[9px] sm:text-[11px] font-bold leading-[1.1] line-clamp-1 mt-0.5 ${showCellInfoBtn ? "pr-8" : ""}">${cellTagText}</span>
+          <span class="text-[9px] sm:text-[11px] font-bold leading-[1.1] line-clamp-1 mt-0.5 ${showCellInfoBtn ? "pr-8" : ""}">${escapeHtml(cellTagText)}</span>
         `;
         cellWrap.appendChild(btn);
 
@@ -1534,7 +1576,7 @@
             openExtraInfoModalForKey(dk);
           };
           infoChip.className =
-            "absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md text-[8px] sm:text-[9px] font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm cursor-pointer leading-none";
+            "info-chip absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md text-[8px] sm:text-[9px] font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm cursor-pointer leading-none";
           infoChip.textContent = "Info";
           cellWrap.appendChild(infoChip);
         }
@@ -1582,6 +1624,9 @@
       } else if (item.status === "imaginaria") {
         badge.className = "inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-100 text-sky-800";
         badge.textContent = "🔵 Imaginaria";
+      } else if (item.status === "simu") {
+        badge.className = "inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-yellow-200 text-yellow-950";
+        badge.textContent = "🟡 SIMU";
       } else {
         badge.className = "inline-block px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-100 text-rose-800";
         badge.textContent = `🔴 Fuera · ${cleanTag || dayPlace.name}`;
@@ -1615,8 +1660,16 @@
       renderAll();
     }
 
+    function goToday() {
+      const now = new Date();
+      currentYear = now.getFullYear();
+      currentMonthIndex = now.getMonth();
+      selectedDateKey = `${currentYear}-${String(currentMonthIndex + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      renderAll();
+    }
+
     function hasAnyModalOpen() {
-      const modalIds = ["pinModal", "geminiKeyModal", "extraInfoModal", "editDayModal", "globeModal"];
+      const modalIds = ["pinModal", "geminiKeyModal", "extraInfoModal", "editDayModal", "globeModal", "importPreviewModal"];
       return modalIds.some((id) => {
         const el = document.getElementById(id);
         return el && !el.classList.contains("hidden");
@@ -1882,12 +1935,12 @@
       let headVal = stripIgnoredType(document.getElementById("editHeadlineInput").value.trim(), "");
 
       const routeParts = parseRouteParts(tagVal) || parseRouteParts(headVal);
-      const startPlaceId = statusVal === "home"
+      const startPlaceId = statusVal === "home" || statusVal === "simu"
         ? "MADRID"
         : (routeParts && routeParts.orig
             ? resolvePlaceId(routeParts.orig, disallowMad)
             : resolvePlaceId(tagVal || headVal || (disallowMad ? "BOGOTA" : "MADRID"), disallowMad)) || (disallowMad ? "BOGOTA" : "MADRID");
-      const destPlaceId = statusVal === "home"
+      const destPlaceId = statusVal === "home" || statusVal === "simu"
         ? "MADRID"
         : (routeParts && routeParts.dest
             ? resolvePlaceId(routeParts.dest, false)
@@ -1904,7 +1957,7 @@
         status: statusVal,
         startPlaceId,
         placeId: destPlaceId,
-        tag: tagVal || (statusVal === "home" ? "Libre" : fallbackCity),
+        tag: tagVal || (statusVal === "home" ? "Libre" : statusVal === "simu" ? "SIMU" : fallbackCity),
         headline: headVal || (statusVal === "away" ? `Fuera en ${fallbackCity}` : "Actualizado"),
         notes: notesVal,
         extraInfo: notesVal.includes("|") || notesVal.length >= 115 ? notesVal : "",
@@ -2098,6 +2151,131 @@
       throw lastError || new Error("No hay ningún modelo de Gemini disponible para esta clave.");
     }
 
+
+    const IMPORT_BACKUP_KEY = "turnos_familia_import_backup_v1";
+    let pendingImport = null;
+    let lastImportUndo = null;
+    try { lastImportUndo = JSON.parse(localStorage.getItem(IMPORT_BACKUP_KEY) || "null"); } catch (_) {}
+
+    function cloneJson(v) { return JSON.parse(JSON.stringify(v ?? null)); }
+    function summarizeDay(item) {
+      if (!item) return "Sin datos";
+      return `${item.status || "?"} · ${stripIgnoredType(item.tag || "", "")} · ${stripIgnoredType(item.headline || "", "")}`.trim();
+    }
+    function refreshUndoButton() {
+      const b = document.getElementById("btnUndoImport");
+      if (b) b.classList.toggle("hidden", !lastImportUndo);
+    }
+    function exportRosterBackup() {
+      const blob = new Blob([JSON.stringify({ exportedAt: new Date().toISOString(), version: APP_VERSION, rosterData }, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `programacionwamos-copia-${new Date().toISOString().slice(0,10)}.json`;
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    }
+    function openImportPreview(changes, title, subtitle) {
+      pendingImport = { changes: cloneJson(changes), title };
+      document.getElementById("importPreviewTitle").textContent = title || "Vista previa de importación";
+      document.getElementById("importPreviewSubtitle").textContent = subtitle || "Revisa antes → después. Puedes desmarcar días y modificar estado, etiqueta, titular y notas antes de aplicar.";
+      const list = document.getElementById("importPreviewList");
+      list.replaceChildren();
+      if (!pendingImport.changes.length) {
+        const p = document.createElement("p"); p.className = "text-xs text-slate-600"; p.textContent = "No hay cambios que aplicar."; list.appendChild(p);
+      }
+      pendingImport.changes.forEach((ch, idx) => {
+        const row = document.createElement("div");
+        row.className = "border border-slate-200 rounded-xl p-3 space-y-2 bg-slate-50";
+        const head = document.createElement("label");
+        head.className = "flex items-center gap-2 text-xs font-bold text-slate-900";
+        const check = document.createElement("input"); check.type = "checkbox"; check.checked = true; check.dataset.previewInclude = idx; check.className = "w-5 h-5";
+        const headText = document.createElement("span"); headText.textContent = `${ch.date} · aplicar este día`;
+        head.append(check, headText);
+        const before = document.createElement("p"); before.className = "text-[11px] text-slate-500"; before.textContent = `Antes: ${summarizeDay(ch.before)}`;
+        const afterLabel = document.createElement("p"); afterLabel.className = "text-[11px] font-semibold text-purple-700"; afterLabel.textContent = "Después (editable):";
+        const grid = document.createElement("div"); grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-2";
+        const status = document.createElement("select"); status.dataset.previewStatus = idx; status.className = "w-full px-2 py-2 rounded-lg border border-slate-300 text-xs bg-white";
+        [["home","🟢 En casa libre"],["transit","🟠 Salida / Llegada"],["reserve","🟣 Reservas"],["imaginaria","🔵 Imaginaria"],["away","🔴 Fuera"],["simu","🟡 SIMU"]].forEach(([v,t]) => { const o=document.createElement("option"); o.value=v; o.textContent=t; status.appendChild(o); });
+        status.value = ch.after.status || "home";
+        const tag = document.createElement("input"); tag.dataset.previewTag = idx; tag.value = ch.after.tag || ""; tag.placeholder = "Etiqueta"; tag.className = "w-full px-2 py-2 rounded-lg border border-slate-300 text-xs";
+        const headline = document.createElement("input"); headline.dataset.previewHeadline = idx; headline.value = ch.after.headline || ""; headline.placeholder = "Titular"; headline.className = "w-full px-2 py-2 rounded-lg border border-slate-300 text-xs sm:col-span-2";
+        const notes = document.createElement("textarea"); notes.dataset.previewNotes = idx; notes.value = ch.after.notes || ""; notes.placeholder = "Notas"; notes.rows = 2; notes.className = "w-full px-2 py-2 rounded-lg border border-slate-300 text-xs sm:col-span-2";
+        grid.append(status, tag, headline, notes);
+        row.append(head, before, afterLabel, grid);
+        list.appendChild(row);
+      });
+      document.getElementById("importPreviewStatus").textContent = `${pendingImport.changes.length} día(s) con cambios. Nada se ha guardado todavía.`;
+      document.getElementById("importPreviewModal").classList.remove("hidden");
+    }
+    function closeImportPreview() {
+      pendingImport = null;
+      document.getElementById("importPreviewModal").classList.add("hidden");
+    }
+    async function applyImportPreview() {
+      if (!pendingImport) return;
+      const btn = document.getElementById("btnApplyImportPreview");
+      const selected = [];
+      pendingImport.changes.forEach((ch, idx) => {
+        const include = document.querySelector(`[data-preview-include="${idx}"]`)?.checked;
+        if (!include) return;
+        const after = cloneJson(ch.after);
+        after.status = document.querySelector(`[data-preview-status="${idx}"]`)?.value || after.status;
+        after.tag = document.querySelector(`[data-preview-tag="${idx}"]`)?.value.trim() || after.tag;
+        after.headline = document.querySelector(`[data-preview-headline="${idx}"]`)?.value.trim() || after.headline;
+        after.notes = document.querySelector(`[data-preview-notes="${idx}"]`)?.value.trim() ?? after.notes;
+        after.extraInfo = after.notes && (after.notes.includes("|") || after.notes.length >= 115) ? after.notes : "";
+        if (after.status === "home" || after.status === "simu") { after.startPlaceId = "MADRID"; after.placeId = "MADRID"; }
+        if (after.status === "simu" && !after.tag) after.tag = "SIMU";
+        sanitizeItemInPlace(after);
+        selected.push({ date: ch.date, after });
+      });
+      if (!selected.length) { document.getElementById("importPreviewStatus").textContent = "No hay días marcados para aplicar."; return; }
+      lastImportUndo = { savedAt: new Date().toISOString(), title: pendingImport.title, rosterData: cloneJson(rosterData), currentYear, currentMonthIndex, selectedDateKey };
+      try { localStorage.setItem(IMPORT_BACKUP_KEY, JSON.stringify(lastImportUndo)); } catch (_) {}
+      refreshUndoButton();
+      const touched = new Set();
+      for (const { date, after } of selected) { ensureMonthMap(date.slice(0,7))[date] = after; touched.add(date.slice(0,7)); }
+      const first = selected[0].date;
+      currentYear = Number(first.slice(0,4)); currentMonthIndex = Number(first.slice(5,7)) - 1; selectedDateKey = first;
+      persistLocalRoster(); renderAll(); closeImportPreview();
+      const statusEl = document.getElementById("parseStatus");
+      if (dbRef) {
+        updateSyncState("uploading");
+        isSyncingToFirebase = true;
+        try { for (const mk of touched) await dbRef.child(mk).set(ensureMonthMap(mk)); updateSyncState("synced"); }
+        catch (err) { updateSyncState("error", err.message); }
+        finally { isSyncingToFirebase = false; }
+      } else updateSyncState("local");
+      if (statusEl) statusEl.textContent = `✅ ${selected.length} día(s) aplicado(s). Copia previa guardada: puedes deshacer.`;
+      if (btn) btn.disabled = false;
+    }
+    async function undoLastImport() {
+      if (!lastImportUndo?.rosterData) return;
+      rosterData = cloneJson(lastImportUndo.rosterData);
+      currentYear = lastImportUndo.currentYear ?? currentYear;
+      currentMonthIndex = lastImportUndo.currentMonthIndex ?? currentMonthIndex;
+      selectedDateKey = lastImportUndo.selectedDateKey || selectedDateKey;
+      lastImportUndo = null;
+      try { localStorage.removeItem(IMPORT_BACKUP_KEY); } catch (_) {}
+      refreshUndoButton(); persistLocalRoster(); renderAll();
+      const statusEl = document.getElementById("parseStatus");
+      if (statusEl) statusEl.textContent = "↩️ Importación deshecha y copia anterior restaurada.";
+      if (dbRef) await syncCurrentMonthToFirebase(); else updateSyncState("local");
+    }
+    function updateSyncState(state, detail = "") {
+      const badge = document.getElementById("syncBadge");
+      const time = new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+      const map = {
+        local: [`💾 Guardado local · ${time}`, "border-slate-200 bg-white text-slate-700"],
+        uploading: [`⏳ Subiendo… ${time}`, "border-amber-300 bg-amber-50 text-amber-900"],
+        synced: [`✅ Sincronizado · ${time}`, "border-emerald-300 bg-emerald-50 text-emerald-800"],
+        error: [`⚠️ Error de sincronización${detail ? ": " + detail : ""}`, "border-rose-300 bg-rose-50 text-rose-800"],
+        offline: [`✈️ Sin conexión · guardado local ${time}`, "border-amber-300 bg-amber-50 text-amber-900"],
+      };
+      const [text, cls] = map[state] || map.local;
+      if (badge) { badge.textContent = text; badge.className = `px-2.5 py-1 rounded-full text-[11px] font-semibold border ${cls}`; }
+    }
+
     async function handlePhotoChangesUpload(event) {
       const file = event.target.files?.[0];
       if (!file) return;
@@ -2121,7 +2299,7 @@
         btn.textContent = "Analizando captura...";
       }
       if (statusEl) {
-        statusEl.textContent = "Leyendo cambios de la captura de pantalla y aplicando en el calendario...";
+        statusEl.textContent = "Leyendo cambios de la captura para preparar la vista previa...";
       }
 
       try {
@@ -2136,14 +2314,15 @@
           JSON.stringify(currentMonthData),
           "",
           "Extrae TODOS los cambios mostrados en la imagen y devuelve únicamente un JSON válido (sin markdown):",
-          '{"changes":[{"date":"YYYY-MM-DD","status":"home|transit|reserve|imaginaria|away","startPlace":"ciudad donde empieza el día","destPlace":"ciudad destino o llegada","tag":"texto corto","headline":"titular claro","notes":"detalle con horas LT"}]}',
+          '{"changes":[{"date":"YYYY-MM-DD","status":"home|transit|reserve|imaginaria|away|simu","startPlace":"ciudad donde empieza el día","destPlace":"ciudad destino o llegada","tag":"texto corto","headline":"titular claro","notes":"detalle con horas LT"}]}',
           "Reglas obligatorias:",
           "- Ignora por completo la palabra TYPE o 'Aircraft type': nunca es un lugar ni destino.",
           "- Nunca asumas Madrid como inicio por defecto ni por ser principio de mes si el archivo/captura indica otra ciudad (por ejemplo HOTEL en Bogotá / SKBO o vuelo desde SKBO).",
           "- Prioriza HOTEL o el origen (Start / Col 3) del primer movimiento para 'startPlace' (ej. Bogotá el 01/12).",
           "- No confundas el destino de llegada del vuelo (End / Col 7, ej. SBGR) con la ciudad donde empieza el día ('startPlace').",
           "- En días en rojo ('away' / Fuera) NUNCA puede aparecer Madrid.",
-          "- En salidas desde Madrid, usa 'Madrid -> Destino'. Al día siguiente donde llegas, usa el lugar donde estás."
+          "- En salidas desde Madrid, usa 'Madrid -> Destino'. Al día siguiente donde llegas, usa el lugar donde estás.",
+          "- Los días SIMU o de simulador usan status simu."
         ].join("\n");
 
         const data = await callGeminiVisionWithFallback(apiKey, prompt, base64, mimeType);
@@ -2157,7 +2336,8 @@
           return;
         }
 
-        const validStatuses = new Set(["home", "transit", "reserve", "imaginaria", "away"]);
+        const validStatuses = new Set(["home", "transit", "reserve", "imaginaria", "away", "simu"]);
+        const proposedChanges = [];
         const touchedMonths = new Set();
         let appliedCount = 0;
 
@@ -2174,10 +2354,10 @@
           let headStr = stripIgnoredType(String(ch.headline || "").trim(), "");
           const route = parseRouteParts(tagStr) || parseRouteParts(headStr);
 
-          const startPlaceId = status === "home"
+          const startPlaceId = status === "home" || status === "simu"
             ? "MADRID"
             : resolvePlaceId(ch.startPlace || (route && route.orig) || tagStr || (disallowMad ? "BOGOTA" : "MADRID"), disallowMad) || (disallowMad ? "BOGOTA" : "MADRID");
-          const placeId = status === "home"
+          const placeId = status === "home" || status === "simu"
             ? "MADRID"
             : resolvePlaceId(ch.destPlace || (route && route.dest) || startPlaceId, false) || startPlaceId;
 
@@ -2188,15 +2368,15 @@
             notesStr = stripMadridFromAwayText(notesStr, "");
           }
 
-          mMap[dk] = {
+          proposedChanges.push({ date: dk, before: cloneJson(mMap[dk] || null), after: {
             status,
             startPlaceId,
             placeId,
-            tag: tagStr || (status === "home" ? "Libre" : fallbackCity),
+            tag: tagStr || (status === "home" ? "Libre" : status === "simu" ? "SIMU" : fallbackCity),
             headline: headStr || "Actualizado desde captura",
             notes: notesStr,
             extraInfo: notesStr.includes("|") || notesStr.length >= 115 ? notesStr : "",
-          };
+          }});
           touchedMonths.add(mKey);
           appliedCount++;
         }
@@ -2206,31 +2386,8 @@
           return;
         }
 
-        const firstChangeDate = changes.find((c) => /^\d{4}-\d{2}-\d{2}$/.test(String(c.date || "")))?.date;
-        if (firstChangeDate) {
-          const [ny, nm] = firstChangeDate.split("-").map(Number);
-          currentYear = ny;
-          currentMonthIndex = nm - 1;
-          selectedDateKey = firstChangeDate;
-        }
-
-        persistLocalRoster();
-        renderAll();
-
-        if (dbRef) {
-          isSyncingToFirebase = true;
-          try {
-            for (const mk of touchedMonths) {
-              await dbRef.child(mk).set(ensureMonthMap(mk));
-            }
-          } finally {
-            isSyncingToFirebase = false;
-          }
-        }
-
-        if (statusEl) {
-          statusEl.textContent = `✅ ${appliedCount} día(s) actualizado(s) desde la foto${dbRef ? " y sincronizado con Firebase" : ""}.`;
-        }
+        if (statusEl) statusEl.textContent = `Foto leída: revisa la vista previa antes de aplicar ${appliedCount} cambio(s).`;
+        openImportPreview(proposedChanges, "Vista previa · Cambios desde foto", "Antes → después. Modifica o desmarca días; nada se guarda hasta pulsar Aplicar cambios.");
       } catch (err) {
         if (statusEl) {
           statusEl.textContent = "Error al aplicar cambios desde la foto: " + err.message;
@@ -2477,6 +2634,7 @@
           const isHotel = /\bHOTEL\b/i.test(r);
           const isImaginaria = /\bIMAGINARIA\b/i.test(r);
           const isReserve = /\b(RESERVA|SBY|STANDBY)\b/i.test(r);
+          const isSimu = /\bSIMU\b|SIMULADOR/i.test(r);
           const isVs = /\bVS\b/i.test(r) && /Transport:Aircraft/i.test(r);
 
           const startInMonth = e.startMon === targetMonth && e.startYr === targetTwoDigitYear;
@@ -2535,6 +2693,20 @@
                 tag: "Reservas",
                 headline: "Reservas",
                 notes: "Día de reserva asignado.",
+              });
+            }
+            continue;
+          }
+
+          if (isSimu) {
+            for (let d = sDay; d <= eDay; d++) {
+              setDayIfHigherPriority(d, 25, {
+                status: "simu",
+                startPlaceId: "MADRID",
+                placeId: "MADRID",
+                tag: "SIMU",
+                headline: "SIMU",
+                notes: "Día de simulador asignado.",
               });
             }
             continue;
@@ -2653,24 +2825,26 @@
           }
         }
 
-        const counts = { home: 0, transit: 0, reserve: 0, imaginaria: 0, away: 0 };
+        const counts = { home: 0, transit: 0, reserve: 0, imaginaria: 0, away: 0, simu: 0 };
         for (let d = 1; d <= daysInMonth; d++) {
           const dk = `${mKey}-${String(d).padStart(2, "0")}`;
           counts[newMonth[dk].status] = (counts[newMonth[dk].status] || 0) + 1;
         }
 
-        rosterData[mKey] = newMonth;
-        currentYear = y;
-        currentMonthIndex = mIdx;
-        selectedDateKey = `${mKey}-01`;
-        persistLocalRoster();
-        renderAll();
-
+        const beforeMonth = ensureMonthMap(mKey);
+        const proposedChanges = [];
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dk = `${mKey}-${String(d).padStart(2, "0")}`;
+          if (JSON.stringify(beforeMonth[dk] || null) !== JSON.stringify(newMonth[dk] || null)) {
+            proposedChanges.push({ date: dk, before: cloneJson(beforeMonth[dk] || null), after: cloneJson(newMonth[dk]) });
+          }
+        }
         if (statusEl) {
           statusEl.textContent =
-            `${entries.length > 0 ? "Importado" : "Aviso: 0 filas detectadas en"} ${mKey} (${formatLabel}, ${entries.length} filas): ` +
-            `${counts.home} libre · ${counts.transit} sal/lleg · ${counts.reserve} res · ${counts.imaginaria} imag · ${counts.away} fuera.`;
+            `${entries.length > 0 ? "Archivo leído" : "Aviso: 0 filas detectadas en"} ${mKey} (${formatLabel}, ${entries.length} filas): ` +
+            `${counts.home} libre · ${counts.transit} sal/lleg · ${counts.reserve} res · ${counts.imaginaria} imag · ${counts.away} fuera · ${counts.simu} SIMU. Revisa la vista previa.`;
         }
+        openImportPreview(proposedChanges, `Vista previa · Importación ${mKey}`, "Antes → después. Modifica o desmarca días; se guarda copia previa y podrás deshacer.");
       } catch (err) {
         if (statusEl) statusEl.textContent = "Error leyendo el archivo: " + err.message;
       }
@@ -2827,8 +3001,8 @@
       } catch (_) {}
     }
 
-    window.addEventListener("online", updateOfflineBadge);
-    window.addEventListener("offline", updateOfflineBadge);
+    window.addEventListener("online", () => { updateOfflineBadge(); updateSyncState(dbRef ? "synced" : "local"); });
+    window.addEventListener("offline", () => { updateOfflineBadge(); updateSyncState("offline"); });
 
     function getTimezoneOffsetMinutes(timeZone, dateObj) {
       const dtf = new Intl.DateTimeFormat("en-US", {
@@ -3008,7 +3182,7 @@
         const nextRef = firebase.database().ref(path);
         const isSameRef = dbRef && dbRef.toString() === nextRef.toString();
         dbRef = nextRef;
-        document.getElementById("syncBadge").textContent = "🔥 Conectado a Firebase";
+        updateSyncState("synced");
 
         if (!isSameRef) {
           dbRef.off("value");
@@ -3021,7 +3195,7 @@
           });
         }
       } catch (_) {
-        document.getElementById("syncBadge").textContent = "Error Firebase";
+        updateSyncState("error", "Firebase");
       }
     }
 
@@ -3089,6 +3263,7 @@
       persistLocalRoster();
       persistLocalPlaceCoords();
       isSyncingToFirebase = true;
+      updateSyncState("uploading");
       if (topBtn) {
         topBtn.disabled = true;
         topBtn.textContent = "Guardando y subiendo...";
@@ -3099,11 +3274,13 @@
           places: savedPlaceCoords.places || {},
           updatedAt: Number(savedPlaceCoords.updatedAt || Date.now()),
         });
+        updateSyncState("synced");
         const okMsg = `✅ Mes ${mKey} y mapamundi guardados y sincronizados en Firebase.`;
         if (fbStatus) fbStatus.textContent = okMsg;
         if (parseStatus) parseStatus.textContent = okMsg;
         return true;
       } catch (err) {
+        updateSyncState("error", err.message);
         const errMsg = "No se pudo subir a Firebase: " + err.message;
         if (fbStatus) fbStatus.textContent = errMsg;
         if (parseStatus) parseStatus.textContent = errMsg;
@@ -3121,6 +3298,8 @@
     bindStickNameDragEvents(document.getElementById("pinDadPill"), document.getElementById("pinDad"), "dad");
 
     markOfflineReady();
+    refreshUndoButton();
+    updateSyncState(navigator.onLine ? "local" : "offline");
     registerEmbeddedServiceWorker();
     loadSavedFirebaseInputs();
     loadSavedGeminiKeyInput();
