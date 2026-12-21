@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>¿Dónde está papá? v1.3.1 · Turnos en Familia</title>
+  <title>¿Dónde está papá? v1.3.2 · Turnos en Familia</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -82,10 +82,9 @@
       <button id="authLoginBtn" type="button" style="width:100%;min-height:48px;padding:12px;border:0;border-radius:12px;background:#7c3aed;color:#fff;font-weight:700;font-size:15px;cursor:pointer">Entrar</button>
       <button id="authResetBtn" type="button" style="width:100%;min-height:44px;padding:10px;border:0;background:none;color:#475569;font-weight:600;font-size:13px;cursor:pointer;margin-top:6px">Olvidé mi contraseña</button>
       <p id="authMsg" style="font-size:13px;color:#dc2626;min-height:18px;margin:10px 0 0" role="alert"></p>
-      <p style="font-size:11px;color:#94a3b8;margin:8px 0 0;text-align:center">¿Dónde está papá? · v1.3.1</p>
+      <p style="font-size:11px;color:#94a3b8;margin:8px 0 0;text-align:center">¿Dónde está papá? · v1.3.2</p>
     </div>
   </div>
-  <button id="authLogoutBtn" type="button" style="display:none;position:fixed;bottom:12px;right:12px;z-index:99998;min-height:44px;padding:8px 14px;border:0;border-radius:999px;background:#0f172a;color:#fff;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)">Cerrar sesión</button>
   <script>
     (function () {
       const gate = document.getElementById("authGate");
@@ -94,7 +93,6 @@
       const passInp = document.getElementById("authPass");
       const apiKeyInp = document.getElementById("authApiKey");
       const setupBox = document.getElementById("authSetupBox");
-      const logoutBtn = document.getElementById("authLogoutBtn");
       document.body.style.overflow = "hidden";
       try { emailInp.value = localStorage.getItem("wamos_auth_email_v1") || ""; } catch (e) {}
       function configured() {
@@ -159,14 +157,10 @@
       passInp.addEventListener("keydown", function (e) {
         if (e.key === "Enter") document.getElementById("authLoginBtn").click();
       });
-      logoutBtn.addEventListener("click", function () {
-        if (ensureApp()) firebase.auth().signOut();
-      });
       function denyAccess(text) {
         window.__authUser = null; window.__authRole = null;
         document.body.classList.remove("auth-ok");
         gate.style.display = "flex";
-        logoutBtn.style.display = "none";
         document.body.style.overflow = "hidden";
         msg.style.color = "#dc2626"; msg.textContent = text;
         if (window.firebase && firebase.apps.length) firebase.auth().signOut().catch(function () {});
@@ -175,7 +169,6 @@
         window.__authUser = user; window.__authRole = role;
         try { localStorage.setItem("wamos_auth_role_v1", JSON.stringify({ uid: user.uid, role: role })); } catch (e) {}
         gate.style.display = "none";
-        logoutBtn.style.display = "block";
         document.body.style.overflow = "";
         document.body.classList.add("auth-ok");
         passInp.value = "";
@@ -195,8 +188,7 @@
             window.__authUser = null; window.__authRole = null;
             document.body.classList.remove("auth-ok");
             gate.style.display = "flex";
-            logoutBtn.style.display = "none";
-            document.body.style.overflow = "hidden";
+                document.body.style.overflow = "hidden";
             if (typeof window.__onAuthSignedOut === "function") window.__onAuthSignedOut();
             return;
           }
@@ -807,9 +799,9 @@
     </div>
   </div>
 
-  <footer class="text-center text-[11px] text-slate-400 py-3">¿Dónde está papá? · v1.3.1</footer>
+  <footer class="text-center text-[11px] text-slate-400 py-3">¿Dónde está papá? · v1.3.2</footer>
   <script>
-    const APP_VERSION = "v1.3.1";
+    const APP_VERSION = "v1.3.2";
     const ADMIN_PIN = "1234";
     const DEFAULT_FIREBASE_URL = "https://programacionwamos-default-rtdb.europe-west1.firebasedatabase.app";
     const DEFAULT_FIREBASE_PATH = "turnosFamilia";
