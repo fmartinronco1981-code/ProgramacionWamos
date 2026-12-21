@@ -3,11 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>¿Dónde está papá? v1.2 · Turnos en Familia</title>
+  <title>¿Dónde está papá? v1.3 · Turnos en Familia</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
@@ -37,9 +38,196 @@
     button { min-height: 44px; }
     button:not(.day-cell) { min-width: 44px; }
     .info-chip { min-width: 44px; min-height: 44px; }
+    /* v1.3 login: sin sesión no se ve la app */
+    #app, body > footer { visibility: hidden; }
+    body.auth-ok #app, body.auth-ok > footer { visibility: visible; }
   </style>
 </head>
 <body class="bg-slate-50 text-slate-800 min-h-screen antialiased">
+  <!-- v1.3 LOGIN FIREBASE (email/contraseña, sin registro público).
+       La apiKey es pública (identifica el proyecto, no es secreta):
+       o se pega aquí una vez, o la app la pide la primera vez en cada aparato
+       y la guarda en ese aparato. La seguridad la dan las reglas de la base. -->
+  <script>
+    const FIREBASE_CONFIG = {
+      apiKey: "PEGA_AQUI_TU_API_KEY",
+      authDomain: "programacionwamos.firebaseapp.com",
+      databaseURL: "https://programacionwamos-default-rtdb.europe-west1.firebasedatabase.app",
+      projectId: "programacionwamos"
+    };
+    window.__authUser = null;
+    window.__authRole = null;
+    (function () {
+      try {
+        const saved = JSON.parse(localStorage.getItem("turnos_familia_fb_cfg_v1") || "{}");
+        if ((!FIREBASE_CONFIG.apiKey || FIREBASE_CONFIG.apiKey.startsWith("PEGA_AQUI")) && saved.apiKey) {
+          FIREBASE_CONFIG.apiKey = saved.apiKey;
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <div id="authGate" style="position:fixed;inset:0;z-index:99999;background:#0f172a;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,sans-serif">
+    <div style="background:#fff;border-radius:20px;padding:28px;max-width:380px;width:100%;box-shadow:0 20px 50px rgba(0,0,0,.4)">
+      <h1 style="font-size:22px;font-weight:800;margin:0 0 4px;color:#0f172a">¿Dónde está papá?</h1>
+      <p style="font-size:14px;color:#64748b;margin:0 0 18px">Entra con tu correo y contraseña. La sesión se queda guardada en este aparato.</p>
+      <div id="authSetupBox" style="display:none;margin-bottom:14px">
+        <label style="display:block;font-size:13px;font-weight:600;color:#334155;margin-bottom:4px">Configuración inicial (solo la primera vez en este aparato)</label>
+        <input id="authApiKey" type="text" autocomplete="off" placeholder="apiKey de Firebase (AIza...)" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cbd5e1;border-radius:12px;font-size:14px">
+        <p style="font-size:12px;color:#64748b;margin:6px 0 0">Firebase Console &gt; Configuración del proyecto &gt; Tus apps &gt; app web. No es una contraseña.</p>
+      </div>
+      <label style="display:block;font-size:13px;font-weight:600;color:#334155;margin-bottom:4px">Correo</label>
+      <input id="authEmail" type="email" autocomplete="username" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cbd5e1;border-radius:12px;margin-bottom:12px;font-size:15px">
+      <label style="display:block;font-size:13px;font-weight:600;color:#334155;margin-bottom:4px">Contraseña</label>
+      <input id="authPass" type="password" autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid #cbd5e1;border-radius:12px;margin-bottom:14px;font-size:15px">
+      <button id="authLoginBtn" type="button" style="width:100%;min-height:48px;padding:12px;border:0;border-radius:12px;background:#7c3aed;color:#fff;font-weight:700;font-size:15px;cursor:pointer">Entrar</button>
+      <button id="authResetBtn" type="button" style="width:100%;min-height:44px;padding:10px;border:0;background:none;color:#475569;font-weight:600;font-size:13px;cursor:pointer;margin-top:6px">Olvidé mi contraseña</button>
+      <p id="authMsg" style="font-size:13px;color:#dc2626;min-height:18px;margin:10px 0 0" role="alert"></p>
+      <p style="font-size:11px;color:#94a3b8;margin:8px 0 0;text-align:center">¿Dónde está papá? · v1.3</p>
+    </div>
+  </div>
+  <button id="authLogoutBtn" type="button" style="display:none;position:fixed;bottom:12px;right:12px;z-index:99998;min-height:44px;padding:8px 14px;border:0;border-radius:999px;background:#0f172a;color:#fff;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)">Cerrar sesión</button>
+  <script>
+    (function () {
+      const gate = document.getElementById("authGate");
+      const msg = document.getElementById("authMsg");
+      const emailInp = document.getElementById("authEmail");
+      const passInp = document.getElementById("authPass");
+      const apiKeyInp = document.getElementById("authApiKey");
+      const setupBox = document.getElementById("authSetupBox");
+      const logoutBtn = document.getElementById("authLogoutBtn");
+      document.body.style.overflow = "hidden";
+      try { emailInp.value = localStorage.getItem("wamos_auth_email_v1") || ""; } catch (e) {}
+      function configured() {
+        return FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith("PEGA_AQUI");
+      }
+      if (!configured()) setupBox.style.display = "block";
+      function ensureApp() {
+        if (!configured()) {
+          const k = (apiKeyInp.value || "").trim();
+          if (!k) { msg.textContent = "Pega primero la apiKey de Firebase (configuración inicial)."; return false; }
+          FIREBASE_CONFIG.apiKey = k;
+          try {
+            const saved = JSON.parse(localStorage.getItem("turnos_familia_fb_cfg_v1") || "{}");
+            saved.apiKey = k;
+            localStorage.setItem("turnos_familia_fb_cfg_v1", JSON.stringify(saved));
+          } catch (e) {}
+          setupBox.style.display = "none";
+        }
+        if (!window.firebase) { msg.textContent = "Sin conexión para cargar el acceso. Revisa internet."; return false; }
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
+        return true;
+      }
+      function showError(err) {
+        const code = (err && err.code) || "";
+        const texts = {
+          "auth/invalid-credential": "Correo o contraseña incorrectos.",
+          "auth/wrong-password": "Contraseña incorrecta.",
+          "auth/user-not-found": "No existe cuenta con ese correo.",
+          "auth/weak-password": "La contraseña debe tener al menos 6 caracteres.",
+          "auth/invalid-email": "El correo no es válido.",
+          "auth/operation-not-allowed": "Activa Correo/contraseña en Firebase Console > Authentication.",
+          "auth/network-request-failed": "Sin conexión. Revisa internet e inténtalo otra vez.",
+          "auth/too-many-requests": "Demasiados intentos. Espera unos minutos."
+        };
+        msg.style.color = "#dc2626";
+        msg.textContent = texts[code] || ("Error: " + ((err && err.message) || code));
+      }
+      function credentials(needPass) {
+        const email = emailInp.value.trim();
+        const pass = passInp.value;
+        if (!email || (needPass && !pass)) { msg.textContent = "Escribe correo y contraseña."; return null; }
+        try { localStorage.setItem("wamos_auth_email_v1", email); } catch (e) {}
+        return { email: email, pass: pass };
+      }
+      document.getElementById("authLoginBtn").addEventListener("click", function () {
+        if (!ensureApp()) return;
+        const c = credentials(true); if (!c) return;
+        msg.style.color = "#475569"; msg.textContent = "Entrando...";
+        const auth = firebase.auth();
+        auth.setPersistence(firebase.auth.Auth.Persistence.LOCAL)
+          .then(function () { return auth.signInWithEmailAndPassword(c.email, c.pass); })
+          .catch(showError);
+      });
+      document.getElementById("authResetBtn").addEventListener("click", function () {
+        if (!ensureApp()) return;
+        const c = credentials(false); if (!c) return;
+        firebase.auth().sendPasswordResetEmail(c.email).then(function () {
+          msg.style.color = "#047857";
+          msg.textContent = "Te he enviado un correo para cambiar la contraseña.";
+        }).catch(showError);
+      });
+      passInp.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") document.getElementById("authLoginBtn").click();
+      });
+      logoutBtn.addEventListener("click", function () {
+        if (ensureApp()) firebase.auth().signOut();
+      });
+      function denyAccess(text) {
+        window.__authUser = null; window.__authRole = null;
+        document.body.classList.remove("auth-ok");
+        gate.style.display = "flex";
+        logoutBtn.style.display = "none";
+        document.body.style.overflow = "hidden";
+        msg.style.color = "#dc2626"; msg.textContent = text;
+        if (window.firebase && firebase.apps.length) firebase.auth().signOut().catch(function () {});
+      }
+      function grantAccess(user, role) {
+        window.__authUser = user; window.__authRole = role;
+        try { localStorage.setItem("wamos_auth_role_v1", JSON.stringify({ uid: user.uid, role: role })); } catch (e) {}
+        gate.style.display = "none";
+        logoutBtn.style.display = "block";
+        document.body.style.overflow = "";
+        document.body.classList.add("auth-ok");
+        passInp.value = "";
+        if (typeof window.__onAuthReady === "function") window.__onAuthReady();
+      }
+      function cachedRole(uid) {
+        try {
+          const c = JSON.parse(localStorage.getItem("wamos_auth_role_v1") || "null");
+          if (c && c.uid === uid && (c.role === "admin" || c.role === "family")) return c.role;
+        } catch (e) {}
+        return null;
+      }
+      function startAuthListener() {
+        if (!ensureApp()) return;
+        firebase.auth().onAuthStateChanged(function (user) {
+          if (!user) {
+            window.__authUser = null; window.__authRole = null;
+            document.body.classList.remove("auth-ok");
+            gate.style.display = "flex";
+            logoutBtn.style.display = "none";
+            document.body.style.overflow = "hidden";
+            if (typeof window.__onAuthSignedOut === "function") window.__onAuthSignedOut();
+            return;
+          }
+          // Rol desde la base: authorizedUsers/<uid>/role = "admin" | "family"
+          firebase.database().ref("authorizedUsers/" + user.uid + "/role").once("value")
+            .then(function (snap) {
+              const role = snap.val();
+              if (role === "admin" || role === "family") grantAccess(user, role);
+              else denyAccess("Esta cuenta no está autorizada para ver la programación.");
+            })
+            .catch(function () {
+              // Sin conexión: solo vale el rol ya verificado antes en este aparato.
+              const role = cachedRole(user.uid);
+              if (role) grantAccess(user, role);
+              else denyAccess("No se pudo comprobar tu acceso. Conéctate a internet la primera vez.");
+            });
+        });
+      }
+      if (configured()) startAuthListener();
+      else {
+        // Primera vez en este aparato: al pulsar Entrar se guarda la apiKey y arranca.
+        document.getElementById("authLoginBtn").addEventListener("click", function once() {
+          if (configured() && window.firebase && firebase.apps.length && !window.__authListenerStarted) {
+            window.__authListenerStarted = true;
+            startAuthListener();
+          }
+        });
+      }
+    })();
+  </script>
+
   <!-- Modal PIN para desbloquear sin dejar teclado colgado -->
   <div id="pinModal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-xs w-full p-5 shadow-xl space-y-3">
@@ -619,11 +807,11 @@
     </div>
   </div>
 
-  <footer class="text-center text-[11px] text-slate-400 py-3">¿Dónde está papá? · v1.2</footer>
+  <footer class="text-center text-[11px] text-slate-400 py-3">¿Dónde está papá? · v1.3</footer>
   <script>
-    const APP_VERSION = "v1.2";
+    const APP_VERSION = "v1.3";
     const ADMIN_PIN = "1234";
-    const DEFAULT_FIREBASE_URL = "";
+    const DEFAULT_FIREBASE_URL = "https://programacionwamos-default-rtdb.europe-west1.firebasedatabase.app";
     const DEFAULT_FIREBASE_PATH = "turnosFamilia";
     const GEMINI_KEY_STORAGE = "turnos_familia_gemini_key_v1";
     const GEMINI_MODEL_STORAGE = "turnos_familia_gemini_model_v1";
@@ -1837,7 +2025,7 @@
       const pin = (input.value || "").trim();
       dismissKeyboard();
       document.getElementById("pinModal").classList.add("hidden");
-      if (pin === ADMIN_PIN) {
+      if (pin === ADMIN_PIN && window.__authRole === "admin") {
         isUnlocked = true;
         try { history.pushState({ appUnlocked: true }, ""); } catch (_) {}
         loadSavedFirebaseInputs();
@@ -1850,6 +2038,10 @@
     }
 
     function handleLockClick() {
+      if (window.__authRole !== "admin") {
+        alert("Tu cuenta es solo de lectura.");
+        return;
+      }
       if (isUnlocked) {
         lockApp();
         return;
@@ -3071,7 +3263,7 @@
       if (location.protocol !== "https:" && location.protocol !== "http:") return;
       try {
         const swCode = [
-          'const CACHE_NAME = "turnos-familia-offline-v63";',
+          'const CACHE_NAME = "turnos-familia-offline-v64";',
           'const ASSETS = [',
           '  self.location.href,',
           '  "1000004333.jpg",',
@@ -3080,6 +3272,7 @@
           '  "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js",',
           '  "https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js",',
           '  "https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js",',
+          '  "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js",',
           '  "https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"',
           '];',
           'self.addEventListener("install", (event) => {',
@@ -3287,14 +3480,14 @@
     }
 
     function initFirebaseFromConfig() {
+      if (!window.__authUser) return; // v1.3: sin sesión no se toca la base
       const saved = getSavedFirebaseConfig();
-      const url = (saved.databaseURL || DEFAULT_FIREBASE_URL).trim();
       const path = (saved.path || DEFAULT_FIREBASE_PATH).trim() || "turnosFamilia";
-      if (!url || !window.firebase) return;
+      if (!window.firebase) return;
 
       try {
         if (!firebase.apps.length) {
-          firebase.initializeApp({ databaseURL: url });
+          firebase.initializeApp(FIREBASE_CONFIG);
         }
         const nextRef = firebase.database().ref(path);
         const isSameRef = dbRef && dbRef.toString() === nextRef.toString();
@@ -3309,6 +3502,10 @@
             if (applyRemoteFirebasePayload(val)) {
               renderAll();
             }
+          }, (err) => {
+            updateSyncState("error", "Sin permiso");
+            const fbStatus = document.getElementById("fbStatus");
+            if (fbStatus) fbStatus.textContent = "Firebase denegó la lectura: " + err.message;
           });
         }
       } catch (_) {
@@ -3420,7 +3617,24 @@
     registerEmbeddedServiceWorker();
     loadSavedFirebaseInputs();
     loadSavedGeminiKeyInput();
-    initFirebaseFromConfig();
+    window.__onAuthReady = function () {
+      const lockBtn = document.getElementById("btnLockToggle");
+      if (lockBtn) lockBtn.style.display = window.__authRole === "admin" ? "" : "none";
+      if (window.__authRole === "admin" && !isUnlocked) {
+        isUnlocked = true;
+        loadSavedFirebaseInputs();
+        loadSavedGeminiKeyInput();
+      }
+      initFirebaseFromConfig();
+      syncWorkspaceLayout();
+      renderAll();
+    };
+    window.__onAuthSignedOut = function () {
+      if (dbRef) { try { dbRef.off("value"); } catch (_) {} dbRef = null; }
+      isUnlocked = false;
+      syncWorkspaceLayout();
+    };
+    if (window.__authUser) window.__onAuthReady();
     syncWorkspaceLayout();
     bindMonthSwipeGestures();
     renderAll();
