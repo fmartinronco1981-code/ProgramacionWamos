@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>¿Dónde está papá? v1.3 · Turnos en Familia</title>
+  <title>¿Dónde está papá? v1.3.1 · Turnos en Familia</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -36,8 +36,8 @@
       transform: scale(0.97);
     }
     button { min-height: 44px; }
-    button:not(.day-cell) { min-width: 44px; }
-    .info-chip { min-width: 44px; min-height: 44px; }
+    button:not(.day-cell):not(.info-chip) { min-width: 44px; }
+    .info-chip { width:18px; height:18px; min-width:18px; min-height:18px; padding:0; font-size:10px; line-height:18px; border-radius:999px; }
     /* v1.3 login: sin sesión no se ve la app */
     #app, body > footer { visibility: hidden; }
     body.auth-ok #app, body.auth-ok > footer { visibility: visible; }
@@ -82,7 +82,7 @@
       <button id="authLoginBtn" type="button" style="width:100%;min-height:48px;padding:12px;border:0;border-radius:12px;background:#7c3aed;color:#fff;font-weight:700;font-size:15px;cursor:pointer">Entrar</button>
       <button id="authResetBtn" type="button" style="width:100%;min-height:44px;padding:10px;border:0;background:none;color:#475569;font-weight:600;font-size:13px;cursor:pointer;margin-top:6px">Olvidé mi contraseña</button>
       <p id="authMsg" style="font-size:13px;color:#dc2626;min-height:18px;margin:10px 0 0" role="alert"></p>
-      <p style="font-size:11px;color:#94a3b8;margin:8px 0 0;text-align:center">¿Dónde está papá? · v1.3</p>
+      <p style="font-size:11px;color:#94a3b8;margin:8px 0 0;text-align:center">¿Dónde está papá? · v1.3.1</p>
     </div>
   </div>
   <button id="authLogoutBtn" type="button" style="display:none;position:fixed;bottom:12px;right:12px;z-index:99998;min-height:44px;padding:8px 14px;border:0;border-radius:999px;background:#0f172a;color:#fff;font-size:13px;font-weight:600;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.3)">Cerrar sesión</button>
@@ -807,9 +807,9 @@
     </div>
   </div>
 
-  <footer class="text-center text-[11px] text-slate-400 py-3">¿Dónde está papá? · v1.3</footer>
+  <footer class="text-center text-[11px] text-slate-400 py-3">¿Dónde está papá? · v1.3.1</footer>
   <script>
-    const APP_VERSION = "v1.3";
+    const APP_VERSION = "v1.3.1";
     const ADMIN_PIN = "1234";
     const DEFAULT_FIREBASE_URL = "https://programacionwamos-default-rtdb.europe-west1.firebasedatabase.app";
     const DEFAULT_FIREBASE_PATH = "turnosFamilia";
@@ -1776,7 +1776,7 @@
             <span class="text-[11px] sm:text-xs font-bold">${d}</span>
             <span class="text-[8px] sm:text-[9px] font-semibold opacity-75 tabular-nums">${isMultiSelected ? "☑️ " : ""}${escapeHtml(rawDiff)}</span>
           </div>
-          <span class="text-[9px] sm:text-[11px] font-bold leading-[1.1] line-clamp-1 mt-0.5 ${showCellInfoBtn ? "pr-8" : ""}">${escapeHtml(cellTagText)}</span>
+          <span class="text-[9px] sm:text-[11px] font-bold leading-[1.1] line-clamp-1 mt-0.5 ${showCellInfoBtn ? "pr-4" : ""}">${escapeHtml(cellTagText)}</span>
         `;
         cellWrap.appendChild(btn);
 
@@ -1792,8 +1792,9 @@
             openExtraInfoModalForKey(dk);
           };
           infoChip.className =
-            "info-chip absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md text-[8px] sm:text-[9px] font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm cursor-pointer leading-none";
-          infoChip.textContent = "Info";
+            "info-chip absolute bottom-1 right-1 font-bold bg-indigo-600 text-white hover:bg-indigo-700 shadow-sm cursor-pointer";
+          infoChip.style.cssText = "position:absolute;bottom:4px;right:4px;width:18px;height:18px;min-width:18px;min-height:18px;padding:0;border:0;border-radius:999px;font-size:10px;line-height:18px;text-align:center";
+          infoChip.textContent = "i";
           cellWrap.appendChild(infoChip);
         }
 
