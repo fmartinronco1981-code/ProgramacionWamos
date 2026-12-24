@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>¿Dónde está papá? v1.5.1 · Turnos en Familia</title>
+  <title>¿Dónde está papá? v1.6.1 · Turnos en Familia</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
@@ -82,7 +82,7 @@
       <button id="authLoginBtn" type="button" style="width:100%;min-height:48px;padding:12px;border:0;border-radius:12px;background:#7c3aed;color:#fff;font-weight:700;font-size:15px;cursor:pointer">Entrar</button>
       <button id="authResetBtn" type="button" style="width:100%;min-height:44px;padding:10px;border:0;background:none;color:#475569;font-weight:600;font-size:13px;cursor:pointer;margin-top:6px">Olvidé mi contraseña</button>
       <p id="authMsg" style="font-size:13px;color:#dc2626;min-height:18px;margin:10px 0 0" role="alert"></p>
-      <p style="font-size:11px;color:#94a3b8;margin:8px 0 0;text-align:center">¿Dónde está papá? · v1.5.1</p>
+      <p style="font-size:11px;color:#94a3b8;margin:8px 0 0;text-align:center">¿Dónde está papá? · v1.6.1</p>
     </div>
   </div>
   <script>
@@ -834,9 +834,9 @@
     </div>
   </div>
 
-  <footer class="text-center text-[11px] text-slate-400 py-3">¿Dónde está papá? · v1.5.1</footer>
+  <footer class="text-center text-[11px] text-slate-400 py-3">¿Dónde está papá? · v1.6.1</footer>
   <script>
-    const APP_VERSION = "v1.5.1";
+    const APP_VERSION = "v1.6.1";
     const ADMIN_PIN = "1234";
     const DEFAULT_FIREBASE_URL = "https://programacionwamos-default-rtdb.europe-west1.firebasedatabase.app";
     const DEFAULT_FIREBASE_PATH = "turnosFamilia";
@@ -2971,7 +2971,7 @@
           const isDayOff = /DAY\s*OFF/i.test(r);
           const isHotel = /\bHOTEL\b/i.test(r);
           const isImaginaria = /\bIMAGINARIA\b/i.test(r);
-          const isReserve = /\b(RESERVA|SBY|STANDBY)\b/i.test(r);
+          const isReserve = /\b(RESERVA|RESERVE|SBY|STANDBY)\b/i.test(r);
           const isSimu = /\bSIMU\b|SIMULADOR/i.test(r);
           const isVs = /\bVS\b/i.test(r) && /Transport:Aircraft/i.test(r);
 
@@ -3648,12 +3648,19 @@
       return null;
     }
     function guardarSectoresJetSched(entries,mKey,fullText){
-      const sectors=entries.filter(e=>!/(HOTEL|DAY\s*OFF|VACACIONES|IMAGINARIA|RESERVA|SBY|SIMU)/i.test(e.raw)).map(e=>{
+      const sectors=entries.filter(e=>!/(HOTEL|DAY\s*OFF|WEEKLY\s*REST|VACACIONES|IMAGINARIA|RESERVA|RESERVE|SBY|SIMU)/i.test(e.raw)).map(e=>{
         const fm=e.raw.match(/\b([A-Z]{2,3}\d{2,4})\b/);
-        const reg=e.raw.match(/\bEC-[A-Z]{3}\b/i);
-        return {fecha:`20${e.startYr}-${String(e.startMon).padStart(2,"0")}-${String(e.startDay).padStart(2,"0")}`,vuelo:fm?fm[1]:"",origen:e.origCode||"",destino:e.destCode||"",salida:e.startTime||"",llegada:e.endTime||"",firma:e.checkinTime||"",matricula:reg?reg[0].toUpperCase():"",raw:e.raw.slice(0,300)};
-      });
-      const block=extraerHorasBloqueJetSched(fullText);
+        let reg=(e.raw.match(/\bEC-[A-Z]{3}\b/i)||[])[0]||"";
+        const ac=e.raw.match(/Aircraft\s*:\s*(EC)([A-Z]{3})/i); if(!reg&&ac) reg="EC-"+ac[2].toUpperCase();
+        const bm=e.raw.match(/\b(\d{1,2})h(\d{2})\b/i);
+        const blockH=bm?Number(bm[1])+Number(bm[2])/60:null;
+        const icaos=[...e.raw.matchAll(/\b(LE[A-Z]{2}|OM[A-Z]{2}|LIRF|EDDF|EGLL|LFPG|EHAM|LEBL|LEMG|LEAL|LEPA|GCLP|GCXO|GCFV|GCRR)\b/g)].map(m=>m[1]);
+        const origen=icaos[0]||e.origCode||"";
+        const destino=icaos.length>1?icaos[icaos.length-1]:(e.destCode||"");
+        return {fecha:`20${e.startYr}-${String(e.startMon).padStart(2,"0")}-${String(e.startDay).padStart(2,"0")}`,vuelo:fm?fm[1]:"",origen,destino,salida:e.startTime||"",llegada:e.endTime||"",firma:e.checkinTime||"",matricula:reg.toUpperCase(),blockHours:blockH,raw:e.raw.slice(0,400)};
+      }).filter(x=>x.vuelo||x.blockHours);
+      const sumaBloque=sectors.reduce((a,x)=>a+(x.blockHours||0),0);
+      const block=sumaBloque>0?Math.round(sumaBloque*100)/100:extraerHorasBloqueJetSched(fullText);
       let all={}; try{all=JSON.parse(localStorage.getItem(WAMOS_SECTORS_KEY)||"{}");}catch(_){}
       all[mKey]={sectors,blockHours:block,updatedAt:new Date().toISOString()};
       try{localStorage.setItem(WAMOS_SECTORS_KEY,JSON.stringify(all));}catch(_){}
